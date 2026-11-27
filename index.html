@@ -87,7 +87,7 @@ const R=[
 {k:"par",n:"الشراكات المجتمعية",c:"#7a4a2a",r:["الشراكة المجتمعية الأولى","الشراكة المجتمعية الثانية","الشراكة المجتمعية الثالثة","الشراكة المجتمعية الرابعة","الشراكة المجتمعية الخامسة","الشراكة المجتمعية السادسة","الشراكة المجتمعية السابعة"]},
 {k:"con",n:"أرقام التواصل",c:"#0f766e",r:["أرقام التواصل"]},
 {k:"fin",n:"الرسوم الدراسية والمخصصات المالية",c:"#b45309",r:["الرسوم الدراسية","المخصصات المالية"]},
-{k:"self",n:"تقرير التقويم الذاتي الدورة الثانية",c:"#0369a1",r:["تقرير التقويم الذاتي الدورة الثانية"]},
+{k:"self",n:"تقارير التقويم الذاتي والخارجي",c:"#0369a1",r:["تقرير التقويم الذاتي الدورة الثانية","تقرير التقويم الخارجي الدورة الأولى"]},
 {k:"ext",n:"تقرير التقويم الخارجي الدورة الأولى",c:"#7c3aed",r:["تقرير التقويم الخارجي الدورة الأولى"]},
 {k:"crd",n:"القدرات والتحصيلي: البطاقة وخطة التحسين",c:"#6d28d9",r:["بطاقة القدرات والتحصيلي","خطة تحسين نتائج اختبارات القدرات العامة والتحصيلي"]},
 {k:"imp",n:"خطة التحسين",c:"#0e7490",r:["خطة التحسين"]},
@@ -158,7 +158,7 @@ try{S=JSON.parse(sessionStorage.getItem("s"))}catch(e){}
 const INTRO=`<div class="intro"><div class="ic" style="--c:#3f6f9e"><h3>مقدمة</h3><p>يجمع هذا الموقع الأعمال والسجلات الإدارية والتنظيمية للقسم الثانوي في مدارس مستقبل نجران التعليمية للعام ١٤٤٧ - ١٤٤٨ هـ، من خطط وسجلات وشواهد وملفات، مرتبةً حسب مهام كل منصب، ليسهل توثيقها ومتابعتها وطباعتها.</p></div><div class="ic" style="--c:#1e7f7a"><h3>الرؤية</h3><p>مدرسة ثانوية رائدة تقدم تعليماً نوعياً وبيئة تربوية محفزة، تُنمّي المتعلم وتعزز قيمه وهويته الوطنية، وتعمل بإدارة منظمة موثّقة الأداء.</p></div><div class="ic" style="--c:#c8651b"><h3>الرسالة</h3><p>إعداد طالب متميز علمياً وسلوكياً ومهارياً عبر كادر مؤهل، وبرامج وأنشطة هادفة، وشراكة فاعلة مع الأسرة والمجتمع، وعمل مؤسسي يقوم على التخطيط والمتابعة والتقويم وتوثيق الشواهد.</p></div></div>`;
 const K=(c,i)=>c=="mgr"?(i==1?"opfol_0":i==2?"impop_0":"mgr_"+(i<1?i:i-2)):c+"_"+i;
 const rl=k=>R.find(r=>r.k==k);
-const can=k=>S&&(S.role=="mgr"||S.role==k||(k=="impex"&&S.role=="crd")||(k=="crd"&&S.role=="impex"));
+const can=k=>S&&(S.role=="mgr"||S.role==k||(k=="impex"&&S.role=="crd")||(k=="crd"&&S.role=="impex")||(k=="ext"&&S.role=="self")||(k=="self"&&S.role=="ext"));
 async function boot(){try{db=await claude.use("db")}catch(e){}S={email:"زائر",role:"mgr"};home()}
 async function login(m){let none=false;try{none=(await db.collection("accounts").where("role","==","mgr").limit(1).get()).empty}catch(e){}
  const own=none&&usr&&(await usr.isOwner());
@@ -171,9 +171,9 @@ async function doLogin(setup){const e=$("em").value.trim(),p=$("pw").value;if(!e
  S={email:v.email,role:v.role};try{sessionStorage.setItem("s",JSON.stringify(S))}catch(x){}home()}catch(x){login("تعذر الاتصال: "+(x.message||x))}}
 function out(){S=null;try{sessionStorage.removeItem("s")}catch(e){}login()}
 const DIRECT={con:1,imp:1};
-function home(k){if(k=="impex")k="crd";cur=k||(S.role=="mgr"?"mgr":S.role);openR=null;
+function home(k){if(k=="impex")k="crd";if(k=="ext")k="self";cur=k||(S.role=="mgr"?"mgr":S.role);openR=null;
  if(DIRECT[k]){rec(0);return}
- const vis=R.filter(r=>r.k!="impex"&&(S.role=="mgr"||r.k==S.role||r.k=="cal"||(r.k=="crd"&&S.role=="impex")));
+ const vis=R.filter(r=>r.k!="impex"&&r.k!="ext"&&(S.role=="mgr"||r.k==S.role||r.k=="cal"||(r.k=="crd"&&S.role=="impex")||(r.k=="self"&&S.role=="ext")));
  let h=INTRO+`<div class="layout"><div class="tabs">`;
  vis.forEach(r=>h+=`<div class="tab" style="--c:${r.c}"><button class="${r.k==cur?"on":""}" onclick="home('${r.k}')">${r.n}</button></div>`);
  const r=rl(cur);h+=`</div><div class="card" style="--c:${r.c}"><h3 style="color:${r.c}">${r.n}</h3><div class="recs">`;
@@ -206,7 +206,7 @@ function PS(){const L=items.map((x,n)=>[x,n]).filter(q=>q[0].k=="p"),T=KT.p;
  let h=`<div style="margin:6px 0 16px;padding-bottom:10px;border-bottom:1px solid #e5e7eb"><h4 style="margin:0 0 8px;color:#a16207">${T[0]} (${L.length})</h4><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="np" placeholder="${T[2]}" style="flex:1 1 140px;width:auto"><input id="up" type="url" dir="ltr" placeholder="${T[3]} https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button><button type="button" id="svp" onclick="saveK('p')">حفظ خطة</button></div><div class="wrap"><table><tr><th>#</th><th>الخطة</th><th></th></tr>`;
  L.forEach((q,m)=>{const x=q[0],u=KU(x,"p"),nm=KN(x,"p");h+=`<tr><td>${m+1}</td><td>${/^https?:/.test(u||"")?`<a href="${E(u)}" target="_blank" rel="noopener">📎 ${E(nm||"خطة "+(m+1))}</a>`:E(nm)}</td><td><button type="button" class="g" onclick="edtK(${q[1]})">تعديل</button> <button type="button" class="r" id="d${q[1]}" onclick="del(${q[1]})">حذف</button></td></tr>`});
  return h+"</table></div></div>"}
-async function rec(i,ok,keep){if(cur=="crd"&&i==1){cur="impex";i=0}if(ok===undefined){editN=-1;evN=-1}openR=i;const r=rl(cur),f=fields(cur,i);if(!keep)items=[];
+async function rec(i,ok,keep){if(cur=="crd"&&i==1){cur="impex";i=0}if(cur=="self"&&i==1){cur="ext";i=0}if(ok===undefined){editN=-1;evN=-1}openR=i;const r=rl(cur),f=fields(cur,i);if(!keep)items=[];
  if(!keep){const key="e_"+K(cur,i);let L=null,D=null;try{L=JSON.parse(localStorage.getItem(key)||"null");if(Array.isArray(L))L={ts:0,s:JSON.stringify(L)}}catch(e){L=null}
  try{if(db){const d=await to(db.collection("entries").doc(K(cur,i)).get(),8000);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
  const B=(L&&(!D||L.ts>D.ts))?L:D;try{items=B?JSON.parse(B.s):[]}catch(e){items=[]}
