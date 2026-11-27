@@ -170,8 +170,9 @@ async function doLogin(setup){const e=$("em").value.trim(),p=$("pw").value;if(!e
  if(!v||await H(p,v.salt)!==v.hash)return login("بيانات الدخول غير صحيحة");
  S={email:v.email,role:v.role};try{sessionStorage.setItem("s",JSON.stringify(S))}catch(x){}home()}catch(x){login("تعذر الاتصال: "+(x.message||x))}}
 function out(){S=null;try{sessionStorage.removeItem("s")}catch(e){}login()}
+const DIRECT={con:1,crd:1,imp:1};
 function home(k){cur=k||(S.role=="mgr"?"mgr":S.role);openR=null;
- if(k=="con"){rec(0);return}
+ if(DIRECT[k]){rec(0);return}
  const vis=R.filter(r=>S.role=="mgr"||r.k==S.role||r.k=="cal");
  let h=INTRO+`<div class="layout"><div class="tabs">`;
  vis.forEach(r=>h+=`<div class="tab" style="--c:${r.c}"><button class="${r.k==cur?"on":""}" onclick="home('${r.k}')">${r.n}</button></div>`);
@@ -184,7 +185,7 @@ const SEEDS=[["mgr", 4, {"id": 901101, "k": "r", "v": ["https://drive.google.com
 const KD=x=>x.k||((x.v[0]&&!x.v[1])?"r":"e"),KT={r:["السجلات","سجل","اسم السجل","رابط السجل (Google Drive)"],e:["الشواهد","شاهد","نوع / اسم الشاهد","رابط الشاهد"],p:["خطط التدريب","خطة","اسم الخطة","رابط الخطة (Google Drive)"]};
 const KU=(x,k)=>k=="r"?(x.v[0]||x.v[1]):(x.v[1]||x.v[0]),KN=(x,k)=>k=="r"?(x.v[21]||x.v[11]||""):(x.v[11]||x.v[21]||"");
 function GR(ok,ed,r,i){
- let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${cur=="con"?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
+ let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
  ["r","e"].forEach(k=>{const T=KT[k],L=items.map((x,n)=>[x,n]).filter(q=>KD(q[0])==k);
   h+=`<div class="card"><h4>${T[0]} (${L.length})</h4>`;
   if(ed)h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="n${k}" placeholder="${T[2]}" style="flex:1 1 140px;width:auto"><input id="u${k}" type="url" dir="ltr" placeholder="${T[3]} https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button><button id="sv${k}" onclick="saveK('${k}')">حفظ ${T[1]}</button></div>`;
@@ -214,7 +215,7 @@ async function rec(i,ok,keep){if(ok===undefined){editN=-1;evN=-1}openR=i;const r
  if(!keep&&cur=="gif"&&i>0){const st=items.find(x=>x.k!="p");if(st&&st.v[0]&&/^https?:/.test(st.v[0])){const v=Array(22).fill("");v[1]=st.v[0];v[11]="خطة التدريب";items.push({id:Date.now(),k:"p",v});st.v[0]="";put()}}
  const ed=can(cur)&&(cur!="cal"||S.role=="mgr");
  if(!CU[cur]&&!OPQ()&&!GQ()){GR(ok,ed,r,i);return}
- let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${cur=="con"?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3>`;
+ let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3>`;
  if(ed){if(OPQ())h+=OPF();else if(GQ())h+=GF(openR);else f.forEach((x,j)=>h+=(!CU[cur]&&j>1)?"":(!CU[cur]&&j>0)?WROW(j):FH(j)+`<label>${x[0]}</label>`+(x[1]=="area"?`<textarea id="f${j}" rows="2"></textarea>`:x[1]=="sel"?`<select id="f${j}" style="width:100%;padding:9px;margin:3px 0 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2a37"><option value="">— اختر —</option>${x[2].map(o=>`<option>${o}</option>`).join("")}</select>`:x[1]=="url"&&CU[cur]?`<div style="display:flex;gap:6px"><input id="f${j}" type="url" dir="ltr"><button type="button" title="فتح Google Drive لرفع الشاهد" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button></div>`:`<input id="f${j}" type="${x[1]}">`));
  h+=`<div class="row"><button id="sv" onclick="save()">حفظ في الموقع</button><button class="g" onclick="rec(openR)">مسح الحقول</button><span id="msg"></span> <span id="sy"></span></div>`}
  h+=`</div><div class="card"><h4>السجلات المحفوظة (${items.length})</h4><div class="wrap"><table>${cur=="fol"?"<tr><th>#</th><th>الخطة / السجل</th><th>البرنامج</th><th>التاريخ</th><th>المسؤول</th><th>الحالة</th><th>نوع الشاهد</th><th>الشاهد</th><th>قياس الأثر</th><th></th></tr>":"<tr><th>#</th><th>الروابط</th><th></th></tr>"}`;
