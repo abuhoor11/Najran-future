@@ -186,7 +186,7 @@ const SEEDS=[["mgr", 10, {"id": 901501, "k": "r", "v": ["https://drive.google.co
 const SVT={r:["الاستبانة","استبانة","اسم الاستبانة","رابط الاستبانة"],e:["النتائج","نتيجة","اسم ملف النتائج","رابط النتائج"]};
 const KD=x=>x.k||((x.v[0]&&!x.v[1])?"r":"e"),KT={r:["السجلات","سجل","اسم السجل","رابط السجل (Google Drive)"],e:["الشواهد","شاهد","نوع / اسم الشاهد","رابط الشاهد"],p:["خطط التدريب","خطة","اسم الخطة","رابط الخطة (Google Drive)"]};
 const KU=(x,k)=>k=="r"?(x.v[0]||x.v[1]):(x.v[1]||x.v[0]),KN=(x,k)=>k=="r"?(x.v[21]||x.v[11]||""):(x.v[11]||x.v[21]||"");
-function NOEV(c,i){return (c=="edu"&&i==14)||(c=="mgr"&&(i==6||i==7||i==8))}
+function NOEV(c,i){return (c=="edu"&&i==14)||(c=="mgr"&&(i==6||i==7||i==8||i==10))}
 function GR(ok,ed,r,i){
  let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
  (NOEV(cur,i)?["r"]:["r","e"]).forEach(k=>{const T=(cur=="sv"?SVT:KT)[k],L=items.map((x,n)=>[x,n]).filter(q=>KD(q[0])==k);
