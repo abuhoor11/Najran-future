@@ -188,7 +188,7 @@ const KD=x=>x.k||((x.v[0]&&!x.v[1])?"r":"e"),KT={r:["السجلات","سجل","�
 const KU=(x,k)=>k=="r"?(x.v[0]||x.v[1]):(x.v[1]||x.v[0]),KN=(x,k)=>k=="r"?(x.v[21]||x.v[11]||""):(x.v[11]||x.v[21]||"");
 function GR(ok,ed,r,i){
  let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
- ["r","e"].forEach(k=>{const T=(cur=="sv"?SVT:KT)[k],L=items.map((x,n)=>[x,n]).filter(q=>KD(q[0])==k);
+ (cur=="edu"&&i==14?["r"]:["r","e"]).forEach(k=>{const T=(cur=="sv"?SVT:KT)[k],L=items.map((x,n)=>[x,n]).filter(q=>KD(q[0])==k);
   h+=`<div class="card"><h4>${T[0]} (${L.length})</h4>`;
   if(ed)h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="n${k}" placeholder="${T[2]}" style="flex:1 1 140px;width:auto"><input id="u${k}" type="url" dir="ltr" placeholder="${T[3]} https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button><button id="sv${k}" onclick="saveK('${k}')">حفظ ${T[1]}</button></div>`;
   h+=`<div class="wrap"><table><tr><th>#</th><th>${cur=="sv"?T[1]:T[1]=="سجل"?"السجل":"الشاهد"}</th><th></th></tr>`;
