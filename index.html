@@ -421,7 +421,7 @@ const ICO=["○ ناقص","◐ جزئي","✓ مكتمل"];
 async function PROG(){if(!document.querySelector(".layout"))return;try{await loadIdx()}catch(e){return}paintProg()}
 function paintProg(){const lay=document.querySelector(".layout");if(!lay||!IDX)return;
  const L=IDX.filter(e=>e.st!==null&&e.st!==undefined&&e.sec!="con"),T=L.length,c2=L.filter(e=>e.st==2).length,c1=L.filter(e=>e.st==1).length,c0=T-c2-c1,P=T?Math.round(c2*100/T):0;
- let nR=0,nE=0;const FC={"1-euJ_WlmFuUlzwMRU9AfCJrM0MV0JmUz":13},seen=new Set;IDX.forEach(e=>{if(e.sec=="con")return;(e.items||[]).forEach(x=>{if(x.k=="p")return;let n=0;[...new Set((x.v||[]).filter(HU))].forEach(u=>{const id=(u.match(/[-\w]{25,}/)||[u])[0];if(seen.has(id))return;seen.add(id);n+=FC[id]||1});if(!n)return;const c=e.ec,j=e.ej;if(CU[c]||(c=="mgr"&&j==1)){nR+=n;return}if(KD(x)=="r")nR+=n;else if(KD(x)=="e")nE+=n})});
+ let nR=0,nE=0;const FC={"1-euJ_WlmFuUlzwMRU9AfCJrM0MV0JmUz":13},seen=new Set;IDX.forEach(e=>{if(e.sec=="con")return;(e.items||[]).forEach(x=>{if(x.k=="p")return;let n=0;[...new Set((x.v||[]).filter(HU))].forEach(u=>{const id=(u.match(/[-\w]{25,}/)||[u])[0];if(seen.has(id))return;seen.add(id);n+=FC[id]||1});if(!n)return;if(KD(x)=="e")nE+=n;else nR++})});
  const gr=[];R.forEach(r=>{const a=L.filter(e=>e.sec==r.k&&e.st<2);if(a.length)gr.push([r,a])});
  const old=$("pgc");if(old)old.remove();
  const d=document.createElement("div");d.className="card pgc";d.id="pgc";
