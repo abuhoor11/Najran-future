@@ -214,7 +214,7 @@ try{S=JSON.parse(sessionStorage.getItem("s"))}catch(e){}
 const INTRO=`<div class="intro"><div class="ic" style="--c:#3f6f9e"><h3>مقدمة</h3><p>يجمع هذا الموقع الأعمال والسجلات الإدارية والتنظيمية للقسم الثانوي في مدارس مستقبل نجران التعليمية للعام ١٤٤٨ - ١٤٤٩ هـ، من خطط وسجلات وشواهد وملفات، مرتبةً حسب مهام كل منصب، ليسهل توثيقها ومتابعتها وطباعتها.</p></div><div class="ic" style="--c:#1e7f7a"><h3>الرؤية</h3><p>مدرسة ثانوية رائدة تقدم تعليماً نوعياً وبيئة تربوية محفزة، تُنمّي المتعلم وتعزز قيمه وهويته الوطنية، وتعمل بإدارة منظمة موثّقة الأداء.</p></div><div class="ic" style="--c:#c8651b"><h3>الرسالة</h3><p>إعداد طالب متميز علمياً وسلوكياً ومهارياً عبر كادر مؤهل، وبرامج وأنشطة هادفة، وشراكة فاعلة مع الأسرة والمجتمع، وعمل مؤسسي يقوم على التخطيط والمتابعة والتقويم وتوثيق الشواهد.</p></div></div>`;
 const K=(c,i)=>c=="edu"&&i>=12?"edu_"+(i+1):c=="mgr"?(i==1?"opfol_0":i==2?"impop_0":"mgr_"+(i<1?i:i-2)):c+"_"+i;
 const rl=k=>R.find(r=>r.k==k);
-const can=k=>S&&(S.role=="mgr"||S.role==k||(k=="impex"&&S.role=="crd")||(k=="crd"&&S.role=="impex")||(k=="ext"&&S.role=="self")||(k=="self"&&S.role=="ext"));
+const can=k=>S&&!VIEW&&(S.role=="mgr"||S.role==k||(k=="impex"&&S.role=="crd")||(k=="crd"&&S.role=="impex")||(k=="ext"&&S.role=="self")||(k=="self"&&S.role=="ext"));
 async function boot(){try{db=await claude.use("db")}catch(e){}S={email:"زائر",role:"mgr"};home()}
 async function login(m){let none=false;try{none=(await db.collection("accounts").where("role","==","mgr").limit(1).get()).empty}catch(e){}
  const own=none&&usr&&(await usr.isOwner());
@@ -367,7 +367,7 @@ function rs(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.on
    try{localStorage.setItem(k,JSON.stringify({ts,s}))}catch(e){}n++;if(db)w.push(to(db.collection("entries").doc(k.slice(2)).set({json:s,ts}),10000).catch(()=>{}))}
   await Promise.all(w);inp.value="";bmsg("✓ تمت استعادة "+n+" سجلات")})};r.readAsText(f)}
 
-function adm(){let o=$("adm2");if(o){o.remove();return}o=document.createElement("div");o.id="adm2";o.style.cssText="position:fixed;bottom:40px;left:12px;z-index:50;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:92vw";
+function adm(){if(VIEW)return;let o=$("adm2");if(o){o.remove();return}o=document.createElement("div");o.id="adm2";o.style.cssText="position:fixed;bottom:40px;left:12px;z-index:50;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:92vw";
  o.innerHTML=BAR.replace('class="card bar" style="margin:8px 0"','style="display:flex;flex-direction:column;gap:8px;font-size:13px"');document.body.appendChild(o)}
 function cw(){const t=document.querySelector(".tick");t.style.setProperty("--cw",t.clientWidth+"px")}cw();addEventListener("resize",cw);
 /* ===== بحث شامل + مؤشر إنجاز + وضع داكن + تثبيت التطبيق ===== */
@@ -443,7 +443,7 @@ $("ins").addEventListener("click",async()=>{if(DP){DP.prompt();try{await DP.user
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!FRM){try{addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}}
 /* ===== قاعدة بيانات Google Sheets (Apps Script) ===== */
 const GS_URL="https://script.google.com/macros/s/AKfycbyTYPFx30CB6BIt8-C4Dv3kwseBWxkiHlgrjgqAzO4KVdjg0KKKKmrDcC7EPbbxBEI/exec";
-let SRC="local",GSERR="";
+let SRC="local",GSERR="",VIEW=false;
 const gtok=()=>{try{return localStorage.getItem("gs_tok")||""}catch(e){return""}};
 async function gsCall(body){const r=await to(fetch(GS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:gtok(),...body})}).then(x=>x.json()),12000);if(!r||!r.ok){const er=new Error(r&&r.error||"فشل");er.code=r&&r.error;throw er}return r}
 const GSDB={collection:()=>({get:async()=>{const r=await gsCall({action:"list"});return{docs:r.docs.map(d=>({id:d.id,data:()=>({json:d.json,ts:d.ts})}))}},doc:id=>({get:async()=>{const r=await gsCall({action:"get",key:id});return{exists:!!r.doc,data:()=>r.doc?{json:r.doc.json,ts:r.doc.ts}:{}}},set:async v=>{await gsCall({action:"set",key:id,json:v.json,ts:v.ts})}}),where:()=>({limit:()=>({get:async()=>({empty:true,docs:[]})}),get:async()=>({docs:[]})})})};
@@ -457,6 +457,7 @@ boot=async function(){S={email:"زائر",role:"mgr"};let ok=false,skip=false;tr
   if(!gtok()){const t=await askTok(a?"الرمز غير صحيح، أعد المحاولة:":"");if(!t)break}
   try{await gsCall({action:"ping"});ok=true}catch(e){GSERR=(e&&(e.code||e.message))||String(e);if(e.code=="unauthorized"){try{localStorage.removeItem("gs_tok")}catch(x){}continue}break}}}
  if(ok){db=GSDB;SRC="sheet";await gsSeed()}else{try{db=await claude.use("db");SRC=db?"claude":"local"}catch(e){}}
+ VIEW=SRC=="local";if(VIEW){const b=document.createElement("div");b.id="vb";b.style.cssText="background:#fef3c7;color:#92400e;padding:8px 12px;text-align:center;font-size:13px;font-weight:bold";b.innerHTML='👁 وضع القراءة فقط: لا يمكن الإضافة أو التعديل أو الحذف. <button type="button" style="margin-inline-start:8px;padding:4px 12px;font-size:12px" onclick="try{sessionStorage.removeItem(\'gs_skip\')}catch(e){}location.reload()">إدخال الرمز للتعديل</button>';$("tb").after(b)}
  home()};
 boot();
 </script></body></html>
