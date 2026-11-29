@@ -250,7 +250,7 @@ function GR(ok,ed,r,i){
   if(ed)h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="n${k}" placeholder="${T[2]}" style="flex:1 1 140px;width:auto"><input id="u${k}" type="url" dir="ltr" placeholder="${T[3]} https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button><button id="sv${k}" onclick="saveK('${k}')">حفظ ${T[1]}</button></div>`;
   h+=`<div class="wrap"><table><tr><th>#</th><th>${cur=="sv"?T[1]:T[1]=="سجل"?"السجل":"الشاهد"}</th><th></th></tr>`;
   L.forEach((q,m)=>{const x=q[0],n=q[1],u=KU(x,k),nm=KN(x,k),extra=NL(lk(x.v.slice(0,11).map((c,j)=>j==0||j==1?"":c)));
-   h+=`<tr><td>${m+1}</td><td>${/^https?:/.test(u||"")?`<a href="${E(u)}" target="_blank" rel="noopener">📎 ${E(nm||T[1]+" "+(m+1))}</a>`:E(nm)}${extra?"<br>"+extra:""}</td><td>${ed?`<button class="g" onclick="edtK(${n})">تعديل</button> <button class="r" id="d${n}" onclick="del(${n})">حذف</button>`:""}</td></tr>`});
+   h+=`<tr><td>${m+1}</td><td>${/^https?:/.test(u||"")?`<a href="${E(u)}" target="_blank" rel="noopener">📎 ${E(nm||T[1]+" "+(m+1))}</a>`:E(nm)}${extra?"<br>"+extra:""}</td><td style="white-space:nowrap">${PB(u)}${ed?`<button class="g" onclick="edtK(${n})">تعديل</button> <button class="r" id="d${n}" onclick="del(${n})">حذف</button>`:""}</td></tr>`});
   h+=`</table></div></div>`});
  $("app").innerHTML=h+"</div>";OPAFTER();if(ok){$("msg").textContent="✓ تم الحفظ بنجاح";$("msg").style.color="#16a34a"}}
 async function saveK(k){const nm=$("n"+k).value.trim(),u=$("u"+k).value.trim();
@@ -271,7 +271,7 @@ function TR(ok,ed,r,i){
  let h=`<div style="--c:${r.c}"><button class="g" onclick="home('${cur}')">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div>`;
  if(ed)h+=`<label>اسم المعلم</label><input id="tn" placeholder="اسم المعلم"><label>إرفاق (رابط Google Drive)</label><div style="display:flex;gap:6px"><input id="tu" type="url" dir="ltr" placeholder="https://" style="margin:3px 0 8px"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button></div><div class="row"><button id="svt" onclick="saveT()">حفظ المعلم</button><button class="g" onclick="rec(openR)">مسح الحقول</button></div>`;
  h+=`</div><div class="card"><h4>المعلمون (${items.length})</h4><div class="wrap"><table><tr><th>#</th><th>المعلم</th><th>المرفق</th><th></th></tr>`;
- items.forEach((x,n)=>{const u=x.v[3]||"";h+=`<tr><td>${n+1}</td><td>${E(x.v[0])}</td><td>${/^https?:/.test(u)?`<a href="${E(u)}" target="_blank" rel="noopener">📎 فتح</a>`:""}</td><td>${ed?`<button class="g" onclick="edtT(${n})">تعديل</button> <button class="r" id="d${n}" onclick="del(${n})">حذف</button>`:""}</td></tr>`});
+ items.forEach((x,n)=>{const u=x.v[3]||"";h+=`<tr><td>${n+1}</td><td>${E(x.v[0])}</td><td>${/^https?:/.test(u)?`<a href="${E(u)}" target="_blank" rel="noopener">📎 فتح</a>`:""}</td><td style="white-space:nowrap">${PB(u)}${ed?`<button class="g" onclick="edtT(${n})">تعديل</button> <button class="r" id="d${n}" onclick="del(${n})">حذف</button>`:""}</td></tr>`});
  $("app").innerHTML=h+"</table></div></div></div>";if(ok){$("msg").textContent="✓ تم الحفظ بنجاح";$("msg").style.color="#16a34a"}}
 async function saveT(){const v=[$("tn").value.trim(),"","",$("tu").value.trim()];
  if(!v[0])return say("أدخل اسم المعلم");if(v[3]&&!/^https?:\/\//i.test(v[3]))return say("الرابط يجب أن يبدأ بـ https://");
@@ -294,7 +294,7 @@ async function rec(i,ok,keep){if(cur=="crd"&&i==1){cur="impex";i=0}if(cur=="self
  if(ed){if(OPQ())h+=OPF();else if(GQ())h+=GF(openR);else f.forEach((x,j)=>h+=(!CU[cur]&&j>1)?"":(!CU[cur]&&j>0)?WROW(j):FH(j)+`<label>${x[0]}</label>`+(x[1]=="area"?`<textarea id="f${j}" rows="2"></textarea>`:x[1]=="sel"?`<select id="f${j}" style="width:100%;padding:9px;margin:3px 0 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2a37"><option value="">— اختر —</option>${x[2].map(o=>`<option>${o}</option>`).join("")}</select>`:x[1]=="url"&&CU[cur]?`<div style="display:flex;gap:6px"><input id="f${j}" type="url" dir="ltr"><button type="button" title="فتح Google Drive لرفع الشاهد" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button></div>`:`<input id="f${j}" type="${x[1]}">`));
  h+=`<div class="row"><button id="sv" onclick="save()">حفظ في الموقع</button><button class="g" onclick="rec(openR)">مسح الحقول</button><span id="msg"></span> <span id="sy"></span></div>`}
  h+=`</div><div class="card"><h4>السجلات المحفوظة (${items.length})</h4><div class="wrap"><table>${cur=="fol"?"<tr><th>#</th><th>الخطة / السجل</th><th>البرنامج</th><th>التاريخ</th><th>المسؤول</th><th>الحالة</th><th>نوع الشاهد</th><th>الشاهد</th><th>قياس الأثر</th><th></th></tr>":"<tr><th>#</th><th>الروابط</th><th></th></tr>"}`;
- items.forEach((x,n)=>h+=`<tr><td>${n+1}</td>${cur=="fol"?x.v.map((c,j)=>`<td>${j==6&&/^https?:/.test(c)?`<a href="${E(c)}" target="_blank" rel="noopener">📎 فتح</a>`:E(c)}</td>`).join(""):`<td>${cur=="gif"&&openR>0?GS(x.v,openR):cur=="spt"&&openR==1?SS(x.v):cur=="fin"&&openR==1?FS(x.v):NL((cur=="par"?"<b>"+E(x.v[0])+"</b> ":"")+lk(x.v))}</td>`}<td>${ed?`<button class="g" onclick="edt(${n})">تعديل</button> <button class="r" id="d${n}" onclick="del(${n})">حذف</button>`:""}</td></tr>`);
+ items.forEach((x,n)=>h+=`<tr><td>${n+1}</td>${cur=="fol"?x.v.map((c,j)=>`<td>${j==6&&/^https?:/.test(c)?`<a href="${E(c)}" target="_blank" rel="noopener">📎 فتح</a>`:E(c)}</td>`).join(""):`<td>${cur=="gif"&&openR>0?GS(x.v,openR):cur=="spt"&&openR==1?SS(x.v):cur=="fin"&&openR==1?FS(x.v):NL((cur=="par"?"<b>"+E(x.v[0])+"</b> ":"")+lk(x.v))}</td>`}<td style="white-space:nowrap">${PB((x.v||[]).find(c=>DID(c))||"")}${ed?`<button class="g" onclick="edt(${n})">تعديل</button> <button class="r" id="d${n}" onclick="del(${n})">حذف</button>`:""}</td></tr>`);
  $("app").innerHTML=h+"</table></div></div></div>";OPAFTER();if(ok){$("msg").textContent="✓ تم الحفظ بنجاح";$("msg").style.color="#16a34a"}}
 const OPG="display:grid;grid-template-columns:34px 1.5fr 1fr 1fr .8fr 1.3fr 1.3fr 1.1fr;gap:6px;align-items:center";
 function GF(i){const o=1,t=i==2,N=t?6:5,H=["اسم الطالب",...(t?["المسار"]:[]),"العام الدراسي","النتائج","الشواهد (رابط)","التكريم"],st="margin:0;width:100%;padding:8px",G=`display:grid;grid-template-columns:34px 1.4fr ${t?".8fr ":""}.8fr 1.2fr 1.5fr 1.2fr;gap:6px;align-items:center`;
@@ -441,6 +441,28 @@ addEventListener("appinstalled",()=>{DP=null;showIns(false)});
 $("ins").addEventListener("click",async()=>{if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;showIns(false);return}
  const d=$("dlg");d.innerHTML='<h3>تثبيت التطبيق على الجوال</h3><p>١. اضغط زر المشاركة <b>⎋</b> في أسفل Safari.<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣. اضغط <b>إضافة</b>.</p><div class="row"><button class="g" onclick="dlg.close()">إغلاق</button></div>';d.showModal()});
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!FRM){try{addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}}
+/* ===== طباعة ملفات Drive مباشرة من الموقع ===== */
+const DID=u=>{const m=String(u||"").match(/^https:\/\/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/);return m?m[1]:""};
+const PB=u=>DID(u)?`<button class="g" type="button" title="طباعة الملف مباشرة" aria-label="طباعة" data-u="${E(u)}" onclick="PRN(this)">🖨 طباعة</button> `:"";
+async function PRN(b){const u=b.dataset.u,id=DID(u);if(!id)return;
+ const MOB=IOS||/android/i.test(navigator.userAgent);let w=null;if(MOB)w=window.open("","_blank");
+ const fb=()=>{const v="https://drive.google.com/file/d/"+id+"/view";if(w)w.location=v;else window.open(v,"_blank","noopener")};
+ if(SRC!="sheet"){fb();return}
+ const t=b.textContent;b.disabled=true;b.textContent="⏳ جارٍ التجهيز";
+ try{const r=await to(fetch(GS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:gtok(),action:"file",id})}).then(x=>x.json()),90000);
+  if(!r||!r.ok)throw new Error(r&&r.error||"فشل");
+  const bin=atob(r.b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([a],{type:r.mime}));
+  if(w){w.location=url;return}
+  const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";f.setAttribute("aria-hidden","true");
+  const go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url,"_blank")}setTimeout(()=>{f.remove();URL.revokeObjectURL(url)},60000)};
+  if(/^image\//.test(r.mime)){f.srcdoc=`<!doctype html><style>@page{margin:8mm}body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${url}" onload="parent.postMessage('nfprint','*')">`;
+   const h=e=>{if(e.data=="nfprint"&&e.source==f.contentWindow){removeEventListener("message",h);go()}};addEventListener("message",h)}
+  else{f.onload=()=>setTimeout(go,400);f.src=url}
+  document.body.appendChild(f)}
+ catch(e){if(w){fb();return}const m=e&&e.message||String(e);alert0("تعذرت الطباعة المباشرة ("+m+")، سيُفتح الملف في Drive للطباعة منه.");fb()}
+ finally{b.disabled=false;b.textContent=t}}
+function alert0(m){const d=$("dlg");d.innerHTML=`<h3>الطباعة</h3><p>${E(m)}</p><div class="row"><button onclick="dlg.close()">حسناً</button></div>`;d.showModal()}
 /* ===== قاعدة بيانات Google Sheets (Apps Script) ===== */
 const GS_URL="https://script.google.com/macros/s/AKfycbyTYPFx30CB6BIt8-C4Dv3kwseBWxkiHlgrjgqAzO4KVdjg0KKKKmrDcC7EPbbxBEI/exec";
 let SRC="local",GSERR="",VIEW=false;
