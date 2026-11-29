@@ -442,7 +442,7 @@ $("ins").addEventListener("click",async()=>{if(DP){DP.prompt();try{await DP.user
  const d=$("dlg");d.innerHTML='<h3>تثبيت التطبيق على الجوال</h3><p>١. اضغط زر المشاركة <b>⎋</b> في أسفل Safari.<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣. اضغط <b>إضافة</b>.</p><div class="row"><button class="g" onclick="dlg.close()">إغلاق</button></div>';d.showModal()});
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!FRM){try{addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}}
 /* ===== قاعدة بيانات Google Sheets (Apps Script) ===== */
-const GS_URL="https://script.google.com/macros/s/AKfycbzsfB52IJyaEhlWaVVWfjMm5gXKhbrfJwvgunVzM__0ybBjwAgvqzfzgdDDR1_PEv8a/exec";
+const GS_URL="https://script.google.com/macros/s/AKfycbyTYPFx30CB6BIt8-C4Dv3kwseBWxkiHlgrjgqAzO4KVdjg0KKKKmrDcC7EPbbxBEI/exec";
 let SRC="local",GSERR="";
 const gtok=()=>{try{return localStorage.getItem("gs_tok")||""}catch(e){return""}};
 async function gsCall(body){const r=await to(fetch(GS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:gtok(),...body})}).then(x=>x.json()),12000);if(!r||!r.ok){const er=new Error(r&&r.error||"فشل");er.code=r&&r.error;throw er}return r}
