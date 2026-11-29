@@ -424,7 +424,7 @@ function paintProg(){const lay=document.querySelector(".layout");if(!lay||!IDX)r
  const gr=[];R.forEach(r=>{const a=L.filter(e=>e.sec==r.k&&e.st<2);if(a.length)gr.push([r,a])});
  const old=$("pgc");if(old)old.remove();
  const d=document.createElement("div");d.className="card pgc";d.id="pgc";
- d.innerHTML=`<div class="src">${db?"🟢 متصل بقاعدة البيانات المشتركة":"⚪ هذا الجهاز غير متصل بقاعدة البيانات المشتركة: الأرقام من آخر نسخة مشتركة ("+SNAPD+") وما أضفته على هذا الجهاز"}</div><div class="bar"><h3>📊 مؤشر الإنجاز العام</h3><span class="pgn" aria-label="${P} بالمئة">${P}%</span></div><div class="pb" role="img" aria-label="مكتمل ${c2} وجزئي ${c1} وناقص ${c0}"><i style="width:${T?c2*100/T:0}%"></i><u style="width:${T?c1*100/T:0}%"></u></div>`+(gr.length?`<details><summary>عرض النواقص (${c0+c1})</summary>${gr.map(([r,a])=>`<div class="gh" style="--c:${E(r.c)}">${E(r.n)} (${a.length})</div>${a.map(e=>`<button type="button" class="mi" onclick="GOK('${e.key}')">${e.st?"◐":"○"} ${E(e.t)}<small>${E(e.miss)}</small></button>`).join("")}`).join("")}</details>`:'<p style="margin:8px 0 0;color:#16a34a;font-weight:bold">✓ جميع السجلات مكتملة</p>');
+ d.innerHTML=`<div class="src">${SRC=="sheet"?"🟢 متصل بقاعدة بيانات Google المشتركة":SRC=="claude"?"🟢 متصل بقاعدة البيانات المشتركة (claude.ai)":"⚪ هذا الجهاز غير متصل بقاعدة البيانات المشتركة: الأرقام من آخر نسخة مشتركة ("+SNAPD+") وما أضفته على هذا الجهاز"}</div><div class="bar"><h3>📊 مؤشر الإنجاز العام</h3><span class="pgn" aria-label="${P} بالمئة">${P}%</span></div><div class="pb" role="img" aria-label="مكتمل ${c2} وجزئي ${c1} وناقص ${c0}"><i style="width:${T?c2*100/T:0}%"></i><u style="width:${T?c1*100/T:0}%"></u></div>`+(gr.length?`<details><summary>عرض النواقص (${c0+c1})</summary>${gr.map(([r,a])=>`<div class="gh" style="--c:${E(r.c)}">${E(r.n)} (${a.length})</div>${a.map(e=>`<button type="button" class="mi" onclick="GOK('${e.key}')">${e.st?"◐":"○"} ${E(e.t)}<small>${E(e.miss)}</small></button>`).join("")}`).join("")}</details>`:'<p style="margin:8px 0 0;color:#16a34a;font-weight:bold">✓ جميع السجلات مكتملة</p>');
  lay.parentNode.insertBefore(d,lay);}
 const _home=home;home=function(k){_home(k);PROG()};
 /* الوضع الداكن */
@@ -441,5 +441,22 @@ addEventListener("appinstalled",()=>{DP=null;showIns(false)});
 $("ins").addEventListener("click",async()=>{if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;showIns(false);return}
  const d=$("dlg");d.innerHTML='<h3>تثبيت التطبيق على الجوال</h3><p>١. اضغط زر المشاركة <b>⎋</b> في أسفل Safari.<br>٢. اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣. اضغط <b>إضافة</b>.</p><div class="row"><button class="g" onclick="dlg.close()">إغلاق</button></div>';d.showModal()});
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!FRM){try{addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}}
+/* ===== قاعدة بيانات Google Sheets (Apps Script) ===== */
+const GS_URL="";
+let SRC="local";
+const gtok=()=>{try{return localStorage.getItem("gs_tok")||""}catch(e){return""}};
+async function gsCall(body){const r=await to(fetch(GS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:gtok(),...body})}).then(x=>x.json()),12000);if(!r||!r.ok){const er=new Error(r&&r.error||"فشل");er.code=r&&r.error;throw er}return r}
+const GSDB={collection:()=>({get:async()=>{const r=await gsCall({action:"list"});return{docs:r.docs.map(d=>({id:d.id,data:()=>({json:d.json,ts:d.ts})}))}},doc:id=>({get:async()=>{const r=await gsCall({action:"get",key:id});return{exists:!!r.doc,data:()=>r.doc?{json:r.doc.json,ts:r.doc.ts}:{}}},set:async v=>{await gsCall({action:"set",key:id,json:v.json,ts:v.ts})}}),where:()=>({limit:()=>({get:async()=>({empty:true,docs:[]})}),get:async()=>({docs:[]})})})};
+function askTok(msg){return new Promise(res=>{const d=$("dlg");d.innerHTML=`<h3>رمز الدخول</h3><p>${E(msg||"أدخل رمز الدخول لقاعدة بيانات الموقع. يُطلب مرة واحدة على هذا الجهاز.")}</p><input id="gtk" type="password" dir="ltr" autocomplete="off" aria-label="رمز الدخول"><div class="row"><button id="gok">دخول</button><button class="g" id="gsk">تخطي (عرض فقط)</button></div>`;
+ const go=()=>{const v=$("gtk").value.trim();if(!v)return;try{localStorage.setItem("gs_tok",v)}catch(e){}d.close();res(v)};
+ $("gok").onclick=go;$("gtk").addEventListener("keydown",e=>{if(e.key=="Enter")go()});$("gsk").onclick=()=>{try{sessionStorage.setItem("gs_skip","1")}catch(e){}d.close();res("")};
+ d.addEventListener("cancel",e=>e.preventDefault(),{once:true});d.showModal();$("gtk").focus()})}
+async function gsSeed(){try{const q=await GSDB.collection("entries").get();if(q.docs.length)return;for(const k in SNAP)await GSDB.collection("entries").doc(k).set({json:SNAP[k].s,ts:SNAP[k].ts})}catch(e){}}
+boot=async function(){S={email:"زائر",role:"mgr"};let ok=false,skip=false;try{skip=sessionStorage.getItem("gs_skip")=="1"}catch(e){}
+ if(/^https?:/.test(GS_URL)&&!skip){for(let a=0;a<3&&!ok;a++){
+  if(!gtok()){const t=await askTok(a?"الرمز غير صحيح، أعد المحاولة:":"");if(!t)break}
+  try{await gsCall({action:"ping"});ok=true}catch(e){if(e.code=="unauthorized"){try{localStorage.removeItem("gs_tok")}catch(x){}continue}break}}}
+ if(ok){db=GSDB;SRC="sheet";await gsSeed()}else{try{db=await claude.use("db");SRC=db?"claude":"local"}catch(e){}}
+ home()};
 boot();
 </script></body></html>
