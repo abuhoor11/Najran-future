@@ -1557,20 +1557,25 @@ function remoteApply(id,q,init){const ts=q.ts||0,s=q.json||JSON.stringify(q.item
  try{if(typeof cur!="undefined"&&document.querySelector('#app button.g[onclick^="home("]')&&id==K(cur,openR)){if(typingNow()){SYNC_PEND=id;return}const y=scrollY;items=JSON.parse(s);rec(openR,1,1);scrollTo(0,y);toast0("🔄 تم تحديث هذا السجل من جهاز آخر")}}catch(e){}}
 function toast0(t){let d=$("sync-t");if(!d){d=document.createElement("div");d.id="sync-t";d.style.cssText="position:fixed;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#1e5a78;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none";document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,2500)}
 async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const q=await to(db.collection("entries").get(),12000);q.docs.forEach(d=>remoteApply(d.id,d.data(),!CRDY));CRDY=true;return true}catch(e){return false}}
+const BUILD="b171";
+async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
+async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
+function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
 let RFB=0;async function refreshNow(){if(RFB)return;RFB=1;const b=$("rfs");if(b)b.classList.add("spin");let ok=true;
- try{if(db)ok=await pollSync(true);IDXP=null;try{await loadIdx()}catch(e){}
+ try{if(await verReload()){RFB=0;return}
+  if(db)ok=await pollSync(true);IDXP=null;try{await loadIdx()}catch(e){}
+  if(!typingNow()){await viewNow()}
   if(document.querySelector(".layout"))paintProg();
-  try{if(typeof cur!="undefined"&&document.querySelector('#app button.g[onclick^="home("]')&&!typingNow()){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){const y=scrollY;items=JSON.parse(b2.s);await rec(openR,1,1);scrollTo(0,y)}}}catch(e){}
  }catch(e){ok=false}
- if(b)b.classList.remove("spin");RFB=0;toast0(ok?"✓ تم تحديث الأرقام والسجلات والمرفقات":"⚠ تعذر الاتصال، عُرضت آخر بيانات محفوظة")}
+ if(b)b.classList.remove("spin");RFB=0;toast0(ok?"✓ تم تحديث كل شيء":"⚠ تعذر الاتصال، عُرضت آخر بيانات محفوظة")}
 let SYNCON=0;function startSync(){if(!db||SYNCON)return;SYNCON=1;
- const poll=()=>{SYNC_T=setInterval(pollSync,25000)};
+ const poll=()=>{clearInterval(SYNC_T);SYNC_T=setInterval(pollSync,(SRC=="sheet"?20000:10000))};
  let first=true;
  try{const c=db.collection("entries");if(typeof c.onSnapshot=="function"){
   c.onSnapshot(sn=>{const init=first;first=false;const ch=new Set(init?[]:sn.docChanges().map(c=>c.doc.id));sn.docs.forEach(d=>{if(init||ch.has(d.id))remoteApply(d.id,d.data(),init)});CRDY=true},err=>{if(!SYNC_T){pollSync();poll()}});
-  setTimeout(()=>{if(!CRDY)pollSync()},4000);return}}catch(e){}
+  setTimeout(()=>{if(!CRDY)pollSync()},4000);SYNC_T=setInterval(pollSync,45000);return}}catch(e){}
  pollSync();poll()}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)pollSync()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(db)pollSync();verReload()}});addEventListener("focus",()=>{if(db)pollSync()});addEventListener("pageshow",()=>{if(db)pollSync()});document.addEventListener("focusout",()=>setTimeout(()=>{try{if(SYNC_PEND&&!typingNow()){SYNC_PEND=null;viewNow()}}catch(e){}},400));
 addEventListener("online",()=>{if(db)pollSync()});
 boot();
 </script></body></html>
