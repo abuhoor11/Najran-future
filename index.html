@@ -600,7 +600,7 @@ GMC.gui1={t:"سجل رعاية الطلاب",f:"سجل رعاية الطلاب.p
  {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:11}]};
 GMC.stu2={t:"سجل الغياب اليومي",f:"سجل الغياب اليومي.pdf",c:[
  {k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:12},{k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:20},
- {k:"n",t:"عدد الغياب المتابع",ty:"num",ic:"🔢",req:1,w:16},{k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:44}]};
+ {k:"n",t:"عدد الغياب",ty:"num",ic:"🔢",req:1,w:14},{k:"m",t:"المتابِع (الموظف)",ty:"text",ic:"🧑‍💼",w:20},{k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:34}]};
 let GM_I="",GM_S={},GM_ID=0,GM_ED=false,GMK={},GMW={};
 const gmN=()=>cur+openR,gmC=()=>GMC[gmN()];
 const gmT=()=>{const c=gmC(),dk=c&&c.c.find(x=>x.ty=="date");return items.filter(x=>x.k=="g").sort((a,b)=>dk?((a.f[dk.k]||"").localeCompare(b.f[dk.k]||"")||a.id-b.id):a.id-b.id)};
