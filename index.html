@@ -399,7 +399,7 @@ const OPKEY="opt_rows_v1";
 function opBackup(){const t=opT(),ts=Date.now();try{localStorage.setItem(OPKEY,JSON.stringify({ts,t}))}catch(e){}
  if(db){try{Promise.resolve(db.collection("entries").doc("optrk_rows").set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
 async function opRestore(){if(opT().length)return;let B=null;try{B=JSON.parse(localStorage.getItem(OPKEY)||"null")}catch(e){}
- if(db){try{const d=await to(db.collection("entries").doc("optrk_rows").get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
+ if(db){try{const d=await dget("optrk_rows");if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
  if(!B||!B.t||!B.t.length||opT().length||!OPQ())return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);opRef()}
 const opT=()=>items.filter(x=>x.k=="t").sort((a,b)=>a.g-b.g||a.i-b.i);
 const opN=n=>(n+1).toLocaleString("ar-EG");
@@ -499,7 +499,7 @@ const IMKEY="imp_rows_v1";
 function imBackup(){const t=imT(),ts=Date.now();try{localStorage.setItem(IMKEY,JSON.stringify({ts,t}))}catch(e){}
  if(db){try{Promise.resolve(db.collection("entries").doc("imprk_rows").set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
 async function imRestore(){if(imT().length)return;let B=null;try{B=JSON.parse(localStorage.getItem(IMKEY)||"null")}catch(e){}
- if(db){try{const d=await to(db.collection("entries").doc("imprk_rows").get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
+ if(db){try{const d=await dget("imprk_rows");if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
  if(!B||!B.t||!B.t.length||imT().length||!$("imlist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);imRef()}
 function imI(){const sv=new Set(imT().map(x=>x.i));opDlg("المؤشرات ("+IMI.length.toLocaleString("ar-EG")+" مؤشرًا)",IMI.map((x,k)=>`<button class="g" style="display:block;width:100%;text-align:right;margin:5px 0;padding:10px;${k==IME_ST.i?"border:2px solid #2E8F6B;background:var(--tint);":""}" onclick="imSetI(${k})"><b>${opN(k)}) ${imC(x[0])}${sv.has(k)?" ✓":""}</b><br><span>${E(x[1])}</span><br><small style="color:#555">درجة المؤشر الحالية ${E(x[2])}٪ - ${E(x[3])}</small></button>`).join(""));const d=$("opdlg");if(d)d.style.maxHeight="92vh"}
 function imSetI(i){IME_ST.i=i;const x=imT().find(y=>y.i==i);if(x){IMEID=x.id;Object.assign(IME_ST,{o:[...x.o],s:x.s,w:x.w,m:x.m})}else{IMEID=0;Object.assign(IME_ST,{o:[],s:"",w:"",m:""})}opC();imRef()}
@@ -566,7 +566,7 @@ const ESKEY="esp_rows_v1";
 function esBackup(){const t=esT(),ts=Date.now();try{localStorage.setItem(ESKEY,JSON.stringify({ts,t}))}catch(e){}
  if(db){try{Promise.resolve(db.collection("entries").doc("esprk_rows").set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
 async function esRestore(){if(esT().length)return;let B=null;try{B=JSON.parse(localStorage.getItem(ESKEY)||"null")}catch(e){}
- if(db){try{const d=await to(db.collection("entries").doc("esprk_rows").get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
+ if(db){try{const d=await dget("esprk_rows");if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
  if(!B||!B.t||!B.t.length||esT().length||!$("eslist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);esRef()}
 const HJM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"],HJF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
 const g2h=iso=>{const o={};HJF.formatToParts(new Date(iso+"T12:00:00Z")).forEach(x=>o[x.type]=+x.value);return[o.year,o.month,o.day]},hjK=a=>a[0]*10000+a[1]*100+a[2];
@@ -916,7 +916,7 @@ const gmShow=(c,v)=>c.ty=="sig"?"":c.ty=="wit"?opWit(v):c.ty=="date"&&v?gmDs(v).
 function gmBackup(){const t=gmT(),ts=Date.now(),n=gmN();try{localStorage.setItem("gm_rows_"+n,JSON.stringify({ts,t}))}catch(e){}
  if(db){try{Promise.resolve(db.collection("entries").doc("gmrk_"+n).set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
 async function gmRestore(){if(gmT().length)return;const n=gmN();let B=null;try{B=JSON.parse(localStorage.getItem("gm_rows_"+n)||"null")}catch(e){}
- if(db){try{const d=await to(db.collection("entries").doc("gmrk_"+n).get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
+ if(db){try{const d=await dget("gmrk_"+n);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
  if(gmN()!=n||!B||!B.t||!B.t.length||gmT().length||!$("gmlist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);gmRef()}
 function gmOpen(j){const c=gmC().c[j],v=GM_S[c.k]||"";
  if(c.ty=="text"||c.ty=="num")return opDlg(c.t,`<input id="gmin" ${c.ty=="num"?'type="number" min="0" inputmode="numeric"':""} style="width:100%" autocomplete="off" placeholder="${E(c.t)}" value="${E(v)}"><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
@@ -1220,7 +1220,7 @@ async function saveT(){const v=[$("tn").value.trim(),"","",$("tu").value.trim()]
  const p=put();evN=-1;await rec(openR,1,1);status(p)}
 function edtT(n){const x=items[n];evN=n;$("tn").value=x.v[0]||"";$("tu").value=x.v[3]||"";$("svt").textContent="حفظ التعديل";say("وضع تعديل المعلم رقم "+(n+1),"#c8651b");scrollTo(0,0)}
 async function gifMig(){const rd=async n=>{const k="gif_"+n;let L=null,D=null;try{L=JSON.parse(localStorage.getItem("e_"+k)||"null");if(Array.isArray(L))L={ts:0,s:JSON.stringify(L)}}catch(e){}
- try{if(db){const d=await to(db.collection("entries").doc(k).get(),8000);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
+ try{if(db){const d=await dget(k);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
  if(!D&&SNAP[k])D={ts:SNAP[k].ts||0,s:SNAP[k].s};const B=(L&&(!D||L.ts>D.ts))?L:D;try{return B?JSON.parse(B.s):[]}catch(e){return[]}};
  const mv=[],left={};for(const n of [1,2,3,4,5]){const a=await rd(n);if(a.length){mv.push(...a);left[n]=[]}}
  if(!mv.length||cur!="gif"||openR!=0)return;
@@ -1228,7 +1228,7 @@ async function gifMig(){const rd=async n=>{const k="gif_"+n;let L=null,D=null;tr
  const ts=Date.now();for(const n in left){const s=JSON.stringify(left[n]);try{localStorage.setItem("e_gif_"+n,JSON.stringify({ts,s}))}catch(e){}if(db)put0("gif_"+n,s,ts)}
  if(cur=="gif"&&openR==0)rec(0,0,1)}
 async function sptMig(){const rd=async n=>{const k="spt_"+n;let L=null,D=null;try{L=JSON.parse(localStorage.getItem("e_"+k)||"null");if(Array.isArray(L))L={ts:0,s:JSON.stringify(L)}}catch(e){}
- try{if(db){const d=await to(db.collection("entries").doc(k).get(),8000);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
+ try{if(db){const d=await dget(k);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
  if(!D&&SNAP[k])D={ts:SNAP[k].ts||0,s:SNAP[k].s};const B=(L&&(!D||L.ts>D.ts))?L:D;try{return B?JSON.parse(B.s):[]}catch(e){return[]}};
  const mv=[],left={};for(const n of [0,1,2]){if(n==0)continue;const a=await rd(n);if(a.length){a.forEach(x=>{if(!x||!x.v)return;let u=x.v[1]&&/^https?:/.test(x.v[1])?x.v[1]:(x.v[12]&&/^https?:/.test(x.v[12])?x.v[12]:"");if(!u)return;if(x.v.length>=22&&x.v[1]==u){mv.push(x);return}const v=Array(22).fill("");v[1]=u;v[11]=x.v[0]||"";mv.push({id:x.id,v})});left[n]=[]}}
  if(cur!="spt"||openR!=0)return;
@@ -1238,7 +1238,7 @@ async function sptMig(){const rd=async n=>{const k="spt_"+n;let L=null,D=null;tr
  const ts=Date.now();for(const n in left){const s=JSON.stringify(left[n]);try{localStorage.setItem("e_spt_"+n,JSON.stringify({ts,s}))}catch(e){}if(db)put0("spt_"+n,s,ts)}
  if(cur=="spt"&&openR==0)rec(0,0,1)}
 async function parMig(){const rd=async n=>{const k="par_"+n;let L=null,D=null;try{L=JSON.parse(localStorage.getItem("e_"+k)||"null");if(Array.isArray(L))L={ts:0,s:JSON.stringify(L)}}catch(e){}
- try{if(db){const d=await to(db.collection("entries").doc(k).get(),8000);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
+ try{if(db){const d=await dget(k);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
  if(!D&&SNAP[k])D={ts:SNAP[k].ts||0,s:SNAP[k].s};const B=(L&&(!D||L.ts>D.ts))?L:D;try{return B?JSON.parse(B.s):[]}catch(e){return[]}};
  const conv=x=>{if(!x||!x.v||x.k||x.f||x.v.length>=22)return null;const us=[1,2,3].map(j=>x.v[j]).filter(u=>/^https?:/.test(u||""));if(!us.length)return null;const t=x.v[0]||"";return us.map((u,q)=>{const v=Array(22).fill("");v[1]=u;v[11]=us.length==1?t:t+(q==0&&/^https?:/.test(x.v[1]||"")?" - عقد الشراكة":" - شاهد تفعيل");return{id:q?Date.now()+q:x.id,v}})};
  const mv=[],left={};for(const n of [1,2,3,4,5,6]){const a=await rd(n);if(a.length){a.forEach(x=>{const c=conv(x);if(c)mv.push(...c);else if(x&&x.v&&(x.k||x.f||x.v.length>=22))mv.push(x)});left[n]=[]}}
@@ -1252,7 +1252,7 @@ async function parMig(){const rd=async n=>{const k="par_"+n;let L=null,D=null;tr
  if(cur=="par"&&openR==0)rec(0,0,1)}
 async function rec(i,ok,keep){if(cur=="crd"&&i==1){cur="impex";i=0}if(cur=="self"&&i==1){cur="ext";i=0}if(ok===undefined){editN=-1;evN=-1}openR=i;const r=rl(cur),f=fields(cur,i);if(!keep)items=[];
  if(!keep){const key="e_"+K(cur,i);let L=null,D=null;try{L=JSON.parse(localStorage.getItem(key)||"null");if(Array.isArray(L))L={ts:0,s:JSON.stringify(L)}}catch(e){L=null}
- try{if(db){const d=await to(db.collection("entries").doc(K(cur,i)).get(),8000);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
+ if(CRDY){if(CACHE[K(cur,i)])D=CACHE[K(cur,i)]}else try{if(db){const d=await to(db.collection("entries").doc(K(cur,i)).get(),3500);if(d.exists){const q=d.data();D={ts:q.ts||0,s:q.json||JSON.stringify(q.items||[])}}}}catch(e){}
  if(!D&&SNAP[K(cur,i)])D={ts:SNAP[K(cur,i)].ts||0,s:SNAP[K(cur,i)].s};
  const B=(L&&(!D||L.ts>D.ts))?L:D;try{items=B?JSON.parse(B.s):[]}catch(e){items=[]}
  if(db&&L&&D&&L.ts>D.ts){cur0=cur;put0(K(cur,i),L.s,L.ts)}}
@@ -1298,9 +1298,11 @@ const LBL=(i,v)=>(cur=="self"||cur=="crd"||cur=="ext")?(cur=="self"?"تقرير 
 const lk=v=>v.slice(0,11).map((u,i)=>/^https?:/.test(u)?`<a href="${E(u)}" target="_blank" rel="noopener">📎 ${LBL(i,v)}</a>`:"").filter(Boolean).join(" ");
 const WROW=j=>`<label>الشاهد ${j}</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="f${10+j}" placeholder="نوع / اسم الشاهد" style="flex:1 1 140px;width:auto"><input id="f${j}" type="url" dir="ltr" placeholder="رابط الشاهد https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive لرفع الشاهد" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button></div>`;
 const vals=()=>fields(cur,openR).map((_,j)=>{const e=$("f"+j);return e?e.value:(editN>=0&&items[editN]&&items[editN].v[j])||""});
+const CACHE={};let CRDY=false;
+const dget=id=>CRDY?Promise.resolve(CACHE[id]?{exists:true,data:()=>({json:CACHE[id].s,ts:CACHE[id].ts})}:{exists:false,data:()=>null}):to(db.collection("entries").doc(id).get(),4000);
 const to=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("انتهت المهلة")),ms))]);
 let cur0;
-async function put0(id,s,ts){try{await to(db.collection("entries").doc(id).set({json:s,ts}),10000);return "ok"}catch(e){return "err:"+((e&&(e.code||e.message))||e)}}
+async function put0(id,s,ts){try{CACHE[id]={ts,s};await to(db.collection("entries").doc(id).set({json:s,ts}),10000);return "ok"}catch(e){return "err:"+((e&&(e.code||e.message))||e)}}
 function put(){const s=JSON.stringify(items),ts=Date.now();try{localStorage.setItem("e_"+K(cur,openR),JSON.stringify({ts,s}))}catch(e){}
  if(!db)return Promise.resolve("local");return put0(K(cur,openR),s,ts)}
 function status(p){const y=$("sy");if(y){y.style.color="#6b7280";y.textContent="جارٍ المزامنة…"}
@@ -1363,7 +1365,7 @@ function txOf(x){const v=x.v||[],k=KD(x),ku=KU(x,k),urls=v.filter(HU),t=v.map(u=
 function loadIdx(){if(IDXP&&Date.now()-IDXT>300000)IDXP=null;return IDXP||(IDXP=(async()=>{
  const L=ixList(),M=new Map(L.map(e=>[e.key,e])),best=JSON.parse(JSON.stringify(SNAP));
  try{for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(k&&k.startsWith("e_")){let v=JSON.parse(localStorage.getItem(k));if(Array.isArray(v))v={ts:0,s:JSON.stringify(v)};best[k.slice(2)]=v}}}catch(e){}
- if(db)try{const q=await to(db.collection("entries").get(),9000);q.docs.forEach(d=>{const x=d.data(),ts=x.ts||0,s=x.json||JSON.stringify(x.items||[]);if(!best[d.id]||best[d.id].ts<ts)best[d.id]={ts,s}})}catch(e){}
+ if(CRDY)Object.keys(CACHE).forEach(k=>{const v=CACHE[k];if(!best[k]||best[k].ts<v.ts)best[k]=v});else if(db)try{const q=await to(db.collection("entries").get(),9000);q.docs.forEach(d=>{const x=d.data(),ts=x.ts||0,s=x.json||JSON.stringify(x.items||[]);if(!best[d.id]||best[d.id].ts<ts)best[d.id]={ts,s}})}catch(e){}
  L.forEach(e=>{let a=[];try{const b=best[e.key];if(b)a=JSON.parse(b.s)}catch(x){}if(!Array.isArray(a))a=[];
   let fl=0;try{fl=localStorage.getItem(SK(e.ec,e.ej))}catch(x){}
   {const ids=new Set(a.map(x=>x.id));SEEDS.filter(q=>q[0]==e.ec&&q[1]==e.ej).forEach(q=>{if(!ids.has(q[2].id))a.push(JSON.parse(JSON.stringify(q[2])))})}
@@ -1497,6 +1499,26 @@ boot=async function(){S={email:"زائر",role:"mgr"};let ok=false,skip=false;tr
   try{await gsCall({action:"ping"});ok=true}catch(e){GSERR=(e&&(e.code||e.message))||String(e);if(e.code=="unauthorized"){try{localStorage.removeItem("gs_tok")}catch(x){}continue}break}}}
  if(ok){db=GSDB;SRC="sheet";await gsSeed()}else{try{db=await claude.use("db");SRC=db?"claude":"local"}catch(e){}}
  VIEW=SRC=="local";if(VIEW){const b=document.createElement("div");b.id="vb";b.style.cssText="background:#fef3c7;color:#92400e;padding:8px 12px;text-align:center;font-size:13px;font-weight:bold";b.innerHTML='👁 وضع القراءة فقط: لا يمكن الإضافة أو التعديل أو الحذف. <button type="button" style="margin-inline-start:8px;padding:4px 12px;font-size:12px" onclick="try{sessionStorage.removeItem(\'gs_skip\')}catch(e){}location.reload()">إدخال الرمز للتعديل</button>';$("tb").after(b)}
- home()};
+ startSync();home()};
+/* ===== مزامنة لحظية بين الأجهزة ===== */
+let SYNC_T=null,SYNC_PEND=null;
+const typingNow=()=>{const a=document.activeElement,d=$("dlg");return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest("#app"))||(d&&d.open)||editN>=0)};
+function remoteApply(id,q,init){const ts=q.ts||0,s=q.json||JSON.stringify(q.items||[]),old=CACHE[id];CACHE[id]={ts,s};if(init||(old&&old.ts>=ts&&old.s===s))return;
+ let L=null;try{L=JSON.parse(localStorage.getItem("e_"+id)||"null")}catch(e){}
+ if(L&&!Array.isArray(L)&&L.ts>=ts)return;
+ try{localStorage.setItem("e_"+id,JSON.stringify({ts,s}))}catch(e){}
+ IDXP=null;try{PROG()}catch(e){}
+ try{if(typeof cur!="undefined"&&document.querySelector('#app button.g[onclick^="home("]')&&id==K(cur,openR)){if(typingNow()){SYNC_PEND=id;return}const y=scrollY;items=JSON.parse(s);rec(openR,1,1);scrollTo(0,y);toast0("🔄 تم تحديث هذا السجل من جهاز آخر")}}catch(e){}}
+function toast0(t){let d=$("sync-t");if(!d){d=document.createElement("div");d.id="sync-t";d.style.cssText="position:fixed;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#1e5a78;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none";document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,2500)}
+async function pollSync(){if(!db||document.hidden)return;try{const q=await to(db.collection("entries").get(),12000);q.docs.forEach(d=>remoteApply(d.id,d.data(),!CRDY));CRDY=true}catch(e){}}
+let SYNCON=0;function startSync(){if(!db||SYNCON)return;SYNCON=1;
+ const poll=()=>{SYNC_T=setInterval(pollSync,25000)};
+ let first=true;
+ try{const c=db.collection("entries");if(typeof c.onSnapshot=="function"){
+  c.onSnapshot(sn=>{const init=first;first=false;const ch=new Set(init?[]:sn.docChanges().map(c=>c.doc.id));sn.docs.forEach(d=>{if(init||ch.has(d.id))remoteApply(d.id,d.data(),init)});CRDY=true},err=>{if(!SYNC_T){pollSync();poll()}});
+  setTimeout(()=>{if(!CRDY)pollSync()},4000);return}}catch(e){}
+ pollSync();poll()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)pollSync()});
+addEventListener("online",()=>{if(db)pollSync()});
 boot();
 </script></body></html>
