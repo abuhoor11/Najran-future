@@ -1506,6 +1506,12 @@ boot=async function(){S={email:"زائر",role:"mgr"};let ok=false,skip=false;tr
  if(ok){db=GSDB;SRC="sheet";await gsSeed()}else{try{db=await claude.use("db");SRC=db?"claude":"local"}catch(e){}}
  VIEW=SRC=="local";if(VIEW){const b=document.createElement("div");b.id="vb";b.style.cssText="background:#fef3c7;color:#92400e;padding:8px 12px;text-align:center;font-size:13px;font-weight:bold";b.innerHTML='👁 وضع القراءة فقط: لا يمكن الإضافة أو التعديل أو الحذف. <button type="button" style="margin-inline-start:8px;padding:4px 12px;font-size:12px" onclick="try{sessionStorage.removeItem(\'gs_skip\')}catch(e){}location.reload()">إدخال الرمز للتعديل</button>';$("tb").after(b)}
  startSync();home()};
+/* ===== نقل مرفقات «السجلات» إلى صفوف «الشواهد» في السجلات الإلكترونية ===== */
+function evConv(a){let ch=0;(a||[]).forEach(x=>{if(!x||typeof x!="object"||(x.k&&x.k!="r")||!Array.isArray(x.v)||KD(x)!="r")return;const v=x.v,u=String(v[0]||v[1]||"").trim();if(!u)return;v[1]=u;v[11]=String(v[21]||v[11]||"").trim()||"مرفق";delete x.k;ch=1});return ch}
+try{SEEDS.forEach(q=>{if(EVO(q[0],q[1]))evConv([q[2]])})}catch(e){}
+const _rec3=rec;rec=async function(i,ok,keep){const r=await _rec3.apply(this,arguments);try{if(!keep&&EVO(cur,openR)&&Array.isArray(items)&&evConv(items)){items.forEach(x=>{if(x&&typeof x=="object"&&PM&&PM.has(x.id))PM.set(x.id,pj(x))});put();rec(openR,1,1)}}catch(e){}return r};
+async function evMig(){try{const L=ixList();let n=0;for(const e of L){if(!EVO(e.ec,e.ej))continue;let b=SNAP[e.key]||null;try{const l=JSON.parse(localStorage.getItem("e_"+e.key)||"null");if(l&&!Array.isArray(l)&&(!b||l.ts>b.ts))b=l}catch(x){}const c=CACHE[e.key];if(c&&(!b||c.ts>b.ts))b=c;if(!b)continue;let a;try{a=JSON.parse(b.s)}catch(x){continue}if(!Array.isArray(a)||!evConv(a))continue;const ts=Date.now(),js=JSON.stringify(a);try{localStorage.setItem("e_"+e.key,JSON.stringify({ts,s:js}))}catch(x){}CACHE[e.key]={ts,s:js};if(db)await put0(e.key,js,ts);n++}if(n){IDXP=null;try{PROG()}catch(x){}}}catch(e){}}
+setTimeout(()=>{if(db)evMig()},4500);
 /* ===== مزامنة لحظية بين الأجهزة ===== */
 let SYNC_T=null,SYNC_PEND=null;
 const typingNow=()=>{const a=document.activeElement,d=$("dlg");return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest("#app"))||(d&&d.open)||editN>=0)};
