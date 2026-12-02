@@ -247,7 +247,7 @@ const SEEDS=[["mgr", 1, {"id": 903701, "k": "r", "v": ["https://drive.google.com
 
 const SVT={r:["الاستبانة","استبانة","اسم الاستبانة","رابط الاستبانة"],e:["النتائج","نتيجة","اسم ملف النتائج","رابط النتائج"]};
 const KD=x=>x.k||((x.v[0]&&!x.v[1])?"r":"e"),KT={r:["السجلات","سجل","اسم السجل","رابط السجل (Google Drive)"],e:["الشواهد","شاهد","نوع / اسم الشاهد","رابط الشاهد"],p:["خطط التدريب","خطة","اسم الخطة","رابط الخطة (Google Drive)"]};
-const KU=(x,k)=>k=="r"?(x.v[0]||x.v[1]):(x.v[1]||x.v[0]),KN=(x,k)=>k=="r"?(x.v[21]||x.v[11]||""):(x.v[11]||x.v[21]||"");
+const KU=(x,k)=>k=="r"?((x.v||[])[0]||(x.v||[])[1]):((x.v||[])[1]||(x.v||[])[0]),KN=(x,k)=>k=="r"?((x.v||[])[21]||(x.v||[])[11]||""):((x.v||[])[11]||(x.v||[])[21]||"");
 function NOEV(c,i){return (c=="edu"&&(i==0||i==1||i==10||i==14))||(c=="mgr"&&(i==0||i==1||i==4||i==5||i==6||i==7||i==8||i==9||i==10))||(c=="stu"&&i==3)||(c=="imp"&&i==0)}
 function GR(ok,ed,r,i){
  let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
@@ -594,7 +594,7 @@ function loadIdx(){if(IDXP&&Date.now()-IDXT>300000)IDXP=null;return IDXP||(IDXP=
   {const ids=new Set(a.map(x=>x.id));SEEDS.filter(q=>q[0]==e.ec&&q[1]==e.ej).forEach(q=>{if(!ids.has(q[2].id))a.push(JSON.parse(JSON.stringify(q[2])))})}
   fillE(e,a)});
  IDX=L;IDXM=M;IDXT=Date.now();return L})().catch(x=>{IDXP=null;throw x}))}
-function fillE(e,a){e.items=a;e.tx=a.map(txOf).filter(x=>x.t||x.u);Object.assign(e,stOf(e))}
+function fillE(e,a){e.items=a;e.tx=a.filter(x=>x.k!="t"&&x.k!="u").map(txOf).filter(x=>x.t||x.u);Object.assign(e,stOf(e))}
 const _put=put;put=function(){try{const e=IDXM&&IDXM.get(K(cur,openR));if(e)fillE(e,JSON.parse(JSON.stringify(items)))}catch(x){}return _put.apply(this,arguments)};
 function HL(t,tk){if(t.length>150){const p=NZ(t).search(new RegExp(tk.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")));const s=Math.max(0,p-30);t=(s?"…":"")+t.slice(s,s+150)+(t.length>s+150?"…":"")}
  const n=NZ(t);if(n.length!=t.length)return E(t);const m=new Uint8Array(t.length);tk.forEach(w=>{let p=n.indexOf(w);while(p>=0&&w){m.fill(1,p,p+w.length);p=n.indexOf(w,p+w.length)}});
