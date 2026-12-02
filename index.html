@@ -137,7 +137,7 @@ html[data-theme=dark] .rec.s2 em{background:#14532d;color:#bbf7d0}html[data-them
 const SCH="مدارس مستقبل نجران التعليمية – القسم الثانوي",MGR="عبدالله بن محمد الذويد",LOGO=document.querySelector("header img").src;
 const R=[
 {k:"mgr",n:"مدير المدرسة",c:"#c8651b",r:["الخطة التشغيلية","متابعة الخطة التشغيلية","خطة تحسين الخطة التشغيلية","اللجان والفرق (وجدولة الاجتماعات ومحاضرها)","سجل التكاليف","سجل التعاميم أو تعليمات المدير أو التعليمات الداخلية","بيانات الكادر التعليمي من نظام نور","بيانات الكادر الإداري من نظام نور","إحصاءات عامة من نور","الجداول المدرسية (الحصص / الانتظار / الإشراف / المناوبة / أنصبة المعلمين)","ملف اللوائح والأنظمة","سجل زيارة المعلم وتقويمه (جدول الزيارات)"]},
-{k:"edu",n:"وكيل الشؤون التعليمية",c:"#1e7f7a",r:["سجل استئذان الموظفين","حصر الغياب والتأخر (نماذج إلكترونية لكل شهر)","سجل التحفيز والتكريم للمعلمين والطلاب","محتويات ملف المعلم (الإنجاز)","أنشطة التعليم والتعلم","الأنشطة الإثرائية (أوراق العمل)","النمو المهني للمعلمين (الدورات والبرامج)","أعمال وتقارير منصة مدرستي","متابعة كتب وواجبات الطلاب","الاختبارات الوطنية","سجل الانتظار","ملف الاختبارات ونماذجه","سجل الرخص المهنية","سجل أحوال الموظفين","خطط توزيع المناهج"]},
+{k:"edu",n:"وكيل الشؤون التعليمية",c:"#1e7f7a",r:["سجل استئذان الموظفين","حصر الغياب والتأخر","سجل التحفيز والتكريم للمعلمين والطلاب","محتويات ملف المعلم (الإنجاز)","أنشطة التعليم والتعلم","الأنشطة الإثرائية (أوراق العمل)","النمو المهني للمعلمين (الدورات والبرامج)","أعمال وتقارير منصة مدرستي","متابعة كتب وواجبات الطلاب","الاختبارات الوطنية","سجل الانتظار","ملف الاختبارات ونماذجه","سجل الرخص المهنية","سجل أحوال الموظفين","خطط توزيع المناهج"]},
 {k:"stu",n:"وكيل شؤون الطلاب",c:"#8a5a2b",r:["استئذان الطلاب","سجل الغياب والتأخر للطلاب","سجل الغياب اليومي","ملف نماذج الالتزام المدرسي","سجل متابعة أداء الطلاب (واجبات، منصة مدرستي)","ملف قواعد السلوك والمواظبة","سجل زيارة أولياء الأمور"]},
 {k:"act",n:"رائد النشاط",c:"#d9605e",r:["خطة نشاط الطلاب (برامج وأنشطة / رواد فصول)","سجل المجالس الحوارية الطلابية","سجل المسابقات","ملف المشاركات","سجل الأعمال التطوعية","ملف الإذاعة المدرسية واستمارة تقييم الإذاعة المدرسية","ملف الرحلات والزيارات المدرسية"]},
 {k:"gui",n:"الموجه الطلابي",c:"#7a5c9e",r:["خطة التوجيه الطلابي","سجل رعاية الطلاب (المتفوقين / المتأخرين / المعيدين / متكرري الغياب / متكرري التأخر / الأيتام / الحالات الاجتماعية)","ملف مجالات الإرشاد الطلابي (التوعية والتوجيه الديني والأخلاقي / الاجتماعي / النفسي / الوقائي / التعليمي والمهني)","ملف خطط تعديل السلوك","سجل المواقف اليومية المتكررة","ملف تعزيز السلوك الإيجابي","ملف الانضباط المدرسي","ملف برنامج رفق","ملف تحليل النتائج وخطط تحسين","تكريمات الطلاب","مجلس الآباء والمعلمين","سجل حماية المتعلمين وحقوقهم","العمل التطوعي"]},
@@ -251,7 +251,7 @@ const KU=(x,k)=>k=="r"?((x.v||[])[0]||(x.v||[])[1]):((x.v||[])[1]||(x.v||[])[0])
 function NOEV(c,i){return (c=="edu"&&(i==0||i==1||i==10||i==14))||(c=="mgr"&&(i==0||i==1||i==4||i==5||i==6||i==7||i==8||i==9||i==10))||(c=="stu"&&i==3)||(c=="imp"&&i==0)}
 function GR(ok,ed,r,i){
  let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
- if(SUBQ())h+=SUBH(r);if(OPQ())h+=OPE(ed);if(cur=="imp"&&i==0)h+=IME(ed);if(cur=="edu"&&i==0){h+=ESB();if(ESUB==1){$("app").innerHTML=h+ESM(ed)+"</div>";return}}
+ if(SUBQ())h+=SUBH(r);if(OPQ())h+=OPE(ed);if(cur=="imp"&&i==0)h+=IME(ed);if((cur=="edu"&&i==0)||GMC[cur+i]){h+=ESB(i);if(ESUB==1){$("app").innerHTML=h+(cur=="edu"&&i==0?ESM(ed):GMV(ed))+"</div>";return}}
  (NOEV(cur,i)?["r"]:["r","e"]).forEach(k=>{const T=(cur=="sv"?SVT:KT)[k],L=items.map((x,n)=>[x,n]).filter(q=>KD(q[0])==k&&(!SUBQ()||(q[0].g||0)==SUBT));
   h+=`<div class="card"><h4>${T[0]} (${L.length})</h4>`;
   if(ed)h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="n${k}" placeholder="${T[2]}" style="flex:1 1 140px;width:auto"><input id="u${k}" type="url" dir="ltr" placeholder="${T[3]} https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button><button id="sv${k}" onclick="saveK('${k}')">حفظ ${T[1]}</button></div>`;
@@ -515,7 +515,7 @@ function esPages(host){host.innerHTML="";const L=esT();if(!L.length)return 0;
 function esPrev(){const h=$("esrep");if(!h)return;const m=opMeas("esmeas"),n=esPages(m);if(!n){h.innerHTML=`<p style="color:#777">ستظهر هنا أوراق السجل تلقائيًا بعد حفظ أول استئذان.</p>`;return}
  const z=Math.min(1,(h.clientWidth||1122)/1122);h.innerHTML=`<style>${OPCSS}</style>`+[...m.children].map(q=>`<div style="width:${1122*z}px;height:${794*z}px;margin:0 auto 12px;border:1px solid #cfd8dc;box-shadow:0 1px 4px #0002;overflow:hidden"><div style="zoom:${z}">${q.outerHTML}</div></div>`).join("")}
 function ESM(ed){ESED=ed;setTimeout(esPrev,0);esWarm();setTimeout(esRestore,50);return `<div class="card" style="--c:#1e7f7a"><h4 style="margin-top:0">إدخال بيانات استئذان الموظفين</h4>${ed?`<div id="esent">${ESENT()}</div>`:""}<div id="eslist">${ESLIST()}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h4 style="margin:0">سجل استئذان الموظفين</h4><span><button class="g" onclick="esPrint(0)">🖨 طباعة</button> <button onclick="esPrint(1)">⬇ تحميل PDF</button></span></div><div id="esrep" class="rp" style="margin-top:10px;background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
-function ESB(){const r=rl("edu");return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${["ملفات السجل","إدخال بيانات الاستئذان"].map((t,n)=>`<button type="button" onclick="setEsub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==ESUB?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join("")}</div>`}
+function ESB(i){const r=rl(cur);return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${["ملفات السجل",cur=="edu"&&i==0?"إدخال بيانات الاستئذان":"إدخال البيانات"].map((t,n)=>`<button type="button" onclick="setEsub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==ESUB?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join("")}</div>`}
 function setEsub(n){ESUB=n;rec(openR,undefined,1)}
 function esRef(){esWarm();if($("esent"))$("esent").innerHTML=ESENT();if($("eslist"))$("eslist").innerHTML=ESLIST();esPrev()}
 async function esPdfBlob(){const m=opMeas("esmeas2"),n=esPages(m);if(!n)throw new Error("لا توجد بيانات");const J=[];for(const pg of m.children)J.push(await opJpg(pg));return new Blob([opPdfBytes(J)],{type:"application/pdf"})}
@@ -532,6 +532,116 @@ async function esPrint(dl){if(!esT().length)return opDlg("لا توجد بيان
  if(dl){await esSaveF();opDlg("تم تحميل الملف","<p>✓ ملف PDF عرضي (A4)، كل ورقة بترويسة وشعارات.</p><div class='row'><button onclick='esSaveF()'>⬇ تنزيل مرة أخرى</button></div>");return}
  if(!ESK||!ready)esFrame();
  opDlg("الطباعة","<p>تُفتح نافذة الطباعة الآن. إن لم تظهر، استخدم الزر التالي أو نزّل الملف.</p><div class='row'><button onclick='esFrame()'>🖨 فتح نافذة الطباعة</button></div>")}
+/* ===== محرك إدخال السجلات العام ===== */
+const GCL=["الأول الثانوي","الثاني الثانوي","الثالث الثانوي"];
+const GMC={
+edu1:{t:"حصر الغياب والتأخر",f:"حصر الغياب والتأخر.pdf",c:[
+ {k:"n",t:"اسم الموظف",ty:"text",ic:"👤",req:1,w:16},{k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},{k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:8},
+ {k:"s",t:"نوع الحالة",ty:"pick",ic:"⏱️",req:1,w:10,o:["غياب","تأخر صباحي","تأخر عن حصة","خروج مبكر"]},
+ {k:"h",t:"وقت الحضور / الانصراف",ty:"time",ic:"🕒",w:10},
+ {k:"e",t:"العذر",ty:"pick",ic:"📄",req:1,w:10,o:["بعذر مقبول","بدون عذر","إجازة نظامية","استئذان مسبق"]},
+ {k:"a",t:"الإجراء المتخذ",ty:"pick",ic:"⚖️",req:1,w:14,oth:1,o:["لا يوجد إجراء","تنبيه شفهي","تنبيه كتابي","إنذار","خصم","رفع لإدارة التعليم"]},
+ {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:19}]},
+edu2:{t:"سجل التحفيز والتكريم للمعلمين والطلاب",f:"سجل التحفيز والتكريم.pdf",c:[
+ {k:"n",t:"اسم المكرَّم",ty:"text",ic:"👤",req:1,w:15},{k:"g",t:"الفئة",ty:"pick",ic:"🏷️",req:1,w:8,o:["معلم","طالب","إداري","عامل / مساند"]},
+ {k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},
+ {k:"p",t:"نوع التحفيز",ty:"pick",ic:"🏅",req:1,w:13,oth:1,o:["شهادة شكر وتقدير","درع تكريم","مكافأة مادية","هدية رمزية","خطاب شكر","تكريم في الإذاعة / الطابور"]},
+ {k:"r",t:"سبب التكريم",ty:"pick",ic:"⭐",req:1,w:15,oth:1,o:["تميز في الأداء","انضباط والتزام","مشاركة في برامج وأنشطة","تحصيل دراسي متميز","مبادرة / ابتكار","خدمة المجتمع المدرسي"]},
+ {k:"w",t:"الشاهد",ty:"wit",ic:"🔗",w:16},{k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:16}]},
+edu8:{t:"متابعة كتب وواجبات الطلاب",f:"متابعة كتب وواجبات الطلاب.pdf",c:[
+ {k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},{k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:8},
+ {k:"n",t:"المعلم / المادة",ty:"text",ic:"👨‍🏫",req:1,w:14},
+ {k:"c",t:"الصف",ty:"pick",ic:"🎓",w:10,o:[...GCL,"جميع الصفوف"]},
+ {k:"m",t:"مجال المتابعة",ty:"pick",ic:"📚",req:1,w:9,o:["الكتب","الواجبات","الكتب والواجبات"]},
+ {k:"k",t:"مدى الإكمال",ty:"pick",ic:"📊",req:1,w:10,o:["مكتمل","مكتمل جزئيًا","غير مكتمل","لم يبدأ"]},
+ {k:"a",t:"الإجراء",ty:"pick",ic:"⚖️",req:1,w:12,oth:1,o:["لا حاجة لإجراء","تنبيه المعلم","تنبيه الطلاب","خطة علاجية","رفع للإدارة","متابعة لاحقة"]},
+ {k:"x",t:"المنفذ",ty:"pick",ic:"🧑‍💼",req:1,w:11,oth:1,o:["وكيل الشؤون التعليمية","مدير المدرسة","المعلم","الموجه الطلابي","رائد الفصل","لجنة التميز المدرسي"]},
+ {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:9}]},
+edu12:{t:"سجل الرخص المهنية",f:"سجل الرخص المهنية.pdf",c:[
+ {k:"n",t:"المعلم",ty:"text",ic:"👤",req:1,w:30},{k:"s",t:"حالة الرخصة",ty:"pick",ic:"🪪",req:1,w:24,o:["لا يوجد","حاصل على الرخصة","مسجل في الاختبار"]},
+ {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:42}]},
+stu0:{t:"استئذان الطلاب",f:"سجل استئذان الطلاب.pdf",c:[
+ {k:"n",t:"اسم الطالب",ty:"text",ic:"👤",req:1,w:16},{k:"c",t:"الصف",ty:"pick",ic:"🎓",req:1,w:10,o:GCL},
+ {k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},{k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:8},
+ {k:"o",t:"وقت الخروج",ty:"time",ic:"🚪",req:1,w:9},{k:"b",t:"وقت العودة",ty:"time",ic:"🔙",w:9},
+ {k:"r",t:"سبب الاستئذان",ty:"pick",ic:"📝",req:1,w:13,oth:1,o:["ظرف صحي","موعد طبي","ظرف أسري","مراجعة جهة رسمية","حالة وفاة / عزاء","ظرف طارئ"]},
+ {k:"x",t:"المستلم",ty:"pick",ic:"🧑‍🧒",req:1,w:10,oth:1,o:["ولي الأمر","شخص مفوَّض من ولي الأمر","أحد الأقارب"]},
+ {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:12}]},
+stu4:{t:"متابعة أداء الطلاب (واجبات، منصة مدرستي)",f:"متابعة أداء الطلاب - منصة مدرستي.pdf",c:[
+ {k:"n",t:"اسم الطالب",ty:"text",ic:"👤",req:1,w:15},{k:"c",t:"الصف",ty:"pick",ic:"🎓",req:1,w:10,o:GCL},
+ {k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},{k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:8},
+ {k:"m",t:"المادة",ty:"text",ic:"📘",w:9},
+ {k:"p",t:"نوع المتابعة",ty:"pick",ic:"📌",req:1,w:10,o:["واجبات","منصة مدرستي","اختبار","مشاركة"]},
+ {k:"k",t:"مدى الإنجاز",ty:"pick",ic:"📊",req:1,w:10,o:["مكتمل","مكتمل جزئيًا","غير مكتمل","لم يبدأ"]},
+ {k:"l",t:"مستوى الأداء",ty:"pick",ic:"🎯",w:9,o:["ممتاز","جيد جدًا","جيد","مقبول","ضعيف"]},
+ {k:"a",t:"الإجراء",ty:"pick",ic:"⚖️",req:1,w:13,oth:1,o:["لا حاجة لإجراء","تنبيه الطالب","التواصل مع ولي الأمر","إحالة للموجه الطلابي","خطة علاجية"]},
+ {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:10}]}};
+let GM_I="",GM_S={},GM_ID=0,GM_ED=false,GMK={},GMW={};
+const gmN=()=>cur+openR,gmC=()=>GMC[gmN()];
+const gmT=()=>{const c=gmC(),dk=c&&c.c.find(x=>x.ty=="date");return items.filter(x=>x.k=="g").sort((a,b)=>dk?((a.f[dk.k]||"").localeCompare(b.f[dk.k]||"")||a.id-b.id):a.id-b.id)};
+const gmVal=(c,v)=>c.ty=="date"?gmDs(v):c.ty=="time"?esTm(v):(v||"");
+const gmDs=d=>{if(!d)return"";try{const x=new Date(d+"T12:00:00");return x.toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"numeric",year:"numeric"})+" ("+x.toLocaleDateString("ar-EG",{day:"numeric",month:"numeric",year:"numeric"})+" م)"}catch(e){return d}};
+const gmShow=(c,v)=>c.ty=="wit"?opWit(v):c.ty=="date"&&v?gmDs(v).split(" (").map((q,k)=>`<span style="white-space:nowrap">${k?"("+E(q):E(q)}</span>`).join("<br>"):E(gmVal(c,v)||"—");
+function gmBackup(){const t=gmT(),ts=Date.now(),n=gmN();try{localStorage.setItem("gm_rows_"+n,JSON.stringify({ts,t}))}catch(e){}
+ if(db){try{Promise.resolve(db.collection("entries").doc("gmrk_"+n).set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
+async function gmRestore(){if(gmT().length)return;const n=gmN();let B=null;try{B=JSON.parse(localStorage.getItem("gm_rows_"+n)||"null")}catch(e){}
+ if(db){try{const d=await to(db.collection("entries").doc("gmrk_"+n).get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
+ if(gmN()!=n||!B||!B.t||!B.t.length||gmT().length||!$("gmlist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);gmRef()}
+function gmOpen(j){const c=gmC().c[j],v=GM_S[c.k]||"";
+ if(c.ty=="text")return opDlg(c.t,`<input id="gmin" style="width:100%" autocomplete="off" placeholder="${E(c.t)}" value="${E(v)}"><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
+ if(c.ty=="area")return opDlg(c.t+" (اختياري)",`<textarea id="gmin" rows="3" style="width:100%" placeholder="${E(c.t)}">${E(v)}</textarea><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
+ if(c.ty=="wit")return opDlg(c.t+" (اختياري: رابط أو كتابة)",`<textarea id="gmin" rows="3" style="width:100%" placeholder="الصق رابط الشاهد أو اكتب وصفه">${E(v)}</textarea><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
+ if(c.ty=="date"){const t=v||new Date(Date.now()+10800000).toISOString().slice(0,10);return opDlg(c.t,`<input id="gmin" type="date" style="width:100%" value="${t}"><div class="row" style="margin-top:8px"><button onclick="gmSetD(${j},$('gmin').value)">تم</button></div>`)}
+ if(c.ty=="day")return opDlg(c.t,ESDAYS.map((t,k)=>`<button class="g" style="display:block;width:100%;text-align:right;margin:5px 0;padding:10px;${t==v?"border:2px solid #2E8F6B;background:var(--tint);":""}" onclick="gmSet(${j},ESDAYS[${k}])"><b>${t}</b></button>`).join(""));
+ if(c.ty=="time"){const[h,m]=v?v.split(":").map(Number):[8,0],h12=h%12||12,pm=h>=12?1:0,sel=(id,arr,cur)=>`<select id="${id}" style="flex:1;padding:10px;font:inherit">${arr.map(x=>`<option value="${x[0]}" ${x[0]==cur?"selected":""}>${x[1]}</option>`).join("")}</select>`;
+  return opDlg(c.t+(c.req?"":" (اختياري)"),`<div style="display:flex;gap:8px;direction:ltr">${sel("esth",Array.from({length:12},(_,i)=>[i+1,esAr(i+1)]),h12)}${sel("estm",Array.from({length:60},(_,i)=>[i,esAr(String(i).padStart(2,"0"))]),m)}${sel("estp",[[0,"ص"],[1,"م"]],pm)}</div><div class="row" style="margin-top:10px"><button onclick="gmSet(${j},esTV())">تم</button> <button class="g" onclick="gmSet(${j},'')">مسح الوقت</button></div>`)}
+ if(c.ty=="pick"){const A=[...c.o,...(c.oth?["أخرى (كتابة)"]:[])];return opDlg(c.t,A.map((t,k)=>`<button class="g" style="display:block;width:100%;text-align:right;margin:5px 0;padding:10px;${t==v?"border:2px solid #2E8F6B;background:var(--tint);":""}" onclick="gmPk(${j},${k})"><b>${E(t)}</b></button>`).join(""))}}
+function gmPk(j,k){const c=gmC().c[j];if(k>=c.o.length)return opDlg(c.t,`<input id="gmin" style="width:100%" placeholder="اكتب هنا" value="${E(c.o.includes(GM_S[c.k])?"":GM_S[c.k]||"")}"><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);gmSet(j,c.o[k])}
+function gmSet(j,v){GM_S[gmC().c[j].k]=v;opC();gmRef()}
+function gmSetD(j,v){if(!v)return;const C=gmC(),y=C.c.find(x=>x.ty=="day");GM_S[C.c[j].k]=v;if(y)GM_S[y.k]=ESDAYS[new Date(v+"T12:00:00").getDay()];opC();gmRef()}
+function GMENT(){const C=gmC(),v=a=>a?`<small class="ov" style="display:block;margin-top:4px;font-weight:600;max-height:3.6em;overflow:hidden">${E(a)}</small>`:`<small class="ow" style="display:block;margin-top:4px">اختر</small>`;
+ return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px">`+C.c.map((c,j)=>`<button type="button" class="opt" onclick="gmOpen(${j})"><span style="font-size:28px;line-height:1.1">${c.ic}</span><b style="font-size:13px">${c.t}</b>${v(c.ty=="date"?gmDs(GM_S[c.k]).split(" (")[0]:c.ty=="time"?esTm(GM_S[c.k]):GM_S[c.k])}</button>`).join("")+
+ `<button type="button" onclick="gmSave()" style="min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #f87171;border-radius:14px;background:#fca5a5;color:#7f1d1d;font:inherit;font-weight:800"><span style="font-size:28px">💾</span>حفظ</button></div><div id="gmmsg" style="margin-top:8px;font-weight:700"></div>`}
+function gmMsg(t,c){const m=$("gmmsg");if(m){m.textContent=t;m.style.color=c}}
+function gmSave(){const C=gmC(),m=C.c.find(c=>c.req&&!GM_S[c.k]);if(m)return gmMsg("أكمل الحقل: "+m.t,"#b91c1c");
+ try{const f={};C.c.forEach(c=>f[c.k]=GM_S[c.k]||"");let x=GM_ID&&items.find(y=>y.id==GM_ID&&y.k=="g");if(x)x.f=f;else items.push({id:Date.now(),k:"g",f});const p=put();status(p);gmBackup();GM_S={};GM_ID=0;gmRef();gmMsg("✓ تم الحفظ وأُضيف إلى السجل بالأسفل","#16a34a")}catch(e){gmMsg("تعذر الحفظ: "+e.message,"#b91c1c")}}
+function gmEdit(id){const x=items.find(y=>y.id==id);if(!x)return;GM_ID=id;GM_S={...x.f};gmRef();gmMsg("وضع التعديل: غيّر ما تريد ثم اضغط حفظ","#c8651b");$("gment").scrollIntoView({behavior:"smooth",block:"center"})}
+function gmDelAsk(id){opDlg("حذف السجل؟",`<div class="row"><button class="r" style="background:#b91c1c" onclick="gmDel(${id})">نعم، احذف</button></div>`)}
+function gmDel(id){opC();items=items.filter(y=>y.id!=id);const p=put();status(p);gmBackup();if(GM_ID==id){GM_ID=0;GM_S={}}gmRef()}
+function GMLIST(){const C=gmC(),L=gmT();if(!L.length)return `<p style="color:#777;margin:10px 0 0">لا توجد بيانات محفوظة بعد. اختر من الأيقونات أعلاه ثم اضغط حفظ.</p>`;
+ let h=`<div style="overflow-x:auto;margin-top:12px"><table style="min-width:820px"><tr><th>م</th>${C.c.map(c=>`<th>${c.t}</th>`).join("")}<th>تعديل / حذف</th></tr>`;
+ L.forEach((x,k)=>{h+=`<tr><td>${opN(k)}</td>${C.c.map((c,j)=>`<td>${j==0?"<b>"+gmShow(c,x.f[c.k])+"</b>":gmShow(c,x.f[c.k])}</td>`).join("")}<td style="white-space:nowrap">${GM_ED?`<button class="g" title="تعديل" onclick="gmEdit(${x.id})">✏️</button> <button class="g" title="حذف" onclick="gmDelAsk(${x.id})">🗑️</button>`:""}</td></tr>`});
+ return h+"</table></div>"}
+function gmPages(host){host.innerHTML="";const C=gmC(),L=gmT();if(!L.length)return 0;
+ const lg=(document.querySelector("img.lg")||{}).src||"";
+ const hd=`<table class="hd"><tr><td style="width:22%"><img src="${OPMOE}"></td><td>المملكة العربية السعودية<br><b>وزارة التعليم</b><br>الإدارة العامة للتعليم بمنطقة نجران<br>ثانوية مستقبل نجران التعليمية</td><td style="width:22%"><img src="${lg}"></td></tr></table><div class="tt">${E(C.t)} - العام الدراسي ١٤٤٨ - ١٤٤٩ هـ</div>`;
+ const tot=C.c.reduce((a,c)=>a+c.w,0),th=`<tr><th style="width:4%">م</th>${C.c.map(c=>`<th style="width:${(c.w*96/tot).toFixed(1)}%">${c.t}</th>`).join("")}</tr>`;
+ let p,tb,tbl;const mk=(tab=true)=>{p=document.createElement("div");p.className="pg";p.innerHTML=hd+(tab?`<table class="dt"><thead>${th}</thead><tbody></tbody></table>`:"")+`<div class="pn"></div>`;host.appendChild(p);tbl=p.querySelector(".dt");tb=p.querySelector(".dt tbody")};
+ const over=()=>(p.querySelector(".sg")||tbl||p).getBoundingClientRect().bottom>p.getBoundingClientRect().top+OPLIM;
+ const row=(x,k)=>{const r=document.createElement("tr");if(k%2)r.className="ev";r.innerHTML=`<td style="text-align:center">${opN(k)}</td>`+C.c.map((c,j)=>`<td${["day","time"].includes(c.ty)?' style="text-align:center"':""}>${j==0?"<b>"+gmShow(c,x.f[c.k])+"</b>":gmShow(c,x.f[c.k])}</td>`).join("");return r};
+ mk();
+ L.forEach((x,k)=>{let r=row(x,k);tb.appendChild(r);if(over()&&tb.children.length>1){r.remove();mk();r=row(x,k);tb.appendChild(r)}});
+ const sg=document.createElement("div");sg.className="sg";sg.innerHTML=`<div>مدير المدرسة: عبدالله بن محمد الذويد</div><div>التوقيع: ................................................</div>`;p.insertBefore(sg,p.querySelector(".pn"));
+ if(over()){sg.remove();mk(false);p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
+ const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`);return n}
+function gmPrev(){const h=$("gmrep");if(!h)return;const m=opMeas("gmmeas"),n=gmPages(m);if(!n){h.innerHTML=`<p style="color:#777">ستظهر هنا أوراق السجل تلقائيًا بعد حفظ أول بيان.</p>`;return}
+ const z=Math.min(1,(h.clientWidth||1122)/1122);h.innerHTML=`<style>${OPCSS}</style>`+[...m.children].map(q=>`<div style="width:${1122*z}px;height:${794*z}px;margin:0 auto 12px;border:1px solid #cfd8dc;box-shadow:0 1px 4px #0002;overflow:hidden"><div style="zoom:${z}">${q.outerHTML}</div></div>`).join("")}
+function GMV(ed){const n=gmN();if(GM_I!=n){GM_I=n;GM_S={};GM_ID=0}GM_ED=ed;const C=gmC();setTimeout(gmPrev,0);gmWarm();setTimeout(gmRestore,50);
+ return `<div class="card" style="--c:#1e7f7a"><h4 style="margin-top:0">إدخال بيانات ${E(C.t)}</h4>${ed?`<div id="gment">${GMENT()}</div>`:""}<div id="gmlist">${GMLIST()}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h4 style="margin:0">${E(C.t)}</h4><span><button class="g" onclick="gmPrint(0)">🖨 طباعة</button> <button onclick="gmPrint(1)">⬇ تحميل PDF</button></span></div><div id="gmrep" class="rp" style="margin-top:10px;background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
+function gmRef(){gmWarm();if($("gment"))$("gment").innerHTML=GMENT();if($("gmlist"))$("gmlist").innerHTML=GMLIST();gmPrev()}
+async function gmPdfBlob(){const m=opMeas("gmmeas2"),n=gmPages(m);if(!n)throw new Error("لا توجد بيانات");const J=[];for(const pg of m.children)J.push(await opJpg(pg));return new Blob([opPdfBytes(J)],{type:"application/pdf"})}
+async function gmBuild(){const n=gmN(),sig=JSON.stringify(gmT()),o=GMK[n];if(o&&o.sig==sig)return o;const bl=await gmPdfBlob(),url=URL.createObjectURL(bl);if(o)try{URL.revokeObjectURL(o.url)}catch(e){}return GMK[n]={sig,bl,url}}
+function gmWarm(){clearTimeout(GMW.t);if(!gmC()||!gmT().length)return;GMW.t=setTimeout(()=>{gmBuild().catch(()=>{})},500)}
+async function gmSaveF(){const c=GMK[gmN()]||await gmBuild(),nm=gmC().f;try{const d=await claude.use("downloads");await d.save({filename:nm,data:c.bl});return}catch(e){}const a=document.createElement("a");a.href=c.url;a.download=nm;document.body.appendChild(a);a.click();a.remove()}
+function gmFrame(){const o=GMK[gmN()];if(!o)return;let f=$("gmfr");if(f)f.remove();f=document.createElement("iframe");f.id="gmfr";f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(o.url,"_blank")}},300);f.src=o.url;document.body.appendChild(f)}
+async function gmPrint(dl){if(!gmT().length)return opDlg("لا توجد بيانات","<p>احفظ بيانًا واحدًا على الأقل لإنشاء السجل.</p>");
+ const o=GMK[gmN()],ready=o&&o.sig==JSON.stringify(gmT());
+ if(!dl&&ready){gmFrame()}
+ else{opDlg("جارٍ تجهيز الملف","<p>⏳ لحظات...</p>");try{await gmBuild()}catch(e){return opDlg("تعذر تجهيز الملف","<p>"+E(e.message||String(e))+"</p>")}}
+ gmBackup();
+ if(dl){await gmSaveF();opDlg("تم تحميل الملف","<p>✓ ملف PDF عرضي (A4)، كل ورقة بترويسة وشعارات.</p><div class='row'><button onclick='gmSaveF()'>⬇ تنزيل مرة أخرى</button></div>");return}
+ if(!ready)gmFrame();
+ opDlg("الطباعة","<p>تُفتح نافذة الطباعة الآن. إن لم تظهر، استخدم الزر التالي أو نزّل الملف.</p><div class='row'><button onclick='gmFrame()'>🖨 فتح نافذة الطباعة</button></div>")}
 function OPDET(){return `<div class="card"><details><summary style="cursor:pointer;font-weight:800;color:#c8651b">جدول البرامج المنفذة (٣٠ سطرًا)</summary>${OPF()}<div class="row"><button id="sv" onclick="save()">حفظ في الموقع</button> <span id="sy2"></span></div></details></div>`}
 let evN=-1,SUBT=0;var ESUB=0;
 const SUBQ=()=>cur=='mgr'&&openR==0,SUBN=['الخطة التشغيلية','تحليل واقع المدرسة'];
@@ -657,7 +767,7 @@ function stOf(e){const it=e.items||[],c=e.ec,j=e.ej,has=x=>(x.v||[]).some(u=>Str
  if(c=="con")return{st:null,miss:""};
  if(c=="edu"&&j==13){const ok=it.length&&it.every(x=>HU((x.v||[])[3]));return{st:ok?2:it.length?1:0,miss:ok?"":it.length?"مرفق بعض المعلمين":"لا بيانات"}}
  if(CU[c]||(c=="mgr"&&j==1)){const n=it.filter(x=>x.k!="p"&&has(x)).length,p=it.some(x=>x.k=="p");return{st:n?2:p?1:0,miss:n?"":p?"ينقص التنفيذ":"لا بيانات"}}
- const noev=NOEV(c,j),r=it.filter(x=>KD(x)=="r"&&has(x)).length,v=it.filter(x=>KD(x)=="e"&&has(x)).length,sv=c=="sv",lr=sv?"الاستبانة":"السجل",lv=sv?"النتائج":"الشاهد";
+ const noev=NOEV(c,j),gx=it.some(x=>"gwtu".includes(x.k||"-"))?1:0,r=it.filter(x=>KD(x)=="r"&&has(x)).length+gx,v=it.filter(x=>KD(x)=="e"&&has(x)).length+gx,sv=c=="sv",lr=sv?"الاستبانة":"السجل",lv=sv?"النتائج":"الشاهد";
  const miss=[!r?lr:"",!noev&&!v?lv:""].filter(Boolean).join(" و");
  return{st:r&&(noev||v)?2:(r||v)?1:0,miss:miss?"ينقص "+miss:""}}
 function txOf(x){const v=x.v||[],k=KD(x),ku=KU(x,k),urls=v.filter(HU),t=v.map(u=>String(u??"").trim()).filter(u=>u&&!HU(u)).join(" · ");return{t,n:NZ(t),u:HU(ku)?ku:(urls[0]||"")}}
