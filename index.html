@@ -610,12 +610,18 @@ GMC.hlt1={t:"سجل الحالات الصحية والفئوية",f:"سجل ال
  {k:"s",t:"الحالة",ty:"pick",ic:"🩺",req:1,w:16,oth:1,o:["# أمراض مزمنة","السكري (النوع الأول)","السكري (النوع الثاني)","ارتفاع ضغط الدم","انخفاض ضغط الدم","أمراض القلب","الربو وضيق التنفس","الصرع","أنيميا الفول (G6PD)","الأنيميا المنجلية","الثلاسيميا","أمراض الكلى","أمراض الغدة","السمنة","النحافة وسوء التغذية","حساسية غذائية","حساسية صدرية أو جلدية","# حسية وحركية","ضعف السمع","ضعف النظر","إعاقة حركية","صعوبات النطق والكلام","# نمائية وتعليمية","التوحد","فرط الحركة وتشتت الانتباه","صعوبات التعلم","إعاقة ذهنية","# حالات عارضة","عملية جراحية","كسر أو إصابة","حالة نفسية","مرض معدٍ","# حالات فئوية واجتماعية","انفصال الوالدين","وفاة أحد الوالدين (يتيم)","ظروف أسرية صعبة","حالة اجتماعية"]},
  {k:"r",t:"التوصيات للتعامل مع الحالة",ty:"multi",ic:"✅",req:1,w:30,o:["متابعة دورية من الموجه الصحي","إبلاغ معلمي الطالب بحالته","التواصل مع ولي الأمر","التأكد من توفر الدواء الخاص بالطالب","السماح بتناول الدواء أو الوجبة في وقتها","جلوس الطالب في مقدمة الفصل","إعفاؤه من النشاط البدني الشاق","مراعاة الراحة وعدم الإجهاد","وضع خطة طوارئ للحالة","الاحتفاظ بتقرير طبي حديث","إحالة لمركز صحي أو مستشفى","إحالة للموجه الطلابي للدعم النفسي والاجتماعي","تسهيلات في الاختبارات (وقت إضافي أو أدوات مساندة)","تسهيل مواعيده الطبية وحضوره","توعية الطالب بحالته الصحية","متابعة التغذية والوجبات","تجنب مسببات الحساسية","رفع الحالة لإدارة المدرسة","أخذ موافقة ولي الأمر خطيًا","دعم أكاديمي تعويضي","مراعاة سرية الحالة"]},
  {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:19}]};
+Object.assign(GMC,{edu10:{t:"سجل الانتظار",f:"سجل الانتظار.pdf",c:[
+ {k:"n",t:"المعلم الغائب",ty:"text",ic:"👤",req:1,w:15},{k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:9},{k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:14},
+ {k:"m",t:"المعلم المنتظر",ty:"text",ic:"👨‍🏫",req:1,w:17},
+ {k:"h",t:"الحصة",ty:"pick",ic:"⏰",req:1,w:10,o:["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة"]},
+ {k:"e",t:"موضوع إثرائي للحصة",ty:"area",ic:"💡",w:22},
+ {k:"s",t:"التوقيع",ty:"sig",ic:"✍️",w:16}]}});
 let GM_I="",GM_S={},GM_ID=0,GM_ED=false,GMK={},GMW={};
 const gmN=()=>cur+openR,gmC=()=>GMC[gmN()];
 const gmT=()=>{const c=gmC(),dk=c&&c.c.find(x=>x.ty=="date");return items.filter(x=>x.k=="g").sort((a,b)=>dk?((a.f[dk.k]||"").localeCompare(b.f[dk.k]||"")||a.id-b.id):a.id-b.id)};
 const gmVal=(c,v)=>c.ty=="date"?gmDs(v):c.ty=="time"?esTm(v):(v||"");
 const gmDs=d=>{if(!d)return"";try{const x=new Date(d+"T12:00:00");return x.toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"numeric",year:"numeric"})+" ("+x.toLocaleDateString("ar-EG",{day:"numeric",month:"numeric",year:"numeric"})+" م)"}catch(e){return d}};
-const gmShow=(c,v)=>c.ty=="wit"?opWit(v):c.ty=="date"&&v?gmDs(v).split(" (").map((q,k)=>`<span style="white-space:nowrap">${k?"("+E(q):E(q)}</span>`).join("<br>"):E(gmVal(c,v)||"—");
+const gmShow=(c,v)=>c.ty=="sig"?"":c.ty=="wit"?opWit(v):c.ty=="date"&&v?gmDs(v).split(" (").map((q,k)=>`<span style="white-space:nowrap">${k?"("+E(q):E(q)}</span>`).join("<br>"):E(gmVal(c,v)||"—");
 function gmBackup(){const t=gmT(),ts=Date.now(),n=gmN();try{localStorage.setItem("gm_rows_"+n,JSON.stringify({ts,t}))}catch(e){}
  if(db){try{Promise.resolve(db.collection("entries").doc("gmrk_"+n).set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
 async function gmRestore(){if(gmT().length)return;const n=gmN();let B=null;try{B=JSON.parse(localStorage.getItem("gm_rows_"+n)||"null")}catch(e){}
@@ -636,7 +642,7 @@ function gmPk(j,k){const c=gmC().c[j];if(k>=c.o.length)return opDlg(c.t,`<input 
 function gmSet(j,v){GM_S[gmC().c[j].k]=v;opC();gmRef()}
 function gmSetD(j,v){if(!v)return;const C=gmC(),y=C.c.find(x=>x.ty=="day");GM_S[C.c[j].k]=v;if(y)GM_S[y.k]=ESDAYS[new Date(v+"T12:00:00").getDay()];opC();gmRef()}
 function GMENT(){const C=gmC(),v=a=>a?`<small class="ov" style="display:block;margin-top:4px;font-weight:600;max-height:3.6em;overflow:hidden">${E(a)}</small>`:`<small class="ow" style="display:block;margin-top:4px">اختر</small>`;
- return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px">`+C.c.map((c,j)=>`<button type="button" class="opt" onclick="gmOpen(${j})"><span style="font-size:28px;line-height:1.1">${c.ic}</span><b style="font-size:13px">${c.t}</b>${v(c.ty=="date"?gmDs(GM_S[c.k]).split(" (")[0]:c.ty=="time"?esTm(GM_S[c.k]):GM_S[c.k])}</button>`).join("")+
+ return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px">`+C.c.map((c,j)=>c.ty=="sig"?"":`<button type="button" class="opt" onclick="gmOpen(${j})"><span style="font-size:28px;line-height:1.1">${c.ic}</span><b style="font-size:13px">${c.t}</b>${v(c.ty=="date"?gmDs(GM_S[c.k]).split(" (")[0]:c.ty=="time"?esTm(GM_S[c.k]):GM_S[c.k])}</button>`).join("")+
  `<button type="button" onclick="gmSave()" style="min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #f87171;border-radius:14px;background:#fca5a5;color:#7f1d1d;font:inherit;font-weight:800"><span style="font-size:28px">💾</span>حفظ</button></div><div id="gmmsg" style="margin-top:8px;font-weight:700"></div>`}
 function gmMsg(t,c){const m=$("gmmsg");if(m){m.textContent=t;m.style.color=c}}
 function gmSave(){const C=gmC(),m=C.c.find(c=>c.req&&!GM_S[c.k]);if(m)return gmMsg("أكمل الحقل: "+m.t,"#b91c1c");
