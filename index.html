@@ -598,6 +598,9 @@ GMC.gui1={t:"سجل رعاية الطلاب",f:"سجل رعاية الطلاب.p
  {k:"d",t:"تاريخ البدء",ty:"date",ic:"📅",req:1,w:12},
  {k:"r",t:"النتيجة",ty:"pick",ic:"📈",w:10,oth:1,o:["تحسن ملحوظ","تحسن جزئي","لا تغيير","مستمرة"]},
  {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:11}]};
+GMC.stu2={t:"سجل الغياب اليومي",f:"سجل الغياب اليومي.pdf",c:[
+ {k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:12},{k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:20},
+ {k:"n",t:"عدد الغياب المتابع",ty:"num",ic:"🔢",req:1,w:16},{k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:44}]};
 let GM_I="",GM_S={},GM_ID=0,GM_ED=false,GMK={},GMW={};
 const gmN=()=>cur+openR,gmC=()=>GMC[gmN()];
 const gmT=()=>{const c=gmC(),dk=c&&c.c.find(x=>x.ty=="date");return items.filter(x=>x.k=="g").sort((a,b)=>dk?((a.f[dk.k]||"").localeCompare(b.f[dk.k]||"")||a.id-b.id):a.id-b.id)};
@@ -610,7 +613,7 @@ async function gmRestore(){if(gmT().length)return;const n=gmN();let B=null;try{B
  if(db){try{const d=await to(db.collection("entries").doc("gmrk_"+n).get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
  if(gmN()!=n||!B||!B.t||!B.t.length||gmT().length||!$("gmlist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);gmRef()}
 function gmOpen(j){const c=gmC().c[j],v=GM_S[c.k]||"";
- if(c.ty=="text")return opDlg(c.t,`<input id="gmin" style="width:100%" autocomplete="off" placeholder="${E(c.t)}" value="${E(v)}"><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
+ if(c.ty=="text"||c.ty=="num")return opDlg(c.t,`<input id="gmin" ${c.ty=="num"?'type="number" min="0" inputmode="numeric"':""} style="width:100%" autocomplete="off" placeholder="${E(c.t)}" value="${E(v)}"><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
  if(c.ty=="area")return opDlg(c.t+" (اختياري)",`<textarea id="gmin" rows="3" style="width:100%" placeholder="${E(c.t)}">${E(v)}</textarea><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
  if(c.ty=="wit")return opDlg(c.t+" (اختياري: رابط أو كتابة)",`<textarea id="gmin" rows="3" style="width:100%" placeholder="الصق رابط الشاهد أو اكتب وصفه">${E(v)}</textarea><div class="row" style="margin-top:8px"><button onclick="gmSet(${j},$('gmin').value.trim())">تم</button></div>`);
  if(c.ty=="date"){const t=v||new Date(Date.now()+10800000).toISOString().slice(0,10);return opDlg(c.t,`<input id="gmin" type="date" style="width:100%" value="${t}"><div class="row" style="margin-top:8px"><button onclick="gmSetD(${j},$('gmin').value)">تم</button></div>`)}
