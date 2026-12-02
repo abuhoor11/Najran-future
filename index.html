@@ -474,8 +474,15 @@ function esDt(){const t=ES_ST.d||new Date(Date.now()+10800000).toISOString().sli
 function esSetD(v){if(!v)return;ES_ST.d=v;ES_ST.y=ESDAYS[new Date(v+"T12:00:00").getDay()];opC();esRef()}
 function esY(){opDlg("اليوم",opPick(ESDAYS,ESDAYS.indexOf(ES_ST.y),"esSetY"))}
 function esSetY(k){ES_ST.y=ESDAYS[k];opC();esRef()}
-function esO(){opDlg("وقت الخروج",`<input id="eso" type="time" style="width:100%" value="${ES_ST.o}"><div class="row" style="margin-top:8px"><button onclick="ES_ST.o=$('eso').value;opC();esRef()">تم</button></div>`)}
-function esB(){opDlg("وقت العودة",`<input id="esb" type="time" style="width:100%" value="${ES_ST.b}"><div class="row" style="margin-top:8px"><button onclick="ES_ST.b=$('esb').value;opC();esRef()">تم</button></div>`)}
+const esAr=n=>String(n).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
+function esTP(title,key,fn){const v=ES_ST[key]||"",[h,m]=v?v.split(":").map(Number):[8,0],h12=h%12||12,pm=h>=12?1:0,sel=(id,arr,cur)=>`<select id="${id}" style="flex:1;padding:10px;font:inherit">${arr.map(x=>`<option value="${x[0]}" ${x[0]==cur?"selected":""}>${x[1]}</option>`).join("")}</select>`;
+ opDlg(title,`<div style="display:flex;gap:8px;direction:ltr">${sel("esth",Array.from({length:12},(_,i)=>[i+1,esAr(i+1)]),h12)}${sel("estm",Array.from({length:60},(_,i)=>[i,esAr(String(i).padStart(2,"0"))]),m)}${sel("estp",[[0,"ص"],[1,"م"]],pm)}</div><div class="row" style="margin-top:10px"><button onclick="${fn}()">تم</button> <button class="g" onclick="esClr('${key}')">مسح الوقت</button></div>`)}
+function esTV(){let h=+$("esth").value%12;if(+$("estp").value)h+=12;return String(h).padStart(2,"0")+":"+String($("estm").value).padStart(2,"0")}
+function esClr(k){ES_ST[k]="";opC();esRef()}
+function esO(){esTP("وقت الخروج","o","esOk")}
+function esOk(){ES_ST.o=esTV();opC();esRef()}
+function esB(){esTP("وقت العودة","b","esBk")}
+function esBk(){ES_ST.b=esTV();opC();esRef()}
 function esRs(){opDlg("سبب الاستئذان",opPick(ESR,ESR.indexOf(ES_ST.r),"esSetR"))}
 function esSetR(k){if(k==ESR.length-1){opDlg("سبب الاستئذان",`<input id="esrt" style="width:100%" placeholder="اكتب السبب" value="${E(ESR.includes(ES_ST.r)?"":ES_ST.r)}"><div class="row" style="margin-top:8px"><button onclick="ES_ST.r=$('esrt').value.trim();opC();esRef()">تم</button></div>`);return}ES_ST.r=ESR[k];opC();esRef()}
 function esNt(){opDlg("ملاحظات (اختياري)",`<textarea id="esnt" rows="3" style="width:100%" placeholder="اكتب ملاحظاتك">${E(ES_ST.t)}</textarea><div class="row" style="margin-top:8px"><button onclick="ES_ST.t=$('esnt').value.trim();opC();esRef()">تم</button></div>`)}
