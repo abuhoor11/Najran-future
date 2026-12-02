@@ -233,7 +233,7 @@ async function doLogin(setup){const e=$("em").value.trim(),p=$("pw").value;if(!e
  S={email:v.email,role:v.role};try{sessionStorage.setItem("s",JSON.stringify(S))}catch(x){}home()}catch(x){login("تعذر الاتصال: "+(x.message||x))}}
 function out(){S=null;try{sessionStorage.removeItem("s")}catch(e){}login()}
 const DIRECT={con:1,imp:1};
-function home(k){SUBT=0;if(k=="impex")k="crd";if(k=="ext")k="self";cur=k||(S.role=="mgr"?"mgr":S.role);openR=null;
+function home(k){SUBT=0;ESUB=0;if(k=="impex")k="crd";if(k=="ext")k="self";cur=k||(S.role=="mgr"?"mgr":S.role);openR=null;
  if(DIRECT[k]){rec(0);return}
  const vis=R.filter(r=>r.k!="impex"&&r.k!="ext"&&(S.role=="mgr"||r.k==S.role||r.k=="cal"||(r.k=="crd"&&S.role=="impex")||(r.k=="self"&&S.role=="ext")));
  let h=INTRO+`<div class="layout"><div class="tabs">`;
@@ -251,7 +251,7 @@ const KU=(x,k)=>k=="r"?((x.v||[])[0]||(x.v||[])[1]):((x.v||[])[1]||(x.v||[])[0])
 function NOEV(c,i){return (c=="edu"&&(i==0||i==1||i==10||i==14))||(c=="mgr"&&(i==0||i==1||i==4||i==5||i==6||i==7||i==8||i==9||i==10))||(c=="stu"&&i==3)||(c=="imp"&&i==0)}
 function GR(ok,ed,r,i){
  let h=`<div style="--c:${r.c}"><button class="g" onclick="home(${DIRECT[cur]?"":"'"+cur+"'"})">← رجوع</button><div class="card"><h3 style="color:${r.c}">${E(r.r[i])}</h3><div class="row"><span id="msg"></span> <span id="sy"></span></div></div>`;
- if(SUBQ())h+=SUBH(r);if(OPQ())h+=OPE(ed);if(cur=="imp"&&i==0)h+=IME(ed);
+ if(SUBQ())h+=SUBH(r);if(OPQ())h+=OPE(ed);if(cur=="imp"&&i==0)h+=IME(ed);if(cur=="edu"&&i==0){h+=ESB();if(ESUB==1){$("app").innerHTML=h+ESM(ed)+"</div>";return}}
  (NOEV(cur,i)?["r"]:["r","e"]).forEach(k=>{const T=(cur=="sv"?SVT:KT)[k],L=items.map((x,n)=>[x,n]).filter(q=>KD(q[0])==k&&(!SUBQ()||(q[0].g||0)==SUBT));
   h+=`<div class="card"><h4>${T[0]} (${L.length})</h4>`;
   if(ed)h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><input id="n${k}" placeholder="${T[2]}" style="flex:1 1 140px;width:auto"><input id="u${k}" type="url" dir="ltr" placeholder="${T[3]} https://" style="flex:2 1 200px;width:auto"><button type="button" title="فتح Google Drive" style="margin:3px 0 8px;font-size:20px;padding:4px 12px" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📎</button><button id="sv${k}" onclick="saveK('${k}')">حفظ ${T[1]}</button></div>`;
@@ -456,8 +456,77 @@ async function imPrint(dl){if(!imT().length)return opDlg("لا توجد بيان
  if(dl){await imSaveF();opDlg("تم تحميل الملف","<p>✓ ملف PDF عرضي (A4)، كل ورقة بترويسة وشعارات.</p><div class='row'><button onclick='imSaveF()'>⬇ تنزيل مرة أخرى</button></div>");return}
  if(!ready)imFrame();
  opDlg("الطباعة","<p>تُفتح نافذة الطباعة الآن. إن لم تظهر، استخدم الزر التالي أو نزّل الملف.</p><div class='row'><button onclick='imFrame()'>🖨 فتح نافذة الطباعة</button></div>")}
+/* ===== سجل استئذان الموظفين: تبويب الإدخال والتقرير ===== */
+const ESR=["ظرف صحي","موعد طبي / مراجعة مستشفى","ظرف أسري","معاملة رسمية","مهمة عمل خارج المدرسة","ظرف طارئ","أخرى (كتابة السبب)"],ESDAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const ES_ST={n:"",d:"",y:"",o:"",b:"",r:"",t:""};let ESEID=0,ESED=false,ESK=null,ESWT=0;
+const esT=()=>items.filter(x=>x.k=="w").sort((a,b)=>(a.d||"").localeCompare(b.d||"")||(a.o||"").localeCompare(b.o||""));
+const ESKEY="esp_rows_v1";
+function esBackup(){const t=esT(),ts=Date.now();try{localStorage.setItem(ESKEY,JSON.stringify({ts,t}))}catch(e){}
+ if(db){try{Promise.resolve(db.collection("entries").doc("esprk_rows").set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
+async function esRestore(){if(esT().length)return;let B=null;try{B=JSON.parse(localStorage.getItem(ESKEY)||"null")}catch(e){}
+ if(db){try{const d=await to(db.collection("entries").doc("esprk_rows").get(),8000);if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
+ if(!B||!B.t||!B.t.length||esT().length||!$("eslist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);esRef()}
+const esD=d=>{if(!d)return"";try{const x=new Date(d+"T12:00:00");return x.toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"long",year:"numeric"})+" ("+x.toLocaleDateString("ar-EG",{day:"numeric",month:"numeric",year:"numeric"})+" م)"}catch(e){return d}};
+const esTm=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number),s=h>=12?"م":"ص",h2=h%12||12;return (h2.toLocaleString("ar-EG")+":"+String(m).padStart(2,"0").replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c])+" "+s)};
+function esNames(){const s=new Set();try{const a=JSON.parse(JSON.parse(localStorage.getItem("e_edu_14")||"null").s||"[]");a.forEach(x=>{const n=(x.v||[])[0];if(n)s.add(n)})}catch(e){}try{const a=JSON.parse((SNAP.edu_14||{}).s||"[]");a.forEach(x=>{const n=(x.v||[])[0];if(n)s.add(n)})}catch(e){}esT().forEach(x=>s.add(x.n));return[...s]}
+function esN(){opDlg("اسم الموظف",`<input id="esnm" list="esnl" style="width:100%" placeholder="اكتب اسم الموظف" value="${E(ES_ST.n)}"><datalist id="esnl">${esNames().map(n=>`<option value="${E(n)}">`).join("")}</datalist><div class="row" style="margin-top:8px"><button onclick="ES_ST.n=$('esnm').value.trim();opC();esRef()">تم</button></div>`)}
+function esDt(){const t=ES_ST.d||new Date(Date.now()+10800000).toISOString().slice(0,10);opDlg("التاريخ",`<input id="esdt" type="date" style="width:100%" value="${t}"><div class="row" style="margin-top:8px"><button onclick="esSetD($('esdt').value)">تم</button></div>`)}
+function esSetD(v){if(!v)return;ES_ST.d=v;ES_ST.y=ESDAYS[new Date(v+"T12:00:00").getDay()];opC();esRef()}
+function esY(){opDlg("اليوم",opPick(ESDAYS,ESDAYS.indexOf(ES_ST.y),"esSetY"))}
+function esSetY(k){ES_ST.y=ESDAYS[k];opC();esRef()}
+function esO(){opDlg("وقت الخروج",`<input id="eso" type="time" style="width:100%" value="${ES_ST.o}"><div class="row" style="margin-top:8px"><button onclick="ES_ST.o=$('eso').value;opC();esRef()">تم</button></div>`)}
+function esB(){opDlg("وقت العودة",`<input id="esb" type="time" style="width:100%" value="${ES_ST.b}"><div class="row" style="margin-top:8px"><button onclick="ES_ST.b=$('esb').value;opC();esRef()">تم</button></div>`)}
+function esRs(){opDlg("سبب الاستئذان",opPick(ESR,ESR.indexOf(ES_ST.r),"esSetR"))}
+function esSetR(k){if(k==ESR.length-1){opDlg("سبب الاستئذان",`<input id="esrt" style="width:100%" placeholder="اكتب السبب" value="${E(ESR.includes(ES_ST.r)?"":ES_ST.r)}"><div class="row" style="margin-top:8px"><button onclick="ES_ST.r=$('esrt').value.trim();opC();esRef()">تم</button></div>`);return}ES_ST.r=ESR[k];opC();esRef()}
+function esNt(){opDlg("ملاحظات (اختياري)",`<textarea id="esnt" rows="3" style="width:100%" placeholder="اكتب ملاحظاتك">${E(ES_ST.t)}</textarea><div class="row" style="margin-top:8px"><button onclick="ES_ST.t=$('esnt').value.trim();opC();esRef()">تم</button></div>`)}
+function ESENT(){const S=ES_ST,v=a=>a?`<small class="ov" style="display:block;margin-top:4px;font-weight:600;max-height:3.6em;overflow:hidden">${E(a)}</small>`:`<small class="ow" style="display:block;margin-top:4px">اختر</small>`;
+ const tile=(ic,t,fn,val)=>`<button type="button" class="opt" onclick="${fn}()"><span style="font-size:28px;line-height:1.1">${ic}</span><b style="font-size:13px">${t}</b>${val}</button>`;
+ return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px">`+tile("👤","اسم الموظف","esN",v(S.n))+tile("📅","التاريخ","esDt",v(S.d?esD(S.d).split(" (")[0]:""))+tile("🗓️","اليوم","esY",v(S.y))+tile("🚪","وقت الخروج","esO",v(esTm(S.o)))+tile("🔙","وقت العودة","esB",v(esTm(S.b)))+tile("📝","سبب الاستئذان","esRs",v(S.r))+tile("🗒️","ملاحظات","esNt",v(S.t))+
+ `<button type="button" onclick="esSave()" style="min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #f87171;border-radius:14px;background:#fca5a5;color:#7f1d1d;font:inherit;font-weight:800"><span style="font-size:28px">💾</span>حفظ</button></div><div id="esmsg" style="margin-top:8px;font-weight:700"></div>`}
+function esMsg(t,c){const m=$("esmsg");if(m){m.textContent=t;m.style.color=c}}
+function esSave(){const S=ES_ST;if(!S.n)return esMsg("أدخل اسم الموظف","#b91c1c");if(!S.d)return esMsg("اختر التاريخ","#b91c1c");if(!S.o)return esMsg("حدد وقت الخروج","#b91c1c");if(!S.r)return esMsg("اختر سبب الاستئذان","#b91c1c");
+ try{const d={n:S.n,d:S.d,y:S.y,o:S.o,b:S.b,r:S.r,t:S.t};let x=ESEID&&items.find(y=>y.id==ESEID&&y.k=="w");if(x)Object.assign(x,d);else items.push(Object.assign({id:Date.now(),k:"w"},d));const p=put();status(p);esBackup();Object.assign(ES_ST,{n:"",d:"",y:"",o:"",b:"",r:"",t:""});ESEID=0;esRef();esMsg("✓ تم الحفظ وأُضيف إلى السجل بالأسفل","#16a34a")}catch(e){esMsg("تعذر الحفظ: "+e.message,"#b91c1c")}}
+function esEdit(id){const x=items.find(y=>y.id==id);if(!x)return;ESEID=id;Object.assign(ES_ST,{n:x.n,d:x.d,y:x.y,o:x.o,b:x.b,r:x.r,t:x.t||""});esRef();esMsg("وضع التعديل: غيّر ما تريد ثم اضغط حفظ","#c8651b");$("esent").scrollIntoView({behavior:"smooth",block:"center"})}
+function esDelAsk(id){opDlg("حذف الاستئذان من السجل؟",`<div class="row"><button class="r" style="background:#b91c1c" onclick="esDel(${id})">نعم، احذف</button></div>`)}
+function esDel(id){opC();items=items.filter(y=>y.id!=id);const p=put();status(p);esBackup();if(ESEID==id){ESEID=0;Object.assign(ES_ST,{n:"",d:"",y:"",o:"",b:"",r:"",t:""})}esRef()}
+function ESLIST(){const L=esT();if(!L.length)return `<p style="color:#777;margin:10px 0 0">لا توجد بيانات محفوظة بعد. اختر من الأيقونات أعلاه ثم اضغط حفظ.</p>`;
+ let h=`<div style="overflow-x:auto;margin-top:12px"><table style="min-width:820px"><tr><th>م</th><th>اسم الموظف</th><th>التاريخ</th><th>اليوم</th><th>وقت الخروج</th><th>وقت العودة</th><th>سبب الاستئذان</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`;
+ L.forEach((x,k)=>{h+=`<tr><td>${opN(k)}</td><td><b>${E(x.n)}</b></td><td>${E(esD(x.d))}</td><td>${E(x.y)}</td><td>${E(esTm(x.o))}</td><td>${E(esTm(x.b)||"—")}</td><td>${E(x.r)}</td><td>${E(x.t||"—")}</td><td style="white-space:nowrap">${ESED?`<button class="g" title="تعديل" onclick="esEdit(${x.id})">✏️</button> <button class="g" title="حذف" onclick="esDelAsk(${x.id})">🗑️</button>`:""}</td></tr>`});
+ return h+"</table></div>"}
+function esPages(host){host.innerHTML="";const L=esT();if(!L.length)return 0;
+ const lg=(document.querySelector("img.lg")||{}).src||"";
+ const hd=`<table class="hd"><tr><td style="width:22%"><img src="${OPMOE}"></td><td>المملكة العربية السعودية<br><b>وزارة التعليم</b><br>الإدارة العامة للتعليم بمنطقة نجران<br>ثانوية مستقبل نجران التعليمية</td><td style="width:22%"><img src="${lg}"></td></tr></table><div class="tt">سجل استئذان الموظفين - العام الدراسي ١٤٤٨ - ١٤٤٩ هـ</div>`;
+ const th=`<tr><th style="width:4%">م</th><th style="width:17%">اسم الموظف</th><th style="width:16%">التاريخ</th><th style="width:8%">اليوم</th><th style="width:9%">وقت الخروج</th><th style="width:9%">وقت العودة</th><th style="width:19%">سبب الاستئذان</th><th style="width:18%">ملاحظات</th></tr>`;
+ let p,tb,tbl;const mk=(tab=true)=>{p=document.createElement("div");p.className="pg";p.innerHTML=hd+(tab?`<table class="dt"><thead>${th}</thead><tbody></tbody></table>`:"")+`<div class="pn"></div>`;host.appendChild(p);tbl=p.querySelector(".dt");tb=p.querySelector(".dt tbody")};
+ const over=()=>(p.querySelector(".sg")||tbl||p).getBoundingClientRect().bottom>p.getBoundingClientRect().top+OPLIM;
+ const row=(x,k)=>{const r=document.createElement("tr");if(k%2)r.className="ev";r.innerHTML=`<td style="text-align:center">${opN(k)}</td><td><b>${E(x.n)}</b></td><td>${E(esD(x.d))}</td><td style="text-align:center">${E(x.y)}</td><td style="text-align:center">${E(esTm(x.o))}</td><td style="text-align:center">${E(esTm(x.b)||"—")}</td><td>${E(x.r)}</td><td>${E(x.t||"—")}</td>`;return r};
+ mk();
+ L.forEach((x,k)=>{let r=row(x,k);tb.appendChild(r);if(over()&&tb.children.length>1){r.remove();mk();r=row(x,k);tb.appendChild(r)}});
+ const sg=document.createElement("div");sg.className="sg";sg.innerHTML=`<div>مدير المدرسة: عبدالله بن محمد الذويد</div><div>التوقيع: ................................................</div>`;p.insertBefore(sg,p.querySelector(".pn"));
+ if(over()){sg.remove();mk(false);p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
+ const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`);return n}
+function esPrev(){const h=$("esrep");if(!h)return;const m=opMeas("esmeas"),n=esPages(m);if(!n){h.innerHTML=`<p style="color:#777">ستظهر هنا أوراق السجل تلقائيًا بعد حفظ أول استئذان.</p>`;return}
+ const z=Math.min(1,(h.clientWidth||1122)/1122);h.innerHTML=`<style>${OPCSS}</style>`+[...m.children].map(q=>`<div style="width:${1122*z}px;height:${794*z}px;margin:0 auto 12px;border:1px solid #cfd8dc;box-shadow:0 1px 4px #0002;overflow:hidden"><div style="zoom:${z}">${q.outerHTML}</div></div>`).join("")}
+function ESM(ed){ESED=ed;setTimeout(esPrev,0);esWarm();setTimeout(esRestore,50);return `<div class="card" style="--c:#1e7f7a"><h4 style="margin-top:0">إدخال بيانات استئذان الموظفين</h4>${ed?`<div id="esent">${ESENT()}</div>`:""}<div id="eslist">${ESLIST()}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h4 style="margin:0">سجل استئذان الموظفين</h4><span><button class="g" onclick="esPrint(0)">🖨 طباعة</button> <button onclick="esPrint(1)">⬇ تحميل PDF</button></span></div><div id="esrep" class="rp" style="margin-top:10px;background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
+function ESB(){const r=rl("edu");return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${["ملفات السجل","إدخال بيانات الاستئذان"].map((t,n)=>`<button type="button" onclick="setEsub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==ESUB?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join("")}</div>`}
+function setEsub(n){ESUB=n;rec(openR,undefined,1)}
+function esRef(){esWarm();if($("esent"))$("esent").innerHTML=ESENT();if($("eslist"))$("eslist").innerHTML=ESLIST();esPrev()}
+async function esPdfBlob(){const m=opMeas("esmeas2"),n=esPages(m);if(!n)throw new Error("لا توجد بيانات");const J=[];for(const pg of m.children)J.push(await opJpg(pg));return new Blob([opPdfBytes(J)],{type:"application/pdf"})}
+async function esBuild(){const sig=JSON.stringify(esT());if(ESK&&ESK.sig==sig)return ESK;const bl=await esPdfBlob(),url=URL.createObjectURL(bl);if(ESK)try{URL.revokeObjectURL(ESK.url)}catch(e){}ESK={sig,bl,url};return ESK}
+function esWarm(){clearTimeout(ESWT);if(!esT().length)return;ESWT=setTimeout(()=>{esBuild().catch(()=>{})},500)}
+const esName="سجل استئذان الموظفين.pdf";
+async function esSaveF(){const c=ESK||await esBuild();try{const d=await claude.use("downloads");await d.save({filename:esName,data:c.bl});return}catch(e){}const a=document.createElement("a");a.href=c.url;a.download=esName;document.body.appendChild(a);a.click();a.remove()}
+function esFrame(){if(!ESK)return;let f=$("esfr");if(f)f.remove();f=document.createElement("iframe");f.id="esfr";f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(ESK.url,"_blank")}},300);f.src=ESK.url;document.body.appendChild(f)}
+async function esPrint(dl){if(!esT().length)return opDlg("لا توجد بيانات","<p>احفظ استئذانًا واحدًا على الأقل لإنشاء السجل.</p>");
+ const ready=ESK&&ESK.sig==JSON.stringify(esT());
+ if(!dl&&ready){esFrame()}
+ else{opDlg("جارٍ تجهيز الملف","<p>⏳ لحظات...</p>");try{await esBuild()}catch(e){return opDlg("تعذر تجهيز الملف","<p>"+E(e.message||String(e))+"</p>")}}
+ esBackup();
+ if(dl){await esSaveF();opDlg("تم تحميل الملف","<p>✓ ملف PDF عرضي (A4)، كل ورقة بترويسة وشعارات.</p><div class='row'><button onclick='esSaveF()'>⬇ تنزيل مرة أخرى</button></div>");return}
+ if(!ESK||!ready)esFrame();
+ opDlg("الطباعة","<p>تُفتح نافذة الطباعة الآن. إن لم تظهر، استخدم الزر التالي أو نزّل الملف.</p><div class='row'><button onclick='esFrame()'>🖨 فتح نافذة الطباعة</button></div>")}
 function OPDET(){return `<div class="card"><details><summary style="cursor:pointer;font-weight:800;color:#c8651b">جدول البرامج المنفذة (٣٠ سطرًا)</summary>${OPF()}<div class="row"><button id="sv" onclick="save()">حفظ في الموقع</button> <span id="sy2"></span></div></details></div>`}
-let evN=-1,SUBT=0;
+let evN=-1,SUBT=0;var ESUB=0;
 const SUBQ=()=>cur=='mgr'&&openR==0,SUBN=['الخطة التشغيلية','تحليل واقع المدرسة'];
 function SUBH(r){return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${SUBN.map((t,n)=>`<button type="button" onclick="setSub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==SUBT?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join('')}</div>`}
 function setSub(n){SUBT=n;evN=-1;rec(openR,undefined,1)}
@@ -594,7 +663,7 @@ function loadIdx(){if(IDXP&&Date.now()-IDXT>300000)IDXP=null;return IDXP||(IDXP=
   {const ids=new Set(a.map(x=>x.id));SEEDS.filter(q=>q[0]==e.ec&&q[1]==e.ej).forEach(q=>{if(!ids.has(q[2].id))a.push(JSON.parse(JSON.stringify(q[2])))})}
   fillE(e,a)});
  IDX=L;IDXM=M;IDXT=Date.now();return L})().catch(x=>{IDXP=null;throw x}))}
-function fillE(e,a){e.items=a;e.tx=a.filter(x=>x.k!="t"&&x.k!="u").map(txOf).filter(x=>x.t||x.u);Object.assign(e,stOf(e))}
+function fillE(e,a){e.items=a;e.tx=a.filter(x=>x.v).map(txOf).filter(x=>x.t||x.u);Object.assign(e,stOf(e))}
 const _put=put;put=function(){try{const e=IDXM&&IDXM.get(K(cur,openR));if(e)fillE(e,JSON.parse(JSON.stringify(items)))}catch(x){}return _put.apply(this,arguments)};
 function HL(t,tk){if(t.length>150){const p=NZ(t).search(new RegExp(tk.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")));const s=Math.max(0,p-30);t=(s?"…":"")+t.slice(s,s+150)+(t.length>s+150?"…":"")}
  const n=NZ(t);if(n.length!=t.length)return E(t);const m=new Uint8Array(t.length);tk.forEach(w=>{let p=n.indexOf(w);while(p>=0&&w){m.fill(1,p,p+w.length);p=n.indexOf(w,p+w.length)}});
