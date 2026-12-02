@@ -1034,7 +1034,7 @@ function gmCover(C,lg){const r=RCR[gmN()]||RCS[cur]||["",""],g="linear-gradient(
  <div style="margin:46px 60px 0;background:#1E5A78;color:#fff;text-align:center;padding:36px 20px;border-radius:6px"><div style="font-size:26px;font-weight:700">سجل</div><div style="font-size:44px;font-weight:800;margin-top:10px;line-height:1.4">${E(C.t.replace(/^سجل\s+/,""))}</div></div>
  <div style="height:8px;background:${g};margin:22px 60px 0"></div>
  <div style="text-align:center;margin-top:26px;font-size:22px;font-weight:800;color:#1E5A78">العام الدراسي ١٤٤٨ - ١٤٤٩ هـ</div><div style="text-align:center;margin-top:6px;font-size:18px;font-weight:700;color:#2E8F6B">ثانوية مستقبل نجران التعليمية</div>
- <div style="display:flex;justify-content:space-between;margin:44px 90px 0;font-size:18px;font-weight:800;color:#1f2a37"><div>${r[0]}: ${r[1]||".........................."}</div><div>مدير المدرسة: عبدالله بن محمد الذويد</div></div>
+ <div style="display:flex;justify-content:${r[0]?"space-between":"center"};margin:44px 90px 0;font-size:18px;font-weight:800;color:#1f2a37">${r[0]?`<div>${r[0]}: ${r[1]||".........................."}</div>`:""}<div>مدير المدرسة: عبدالله بن محمد الذويد</div></div>
  <div style="position:absolute;bottom:0;left:0;right:0;height:16px;background:${g}"></div><div class="pn" style="bottom:24px"></div>`;return d}
 function gmPages(host){host.innerHTML="";const C=gmC(),L=gmT();if(!L.length)return 0;
  const lg=(document.querySelector("img.lg")||{}).src||"";
