@@ -1399,7 +1399,7 @@ function loadIdx(){if(IDXP&&Date.now()-IDXT>300000)IDXP=null;return IDXP||(IDXP=
   fillE(e,a)});
  IDX=L;IDXM=M;IDXT=Date.now();return L})().catch(x=>{IDXP=null;throw x}))}
 function fillE(e,a){e.items=a;e.tx=a.filter(x=>x.v).map(txOf).filter(x=>x.t||x.u);Object.assign(e,stOf(e))}
-const _put=put;put=function(){try{const e=IDXM&&IDXM.get(K(cur,openR));if(e)fillE(e,JSON.parse(JSON.stringify(items)))}catch(x){}return _put.apply(this,arguments)};
+let PPT=0;const _put=put;put=function(){try{const e=IDXM&&IDXM.get(K(cur,openR));if(e){fillE(e,JSON.parse(JSON.stringify(items)));clearTimeout(PPT);PPT=setTimeout(()=>{try{if(IDX&&document.querySelector(".layout"))paintProg()}catch(x){}},120)}}catch(x){}return _put.apply(this,arguments)};
 function HL(t,tk){if(t.length>150){const p=NZ(t).search(new RegExp(tk.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")));const s=Math.max(0,p-30);t=(s?"…":"")+t.slice(s,s+150)+(t.length>s+150?"…":"")}
  const n=NZ(t);if(n.length!=t.length)return E(t);const m=new Uint8Array(t.length);tk.forEach(w=>{let p=n.indexOf(w);while(p>=0&&w){m.fill(1,p,p+w.length);p=n.indexOf(w,p+w.length)}});
  let o="",on=0;for(let q=0;q<t.length;q++){if(m[q]&&!on){o+="<mark>";on=1}if(!m[q]&&on){o+="</mark>";on=0}o+=E(t[q])}return on?o+"</mark>":o}
@@ -1472,12 +1472,12 @@ const ICO=["○ ناقص","◐ جزئي","✓ مكتمل"];
 async function PROG(){if(!document.querySelector(".layout"))return;try{await loadIdx()}catch(e){return}paintProg()}
 function paintProg(){const lay=document.querySelector(".layout");if(!lay||!IDX)return;
  const L=IDX.filter(e=>e.st!==null&&e.st!==undefined&&e.sec!="con"),T=L.length,c2=L.filter(e=>e.st==2).length,c1=L.filter(e=>e.st==1).length,c0=T-c2-c1,P=T?Math.round(c2*100/T):0;
- let nR=0,nE=0,nG=0;const FC={"1-euJ_WlmFuUlzwMRU9AfCJrM0MV0JmUz":13},seen=new Set;IDX.forEach(e=>{if(e.sec=="con")return;(e.items||[]).forEach(x=>{if(x.k=="p")return;if("gwtu".includes(x.k||"-"))nG++;let n=0;[...new Set((x.v||[]).filter(HU))].forEach(u=>{const id=(u.match(/[-\w]{25,}/)||[u])[0];if(seen.has(id))return;seen.add(id);n+=FC[id]||1});if(!n)return;if(KD(x)=="e")nE+=n;else nR++})});
+ let nR=0,nE=0,nG=0;const FC={"1-euJ_WlmFuUlzwMRU9AfCJrM0MV0JmUz":13},seen=new Set;IDX.forEach(e=>{if(e.sec=="con")return;(e.items||[]).forEach(x=>{if(x.k=="p")return;if("gwtu".includes(x.k||"-")){nG++;nR++}let n=0;[...new Set((x.v||[]).filter(HU))].forEach(u=>{const id=(u.match(/[-\w]{25,}/)||[u])[0];if(seen.has(id))return;seen.add(id);n+=FC[id]||1});if(!n)return;if(KD(x)=="e")nE+=n;else nR++})});
  const gr=[];R.forEach(r=>{const a=L.filter(e=>e.sec==r.k&&e.st<2);if(a.length)gr.push([r,a])});
- const old=$("pgc");if(old)old.remove();
+ const old=$("pgc");let wasNq=0,wasNs=[];if(old){const q=old.querySelector("details.nq");wasNq=q&&q.open;old.querySelectorAll("details.ns").forEach((x,i)=>{if(x.open)wasNs.push(i)});old.remove()}
  const d=document.createElement("div");d.className="card pgc";d.id="pgc";
  d.innerHTML=`<div class="src">${SRC=="sheet"?"🟢 متصل بقاعدة بيانات Google المشتركة":SRC=="claude"?"🟢 متصل بقاعدة البيانات المشتركة (claude.ai)":"⚪ هذا الجهاز غير متصل بقاعدة البيانات المشتركة: الأرقام من آخر نسخة مشتركة ("+SNAPD+") وما أضفته على هذا الجهاز"+(GSERR?" · سبب تعذر الاتصال بـ Google: "+E(GSERR):"")}</div><div class="bar"><h3>📊 مؤشر الإنجاز العام</h3><span class="pgn" aria-label="${P} بالمئة">${P}%</span></div><div class="pb" role="img" aria-label="مكتمل ${c2} وجزئي ${c1} وناقص ${c0}"><i style="width:${T?c2*100/T:0}%"></i><u style="width:${T?c1*100/T:0}%"></u></div>`+(gr.length?`<details class="nq"><summary>⚠️ عرض النواقص (${c0+c1}) <small>حسب القسم</small></summary><div class="nqg">${gr.map(([r,a])=>`<details class="ns" style="--c:${E(r.c)}"><summary><span class="nsn">${E(r.n)}</span><span class="nsc">${a.length}</span></summary>${a.map(e=>`<button type="button" class="mi" onclick="GOK('${e.key}')">${e.st?"◐":"○"} ${E(e.t)}<small>${E(e.miss)}</small></button>`).join("")}</details>`).join("")}</div></details>`:'<p style="margin:8px 0 0;color:#16a34a;font-weight:bold">✓ جميع السجلات مكتملة</p>')+`<div class="cnt"><div class="cc c1"><i>📁</i><b>${nR}</b><span>السجلات والملفات المرفقة</span></div><div class="cc c2"><i>🖼️</i><b>${nE}</b><span>الشواهد المرفقة</span></div><div class="cc c3"><i>📝</i><b>${nG}</b><span>المدخلات الإلكترونية</span></div></div>`;
- lay.parentNode.insertBefore(d,lay);}
+ lay.parentNode.insertBefore(d,lay);if(wasNq){const q=d.querySelector('details.nq');if(q)q.open=true}wasNs.forEach(i=>{const x=d.querySelectorAll('details.ns')[i];if(x)x.open=true})}
 const _home=home;home=function(k){_home(k);PROG()};
 /* الوضع الداكن */
 const TH=()=>{try{return localStorage.getItem("theme")||"auto"}catch(e){return"auto"}};
