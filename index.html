@@ -1780,13 +1780,13 @@ async function exmOneW(id){const x=exmT().find(y=>y.id==id);if(!x)return;return 
 /* ===== البرامج الإثرائية على منصة مدرستي (سجل إلكتروني بالصفوف الدراسية) ===== */
 const ENR_DEF="البرامج الإثرائية على منصة مدرستي - العام الدراسي",ENR_CL=EXM_CL,ENR_MD=["حضوري","عن بُعد عبر منصة مدرستي","مدمج (حضوري + منصة مدرستي)","مباشر عبر الفصول الافتراضية","محتوى رقمي مسجل"];
 let ENR_S={t:ENR_DEF,cls:[]},ENR_ID=0,ENR_ED=false,ENR_K=null;
-const enrProg=()=>({dm:"d",dt:"",n:"",m:"",f:"",e:"",a:"حضوري"});
+const enrProg=()=>({dm:"d",dt:"",dy:"",n:"",m:"",f:"",e:"",a:"حضوري"});
 const enrCls=()=>({c:"",rows:[enrProg()]});
 const enrBlank=()=>({t:ENR_DEF,cls:[enrCls()]});
 const enrT=()=>items.filter(x=>x.k=="g"&&x.f&&x.f.en);
 const enrCN=f=>(f.cls||[]).map(c=>c.c).filter(Boolean).join(" + ");
 function enrConv(){let ch=0;items.forEach(x=>{if(x&&x.k=="g"&&x.f&&x.f._u=="b"&&!x.f.en){const o=x.f;x.f={en:1,t:ENR_DEF,cls:[{c:"",rows:[{dm:o.d?"d":"n",dt:o.d||"",n:o.n||"",m:o.m||"",f:o.f||"",e:o.e||"",a:o.a||""}]}]};ch=1}});if(ch){try{put()}catch(e){}}}
-function enrDate(ci,ri){hjDlg("تاريخ البرنامج",ENR_S.cls[ci].rows[ri].dt,x=>{if(!x)return;ENR_S.cls[ci].rows[ri].dt=x;opC();enrRows()})}
+function enrDate(ci,ri){hjDlg("تاريخ البرنامج",ENR_S.cls[ci].rows[ri].dt,x=>{if(!x)return;ENR_S.cls[ci].rows[ri].dt=x;ENR_S.cls[ci].rows[ri].dy=exmDay(x);opC();enrRows()})}
 function enrSet(ci,ri,k,v){const r=ENR_S.cls[ci]&&ENR_S.cls[ci].rows[ri];if(!r)return;r[k]=v;if(k=="dm"){if(v=="n")r.dt="";enrRows()}}
 function enrSync(){document.querySelectorAll("#enrrows [data-k]").forEach(e=>{const a=(e.dataset.a||"").split(",").map(Number),r=ENR_S.cls[a[0]]&&ENR_S.cls[a[0]].rows[a[1]];if(r)r[e.dataset.k]=e.value})}
 function enrAddCls(){enrSync();if(ENR_S.cls.length>=3)return;ENR_S.cls.push(enrCls());enrRows()}
@@ -1806,6 +1806,7 @@ function ENRROWS(){let nm=[];try{nm=esNames()}catch(e){}const st="padding:8px;bo
   return `<div style="border:1px solid #cbd5e1;border-radius:12px;padding:8px;margin:8px 0;background:#fff"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#1E5A78">البرنامج ${esAr(ri+1)}</b>${c.rows.length>1?`<button class="r" type="button" onclick="enrDelRow(${ci},${ri})">حذف البرنامج</button>`:""}</div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
  <div><label>📅 التاريخ</label><select style="${st}" onchange="enrSet(${ci},${ri},'dm',this.value)"><option value="d" ${r.dm!="n"?"selected":""}>بتاريخ</option><option value="n" ${r.dm=="n"?"selected":""}>بدون تاريخ</option></select>${r.dm!="n"?`<button type="button" class="g" style="width:100%;margin:3px 0" onclick="enrDate(${ci},${ri})">${r.dt?E(exmDs(r.dt))+" — "+E(exmDay(r.dt)):"اختر التاريخ"}</button>`:""}</div>
+ <div><label>🗓️ اليوم</label><select style="${st}" onchange="enrSet(${ci},${ri},'dy',this.value)"><option value="">— اختر اليوم —</option>${["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"].map(d=>`<option ${r.dy==d?"selected":""}>${d}</option>`).join("")}</select></div>
  <div><label>🎓 اسم البرنامج</label>${inp("n","اكتب اسم البرنامج")}</div>
  <div><label>👨‍🏫 المعلم المنفذ</label>${inp("m","اكتب أو اختر المعلم","enrtn")}</div>
  <div><label>🕒 الوقت من</label>${enrTmSel(a,"f",r.f)}</div><div><label>🕘 الوقت إلى</label>${enrTmSel(a,"e",r.e)}</div>
@@ -1816,16 +1817,16 @@ function ENRENT(){return `<div style="display:grid;grid-template-columns:repeat(
  <div class="row" style="margin-top:8px"><button type="button" class="g" id="enraddc" onclick="enrAddCls()" ${ENR_S.cls.length>=3?'style="display:none"':""}>➕ إضافة صف دراسي</button><button type="button" onclick="enrSave()" style="background:#fca5a5;color:#7f1d1d;border:2px solid #f87171;font-weight:800">💾 حفظ الجدول</button><button type="button" class="g" onclick="enrClear()">مسح</button></div><div id="enrmsg" style="margin-top:8px;font-weight:700"></div>`}
 function enrClear(){ENR_S=enrBlank();ENR_ID=0;enrRef()}
 function enrSave(){enrSync();const S=ENR_S;if(!S.t.trim())return enrMsg("أدخل عنوان الجدول أولًا","#b91c1c");
- const has=r=>r.n||r.m||r.f||r.e||(r.dm!="n"&&r.dt),cls=[];
- for(const c of S.cls){const rows=c.rows.filter(has).map(r=>({...r,dt:r.dm=="n"?"":r.dt,d:r.dm=="n"?"":exmDay(r.dt)}));if(!rows.length)continue;if(!c.c)return enrMsg("اختر الصف الدراسي لكل صف أدخلت له برامج","#b91c1c");cls.push({c:c.c,rows})}
+ const has=r=>r.n||r.m||r.f||r.e||r.dy||(r.dm!="n"&&r.dt),cls=[];
+ for(const c of S.cls){const rows=c.rows.filter(has).map(r=>({...r,dt:r.dm=="n"?"":r.dt,d:r.dy||(r.dm=="n"?"":exmDay(r.dt))}));if(!rows.length)continue;if(!c.c)return enrMsg("اختر الصف الدراسي لكل صف أدخلت له برامج","#b91c1c");cls.push({c:c.c,rows})}
  if(!cls.length)return enrMsg("أدخل برنامجًا واحدًا على الأقل","#b91c1c");
  try{const f={en:1,t:S.t.trim(),cls};let x=ENR_ID&&items.find(y=>y.id==ENR_ID&&y.k=="g");if(x)x.f=f;else items.push({id:Date.now(),k:"g",f});const p=put();status(p);enrBackup();ENR_S=enrBlank();ENR_ID=0;enrRef();enrMsg("✓ تم حفظ الجدول وأُضيف إلى السجل بالأسفل","#16a34a")}catch(e){enrMsg("تعذر الحفظ: "+e.message,"#b91c1c")}}
-function enrEdit(id){const x=items.find(y=>y.id==id);if(!x)return;ENR_ID=id;const n=JSON.parse(JSON.stringify(x.f));n.cls.forEach(c=>c.rows.forEach(r=>{if(!r.dm)r.dm=r.dt?"d":"n"}));ENR_S={t:n.t,cls:n.cls};enrRef();enrMsg("وضع التعديل: غيّر ما تريد ثم اضغط حفظ","#c8651b");$("enrent").scrollIntoView({behavior:"smooth",block:"center"})}
+function enrEdit(id){const x=items.find(y=>y.id==id);if(!x)return;ENR_ID=id;const n=JSON.parse(JSON.stringify(x.f));n.cls.forEach(c=>c.rows.forEach(r=>{if(!r.dm)r.dm=r.dt?"d":"n";if(!r.dy)r.dy=r.d||""}));ENR_S={t:n.t,cls:n.cls};enrRef();enrMsg("وضع التعديل: غيّر ما تريد ثم اضغط حفظ","#c8651b");$("enrent").scrollIntoView({behavior:"smooth",block:"center"})}
 function ENRLIST(){const L=enrT();if(!L.length)return `<p style="color:#777;margin:10px 0 0">لا توجد جداول محفوظة بعد. أدخل بيانات الجدول ثم اضغط «حفظ الجدول».</p>`;
  return L.map((x,n)=>`<div style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esAr(n+1)}. ${E(x.f.t)}</b><span style="white-space:nowrap"><button class="g" title="تحميل هذا الجدول وحده PDF" onclick="enrOne(${x.id})">⬇ PDF</button> <button class="g" title="تحميل هذا الجدول وحده Word" onclick="enrOneW(${x.id})">📄 Word</button> ${ENR_ED?`<button class="g" title="تعديل" onclick="enrEdit(${x.id})">✏️</button> <button class="g" title="حذف" onclick="enrDelAsk(${x.id})">🗑️</button>`:""}</span></div><div style="color:#555;font-size:13px;margin-top:4px">${x.f.cls.map(c=>E(c.c||"—")+" ("+esAr(c.rows.length)+" برامج)").join(" · ")}</div></div>`).join("")}
-function enrBlockEl(c,dated){const w=dated?[4,8,13,28,18,14,15]:[4,34,22,18,22],hs=dated?["م","اليوم","التاريخ","اسم البرنامج","المعلم المنفذ","الوقت","آلية البرنامج"]:["م","اسم البرنامج","المعلم المنفذ","الوقت","آلية البرنامج"];
+function enrBlockEl(c,K){const hd=K.day,ht=K.dt,w=[4,...(hd?[9]:[]),...(ht?[13]:[]),...(ht&&hd?[26]:hd||ht?[30]:[34]),...(ht&&hd?[18]:hd||ht?[20]:[22]),14,15],hs=["م",...(hd?["اليوم"]:[]),...(ht?["التاريخ"]:[]),"اسم البرنامج","المعلم المنفذ","الوقت","آلية البرنامج"];
  const d=document.createElement("div");d.className="xb";d.innerHTML=`<div class="xc">الصف: ${E(c.c||"—")}</div><table class="xt" style="table-layout:fixed"><thead><tr>${hs.map((t,i)=>`<th style="width:${w[i]}%">${t}</th>`).join("")}</tr></thead><tbody></tbody></table>`;return d}
-function enrRowEl(r,n,dated){const e=document.createElement("tr");if(n%2)e.className="ev";e.innerHTML=`<td>${opN(n)}</td>${dated?`<td>${E(r.dm!="n"?(exmDay(r.dt)||r.d||""):"")}</td><td>${E(r.dm!="n"?exmDs(r.dt):"")}</td>`:""}<td><b>${E(r.n)}</b></td><td>${E(r.m)}</td><td>${E(exmTm2(r.f,r.e))}</td><td>${E(r.a||"")}</td>`;return e}
+function enrRowEl(r,n,K){const e=document.createElement("tr");if(n%2)e.className="ev";e.innerHTML=`<td>${opN(n)}</td>${K.day?`<td>${E(r.dy||r.d||(r.dm!="n"?exmDay(r.dt):""))}</td>`:""}${K.dt?`<td>${E(r.dm!="n"?exmDs(r.dt):"")}</td>`:""}<td><b>${E(r.n)}</b></td><td>${E(r.m)}</td><td>${E(exmTm2(r.f,r.e))}</td><td>${E(r.a||"")}</td>`;return e}
 function enrSigs(){return rcSig("edu","enr0")}
 function enrPages(host,only){host.innerHTML="";const L=enrT().filter(x=>!only||x.id==only);if(!L.length)return 0;
  const lg=(document.querySelector("img.lg")||{}).src||"";
@@ -1834,8 +1835,8 @@ function enrPages(host,only){host.innerHTML="";const L=enrT().filter(x=>!only||x
  {const ip=gmIntroPg(hd("البرامج الإثرائية على منصة مدرستي - العام الدراسي ١٤٤٨ - ١٤٤٩ هـ"),"enr0");if(ip)host.appendChild(ip)}}
  L.forEach(x=>{const f=x.f;let p,body;const mk=()=>{p=document.createElement("div");p.className="pg exm";p.innerHTML=hd(f.t)+`<div class="xbody"></div><div class="pn"></div>`;host.appendChild(p);body=p.querySelector(".xbody")};
   const over=()=>body.getBoundingClientRect().bottom>p.getBoundingClientRect().top+OPLIM-84;
-  mk();f.cls.forEach(c=>{const dated=c.rows.some(r=>r.dm!="n"&&r.dt);let el=enrBlockEl(c,dated),tb=el.querySelector("tbody");body.appendChild(el);if(over()&&body.children.length>1){el.remove();mk();body.appendChild(el)}
-   c.rows.forEach((r,n)=>{const tr=enrRowEl(r,n,dated);tb.appendChild(tr);if(over()&&tb.children.length>1){tr.remove();mk();el=enrBlockEl(c,dated);tb=el.querySelector("tbody");body.appendChild(el);tb.appendChild(tr)}})});
+  mk();f.cls.forEach(c=>{const K={dt:c.rows.some(r=>r.dm!="n"&&r.dt),day:c.rows.some(r=>r.dy||r.d||(r.dm!="n"&&r.dt))};let el=enrBlockEl(c,K),tb=el.querySelector("tbody");body.appendChild(el);if(over()&&body.children.length>1){el.remove();mk();body.appendChild(el)}
+   c.rows.forEach((r,n)=>{const tr=enrRowEl(r,n,K);tb.appendChild(tr);if(over()&&tb.children.length>1){tr.remove();mk();el=enrBlockEl(c,K);tb=el.querySelector("tbody");body.appendChild(el);tb.appendChild(tr)}})});
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=enrSigs();p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"))}});
  const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(only||i)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");return n}
 function enrRef(){enrWarm();if($("enrent"))$("enrent").innerHTML=ENRENT();if($("enrlist"))$("enrlist").innerHTML=ENRLIST();enrPrev()}
@@ -1899,7 +1900,7 @@ function remoteApply(id,q,init){const ts=q.ts||0,s=q.json||JSON.stringify(q.item
  try{if(typeof cur!="undefined"&&document.querySelector('#app button.g[onclick^="home("]')&&id==K(cur,openR)){if(typingNow()){SYNC_PEND=id;return}const y=scrollY;items=JSON.parse(s);rec(openR,1,1);scrollTo(0,y);toast0("🔄 تم تحديث هذا السجل من جهاز آخر")}}catch(e){}}
 function toast0(t){let d=$("sync-t");if(!d){d=document.createElement("div");d.id="sync-t";d.style.cssText="position:fixed;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#1e5a78;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none";document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,2500)}
 async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const q=await to(db.collection("entries").get(),GM?60000:12000);q.docs.forEach(d=>remoteApply(d.id,d.data(),!CRDY));CRDY=true;return true}catch(e){return false}}
-const BUILD="b197";
+const BUILD="b198";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
