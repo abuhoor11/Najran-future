@@ -1791,6 +1791,15 @@ const enrT=()=>items.filter(x=>x.k=="g"&&x.f&&x.f.en);
 const enrCN=f=>(f.cls||[]).map(c=>c.c).filter(Boolean).join(" + ");
 const ENR_LK=()=>{try{return localStorage.getItem("enr_lk")!="0"}catch(e){return true}};
 function enrLkTog(){try{localStorage.setItem("enr_lk",ENR_LK()?"0":"1")}catch(e){}const b=$("enrlkb");if(b)b.textContent=ENR_LK()?"🔗 الروابط: ظاهرة (اضغط للإخفاء)":"🔗 الروابط: مخفية (اضغط للإظهار)";enrPrev()}
+const ENR_SP=()=>{try{return localStorage.getItem("enr_sp")=="1"}catch(e){return false}};
+const enrSpTxt=()=>ENR_SP()?"📑 الصفوف: كل صف في ورقة مستقلة (اضغط للدمج)":"📑 الصفوف: مجمّعة في ورقة (اضغط لفصل كل صف في ورقة)";
+function enrSpTog(){try{localStorage.setItem("enr_sp",ENR_SP()?"0":"1")}catch(e){}const b=$("enrspb");if(b)b.textContent=enrSpTxt();const d=$("enrspd");if(d)d.style.display=ENR_SP()?"":"none";enrPrev();enrWarm()}
+const enrSig=()=>JSON.stringify(enrT())+"|"+ENR_LK()+"|"+ENR_SP();
+async function enrSepPdf(){const out=[];enrT().forEach(x=>(x.f.cls||[]).forEach((c,ci)=>{if(c.c&&(c.rows||[]).length)out.push({x,ci,c})}));if(!out.length)return opDlg("لا توجد بيانات","<p>احفظ جدولًا واحدًا على الأقل.</p>");
+ opDlg("جارٍ تجهيز الملفات","<p>⏳ يُجهَّز ملف PDF لكل صف على حدة...</p>");let k=0;
+ try{for(const o of out){ENR_CF=o.ci;let bl;try{bl=await enrPdfBlob(o.x.id)}finally{ENR_CF=null}const nm="البرامج الإثرائية - "+String(o.c.c).replace(/[\\/:*?"<>|]/g," ")+(enrT().length>1?" - "+(o.x.f.t||"").slice(0,30).replace(/[\\/:*?"<>|]/g," "):"")+".pdf";
+  try{const d=await claude.use("downloads");await d.save({filename:nm,data:bl})}catch(e){const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)}k++}
+  opDlg("تم التحميل","<p>✓ نُزّل "+k.toLocaleString("ar-EG")+" ملف PDF، لكل صف دراسي ملف مستقل بجدوله وبرامجه.</p>")}catch(e){ENR_CF=null;opDlg("تعذر تجهيز الملفات","<p>"+E(e.message||String(e))+"</p>")}}
 const enrUrl=u=>{u=(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return /^https?:\/\/[^\s]+$/i.test(u)?u:""};
 function enrConv(){let ch=0;items.forEach(x=>{if(x&&x.k=="g"&&x.f&&x.f._u=="b"&&!x.f.en){const o=x.f;x.f={en:1,t:ENR_DEF,cls:[{c:"",rows:[{dm:o.d?"d":"n",dt:o.d||"",n:o.n||"",m:o.m||"",f:o.f||"",e:o.e||"",a:o.a||""}]}]};ch=1}});if(ch){try{put()}catch(e){}}}
 function enrDate(ci,ri){hjDlg("تاريخ البرنامج",ENR_S.cls[ci].rows[ri].dt,x=>{if(!x)return;ENR_S.cls[ci].rows[ri].dt=x;ENR_S.cls[ci].rows[ri].dy=exmDay(x);opC();enrRows()})}
@@ -1842,7 +1851,7 @@ function enrGroupEls(g,gi,n0,K){const out=[];g.rows.forEach((r,j)=>{const e=docu
   const dy=r.dy||r.d||(r.dm!="n"&&r.dt?exmDay(r.dt):""),rs=g.rows.length;
   e.innerHTML=`<td>${opN(n0+j)}</td>${j==0&&K.day?`<td rowspan="${rs}" style="background:#f1f8f8;font-weight:700">${E(dy)}</td>`:""}${j==0&&K.dt?`<td rowspan="${rs}" style="background:#f1f8f8">${E(r.dm!="n"?exmDs(r.dt):"")}</td>`:""}<td><b>${E(r.n)}</b></td><td>${E(r.m)}</td><td>${E(exmTm2(r.f,r.e))}</td><td>${E(r.a||"")}</td>${K.lk?`<td style="text-align:center;font-size:10px">${(u=>u?`<a href="${E(u)}" target="_blank" rel="noopener" title="حضور البرنامج" style="color:#1E5A78;text-decoration:none;font-weight:700">🔗 حضور البرنامج</a>`:"")(enrUrl(r.lk))}</td>`:""}`;out.push(e)});return out}
 function enrSigs(){return rcSig("edu","enr0")}
-function enrPages(host,only){host.innerHTML="";const L=enrT().filter(x=>!only||x.id==only);if(!L.length)return 0;
+let ENR_CF=null;function enrPages(host,only){host.innerHTML="";const L=enrT().filter(x=>!only||x.id==only);if(!L.length)return 0;
  const lg=(document.querySelector("img.lg")||{}).src||"";
  const hd=t=>`<table class="hd"><tr><td style="width:22%"><img src="${OPMOE}"></td><td>المملكة العربية السعودية<br><b>وزارة التعليم</b><br>الإدارة العامة للتعليم بمنطقة نجران<br>ثانوية مستقبل نجران التعليمية</td><td style="width:22%"><img src="${lg}"></td></tr></table><div class="tt">${E(t)}</div>`;
  if(!only){host.appendChild(gmCover({t:"البرامج الإثرائية على منصة مدرستي"},lg));
@@ -1850,10 +1859,10 @@ function enrPages(host,only){host.innerHTML="";const L=enrT().filter(x=>!only||x
  L.forEach(x=>{const f=x.f;let p,body;const pgs=[];const mk=()=>{p=document.createElement("div");p.className="pg exm";p.innerHTML=hd(f.t)+`<div class="xbody"></div><div class="pn"></div>`;host.appendChild(p);body=p.querySelector(".xbody");pgs.push(p)};
   const over=()=>body.getBoundingClientRect().bottom>p.getBoundingClientRect().top+OPLIM-84;
   mk();
-  f.cls.forEach((c,ci)=>{const K={dt:c.rows.some(r=>r.dm!="n"&&r.dt),day:c.rows.some(r=>r.dy||r.d||(r.dm!="n"&&r.dt)),lk:ENR_LK()&&c.rows.some(r=>enrUrl(r.lk))},G=enrGroups(c);
+  f.cls.forEach((c,ci)=>{if(ENR_CF!=null&&ci!=ENR_CF)return;const K={dt:c.rows.some(r=>r.dm!="n"&&r.dt),day:c.rows.some(r=>r.dy||r.d||(r.dm!="n"&&r.dt)),lk:ENR_LK()&&c.rows.some(r=>enrUrl(r.lk))},G=enrGroups(c);
    const put=dens=>{const el=enrBlockEl(c,K),tb=el.querySelector("tbody");el.className="xb "+dens;body.appendChild(el);let n=0;G.forEach((g,gi)=>{enrGroupEls(g,gi,n,K).forEach(t=>tb.appendChild(t));n+=g.rows.length});return el};
    const tryFit=ds=>{for(const d of ds){const el=put(d);if(!over())return true;el.remove()}return false};
-   if(c.np&&body.children.length)mk();
+   if((c.np||ENR_SP())&&body.children.length)mk();
    if(tryFit(["","xd1","xd2"]))return;
    if(body.children.length){mk();if(tryFit(["","xd1","xd2","xd3"]))return}
    else if(tryFit(["xd3"]))return;
@@ -1864,7 +1873,7 @@ function enrPages(host,only){host.innerHTML="";const L=enrT().filter(x=>!only||x
  const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(only||i)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");return n}
 function enrRef(){enrWarm();if($("enrent"))$("enrent").innerHTML=ENRENT();if($("enrlist"))$("enrlist").innerHTML=ENRLIST();enrPrev()}
 function ENR(ed){ENR_ED=ed;if(!ENR_S.cls.length)ENR_S=enrBlank();enrConv();setTimeout(enrPrev,0);enrWarm();setTimeout(enrRestore,50);
- return `<div class="card" style="--c:#0e7490"><h4 style="margin-top:0">إدخال جدول البرامج الإثرائية (كل صف دراسي وبرامجه، ويجمعها الجدول في ورقة واحدة)</h4>${ed?`<div id="enrent">${ENRENT()}</div>`:""}<h4 style="margin:14px 0 0">الجداول المحفوظة</h4><div id="enrlist">${ENRLIST()}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h4 style="margin:0">البرامج الإثرائية على منصة مدرستي</h4><span><button class="g" id="enrlkb" onclick="enrLkTog()">${ENR_LK()?"🔗 الروابط: ظاهرة (اضغط للإخفاء)":"🔗 الروابط: مخفية (اضغط للإظهار)"}</button> <button class="g" onclick="enrPrint(0)">🖨 طباعة</button> <button onclick="enrPrint(1)">⬇ تحميل PDF</button> <button onclick="enrWord()">📄 تحميل Word</button></span></div><div id="enrrep" class="rp" style="margin-top:10px;background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
+ return `<div class="card" style="--c:#0e7490"><h4 style="margin-top:0">إدخال جدول البرامج الإثرائية (كل صف دراسي وبرامجه، ويجمعها الجدول في ورقة واحدة)</h4>${ed?`<div id="enrent">${ENRENT()}</div>`:""}<h4 style="margin:14px 0 0">الجداول المحفوظة</h4><div id="enrlist">${ENRLIST()}</div></div><div class="card"><div class="row" style="justify-content:space-between"><h4 style="margin:0">البرامج الإثرائية على منصة مدرستي</h4><span><button class="g" id="enrlkb" onclick="enrLkTog()">${ENR_LK()?"🔗 الروابط: ظاهرة (اضغط للإخفاء)":"🔗 الروابط: مخفية (اضغط للإظهار)"}</button> <button class="g" onclick="enrPrint(0)">🖨 طباعة</button> <button onclick="enrPrint(1)">⬇ تحميل PDF</button> <button onclick="enrWord()">📄 تحميل Word</button></span></div><div class="row" style="margin-top:8px"><button class="g" id="enrspb" onclick="enrSpTog()">${enrSpTxt()}</button> <button class="g" id="enrspd" style="${ENR_SP()?"":"display:none"}" onclick="enrSepPdf()">⬇ تحميل PDF منفصل لكل صف</button></div><div id="enrrep" class="rp" style="margin-top:10px;background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
 GINT.enr0=["يوثّق هذا السجل البرامج الإثرائية المنفذة على منصة مدرستي للعام الدراسي ١٤٤٨ - ١٤٤٩ هـ: يُدخل لكل صف دراسي برامجه (اسم البرنامج والمعلم المنفذ ووقت التنفيذ من - إلى وآلية التنفيذ وتاريخه إن وُجد)، ثم تُجمع الصفوف وبرامجها بأيامها في ورقة واحدة وتنتقل إلى ورقة جديدة عند عدم الاتساع، ويُعتمد بتوقيع مدير المدرسة.","منصة مدرستي بيئة تعلّم رقمي تُثري تعلّم الطلاب ببرامج وأنشطة متنوعة ومنظّمة.","تنفيذ برامج إثرائية على منصة مدرستي تنمّي مهارات الطلاب وتدعم تعلّمهم، وتوثيقها وفق جدول زمني واضح."];
 RCR.enr0=["",""];
 const enrWord=()=>wdGo(enrPages,wdN(enrName));
@@ -1881,13 +1890,13 @@ function enrClass(ci){opDlg("الصف الدراسي",ENR_CL.map((t,k)=>`<button
 function enrDelAsk(id){opDlg("حذف الجدول؟",`<div class="row"><button class="r" style="background:#b91c1c" onclick="enrDelOk(${id})">نعم، احذف</button></div>`)}
 function enrDelOk(id){opC();items=items.filter(y=>y.id!=id);const p=put();status(p);enrBackup();if(ENR_ID==id){ENR_S=enrBlank();ENR_ID=0}enrRef()}
 async function enrPdfBlob(only){const m=opMeas("enrmeas2"),n=enrPages(m,only);if(!n)throw new Error("لا توجد بيانات");const J=[],LK=opLinks(m);for(const pg of m.children)J.push(await opJpg(pg));return new Blob([opPdfBytes(J,LK)],{type:"application/pdf"})}
-async function enrBuild(){const sig=JSON.stringify(enrT()),o=ENR_K;if(o&&o.sig==sig)return o;const bl=await enrPdfBlob(),url=URL.createObjectURL(bl);if(o)try{URL.revokeObjectURL(o.url)}catch(e){}return ENR_K={sig,bl,url}}
+async function enrBuild(){const sig=enrSig(),o=ENR_K;if(o&&o.sig==sig)return o;const bl=await enrPdfBlob(),url=URL.createObjectURL(bl);if(o)try{URL.revokeObjectURL(o.url)}catch(e){}return ENR_K={sig,bl,url}}
 let ENRWT=0;function enrWarm(){clearTimeout(ENRWT);if(!enrT().length)return;ENRWT=setTimeout(()=>{enrBuild().catch(()=>{})},500)}
 const enrName="البرامج الإثرائية على منصة مدرستي.pdf";
 async function enrSaveF(){const c=ENR_K||await enrBuild();try{const d=await claude.use("downloads");await d.save({filename:enrName,data:c.bl});return}catch(e){}const a=document.createElement("a");a.href=c.url;a.download=enrName;document.body.appendChild(a);a.click();a.remove()}
 function enrFrame(){if(!ENR_K)return;let f=$("enrfr");if(f)f.remove();f=document.createElement("iframe");f.id="enrfr";f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(ENR_K.url,"_blank")}},300);f.src=ENR_K.url;document.body.appendChild(f)}
 async function enrPrint(dl){if(!enrT().length)return opDlg("لا توجد بيانات","<p>احفظ جدولًا واحدًا على الأقل لإنشاء السجل.</p>");
- const ready=ENR_K&&ENR_K.sig==JSON.stringify(enrT());
+ const ready=ENR_K&&ENR_K.sig==enrSig();
  if(!dl&&ready){enrFrame()}else{opDlg("جارٍ تجهيز الملف","<p>⏳ لحظات...</p>");try{await enrBuild()}catch(e){return opDlg("تعذر تجهيز الملف","<p>"+E(e.message||String(e))+"</p>")}}
  enrBackup();
  if(dl){await enrSaveF();opDlg("تم تحميل الملف","<p>✓ ملف PDF عرضي (A4): الغلاف والمقدمة، ثم كل جدول في ورقة مستقلة.</p><div class='row'><button onclick='enrSaveF()'>⬇ تنزيل مرة أخرى</button></div>");return}
@@ -1923,7 +1932,7 @@ function remoteApply(id,q,init){const ts=q.ts||0,s=q.json||JSON.stringify(q.item
  try{if(typeof cur!="undefined"&&document.querySelector('#app button.g[onclick^="home("]')&&id==K(cur,openR)){if(typingNow()){SYNC_PEND=id;return}const y=scrollY;items=JSON.parse(s);rec(openR,1,1);scrollTo(0,y);toast0("🔄 تم تحديث هذا السجل من جهاز آخر")}}catch(e){}}
 function toast0(t){let d=$("sync-t");if(!d){d=document.createElement("div");d.id="sync-t";d.style.cssText="position:fixed;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#1e5a78;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none";document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,2500)}
 async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const q=await to(db.collection("entries").get(),GM?60000:12000);q.docs.forEach(d=>remoteApply(d.id,d.data(),!CRDY));CRDY=true;return true}catch(e){return false}}
-const BUILD="b206";
+const BUILD="b207";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
