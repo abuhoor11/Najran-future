@@ -9,11 +9,45 @@ function out_(o) {
 function doGet() {
   return out_({ ok: true, msg: 'قاعدة بيانات موقع مستقبل نجران تعمل' });
 }
+// ٣) رموز الموظفين: كل رمز يفتح أقسامًا محددة فقط (يطبَّق في الخادم نفسه)
+// المفتاح = الرمز، والقيمة = أقسام الموقع المسموحة (edu=وكيل الشؤون التعليمية، stu=شؤون الطلاب، act=رائد النشاط،
+// gif=الموهوبين والاختبارات الوطنية، spt=الأنشطة الرياضية، gui=الموجه الطلابي، hlt=الموجه الصحي، sec=الأمن والسلامة)
+const SCOPED = {
+  'CHANGE-ME-1': ['edu', 'stu', 'act', 'gif', 'spt'],
+  'CHANGE-ME-2': ['gui', 'hlt', 'sec']
+};
+// وثائق مشتركة تُسمح للرموز المحدودة (عناوين السجلات وترتيبها): بعد فك ترميز اسم الوثيقة
+const SHARED_OK_ = /^(gmo_cfg|[a-z]+rk_rows)$/;
+
+function who_(tok) {
+  tok = String(tok || '');
+  if (TOKEN && TOKEN !== 'CHANGE-ME' && TOKEN !== 'PUT-YOUR-CURRENT-TOKEN' && tok === TOKEN) return { all: true };
+  if (tok.length >= 8 && !/^CHANGE-ME/.test(tok) && Object.prototype.hasOwnProperty.call(SCOPED, tok)) return { secs: SCOPED[tok] };
+  return null;
+}
+function dec_(k) {
+  const m = /^q((?:[a-z]{2})+)_0$/.exec(k);
+  if (!m) return null;
+  let o = '';
+  for (let i = 0; i < m[1].length; i += 2) o += String.fromCharCode(((m[1].charCodeAt(i) - 97) << 4) | (m[1].charCodeAt(i + 1) - 97));
+  return o;
+}
+function allow_(w, key) {
+  if (w.all) return true;
+  key = String(key);
+  const m = /^([a-z]+)_\d+$/.exec(key);
+  if (m && !/^q([a-z]{2})+_0$/.test(key)) return w.secs.indexOf(m[1]) >= 0;
+  const d = dec_(key);
+  if (d === null) return false;
+  const g = /^gmrk_([a-z]+)\d+$/.exec(d);
+  if (g) return w.secs.indexOf(g[1]) >= 0;
+  return SHARED_OK_.test(d);
+}
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad_request' }); }
-  if (!TOKEN || TOKEN === 'CHANGE-ME' || b.token !== TOKEN) return out_({ ok: false, error: 'unauthorized' });
-  if (b.action === 'file') return file_(String(b.id || ''));
+  const w = who_(b.token);
+  if (!w) return out_({ ok: false, error: 'unauthorized' });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -22,14 +56,20 @@ function doPost(e) {
     const last = sh.getLastRow();
     const data = last > 1 ? sh.getRange(2, 1, last - 1, 3).getValues() : [];
     const doc = r => ({ id: String(r[0]), ts: Number(r[1]) || 0, json: String(r[2]) });
-    if (b.action === 'ping') return out_({ ok: true });
-    if (b.action === 'list') return out_({ ok: true, docs: data.map(doc) });
+    if (b.action === 'file') {
+      const id = String(b.id || '');
+      if (!w.all && !data.some(r => allow_(w, r[0]) && String(r[2]).indexOf(id) >= 0)) return out_({ ok: false, error: 'forbidden' });
+      return file_(id);
+    }
+    if (b.action === 'ping') return out_(w.all ? { ok: true } : { ok: true, scope: w.secs });
+    if (b.action === 'list') return out_({ ok: true, docs: data.filter(r => allow_(w, r[0])).map(doc) });
     if (b.action === 'get') {
-      const r = data.find(x => String(x[0]) === b.key);
+      const r = allow_(w, b.key) ? data.find(x => String(x[0]) === b.key) : null;
       return out_({ ok: true, doc: r ? doc(r) : null });
     }
     if (b.action === 'set') {
       if (!/^[a-z]+_\d+$/.test(String(b.key))) return out_({ ok: false, error: 'bad_key' });
+      if (!allow_(w, b.key)) return out_({ ok: false, error: 'forbidden' });
       let arr;
       try { arr = JSON.parse(b.json); } catch (x) { arr = null; }
       if (!Array.isArray(arr) || String(b.json).length > 45000) return out_({ ok: false, error: 'bad_json' });
