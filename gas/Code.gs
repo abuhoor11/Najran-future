@@ -62,9 +62,10 @@ function doPost(e) {
       return file_(id);
     }
     if (b.action === 'ping') return out_(w.all ? { ok: true } : { ok: true, scope: w.secs });
-    if (b.action === 'list') return out_({ ok: true, docs: data.filter(r => allow_(w, r[0])).map(doc) });
+    // القراءة مفتوحة لكل الرموز (للوحة البيانات والإحصائيات المشتركة)؛ الكتابة والملفات مقيّدة بالأقسام
+    if (b.action === 'list') return out_({ ok: true, docs: data.map(doc) });
     if (b.action === 'get') {
-      const r = allow_(w, b.key) ? data.find(x => String(x[0]) === b.key) : null;
+      const r = data.find(x => String(x[0]) === b.key);
       return out_({ ok: true, doc: r ? doc(r) : null });
     }
     if (b.action === 'set') {
