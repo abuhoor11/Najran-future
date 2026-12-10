@@ -1661,7 +1661,8 @@ const exmTm2=(a,b)=>{if(a&&b){const sa=+a.split(":")[0]>=12,sb=+b.split(":")[0]>
 const exmWhen=r=>{const T=exmTm2(r.f,r.to),P=r.p?"الحصة "+r.p:"";return r.pm=="t"?(T||P):(P||T)};
 function exmClass(ci){opDlg("الصف الدراسي",EXM_CL.map((t,k)=>`<button class="g" style="display:block;width:100%;text-align:right;margin:5px 0;padding:10px;${t==EXM_S.cls[ci].c?"border:2px solid #2E8F6B;background:var(--tint);":""}" onclick="EXM_S.cls[${ci}].c=EXM_CL[${k}];opC();exmRows()"><b>${t}</b></button>`).join("")+`<input id="exmin" style="width:100%;margin-top:8px" placeholder="صف / مسار آخر (اكتب هنا)"><div class="row" style="margin-top:8px"><button onclick="if($('exmin').value.trim()){EXM_S.cls[${ci}].c=$('exmin').value.trim();opC();exmRows()}">تم</button></div>`)}
 function exmDate(ci,di){hjDlg("تاريخ الاختبار",EXM_S.cls[ci].days[di].dt,x=>{if(!x)return;EXM_S.cls[ci].days[di].dt=x;opC();exmRows()})}
-function exmSet(ci,di,pi,k,v){const p=EXM_S.cls[ci]&&EXM_S.cls[ci].days[di]&&EXM_S.cls[ci].days[di].ps[pi];if(!p)return;p[k]=v;if(k=="pm")exmRows()}
+function exmPo(ci,di,pi,v){const p=EXM_S.cls[ci]&&EXM_S.cls[ci].days[di]&&EXM_S.cls[ci].days[di].ps[pi];if(!p)return;if(v=="أخرى (كتابة)"){p.po=1;p.p=""}else{p.po=0;p.p=v}exmRows()}
+function exmSet(ci,di,pi,k,v){const p=EXM_S.cls[ci]&&EXM_S.cls[ci].days[di]&&EXM_S.cls[ci].days[di].ps[pi];if(!p)return;p[k]=v;if(k=="pm"||k=="po"||k=="un")exmRows()}
 function exmAddCls(){if(EXM_S.cls.length>=3)return;const c=exmCls(),a=EXM_S.cls[0];if(a)c.days.forEach((d,i)=>d.dt=a.days[i].dt);EXM_S.cls.push(c);exmRows()}
 function exmDelCls(ci){EXM_S.cls.splice(ci,1);if(!EXM_S.cls.length)EXM_S.cls.push(exmCls());exmRows()}
 function exmAddD(ci){exmSync();EXM_S.cls[ci].days.push(exmDayN());exmRows()}
@@ -1681,8 +1682,8 @@ function EXMPER(ci,di,pi,r){const a=`${ci},${di},${pi}`,inp=(k,ty)=>`<input type
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
  <div><label>📚 المادة</label><input list="exmsb" data-a="${a}" data-k="m" value="${E(r.m)}" oninput="exmSet(${a},'m',this.value)" onchange="exmSet(${a},'m',this.value)" placeholder="اكتب اسم المادة أو اختر من القائمة" style="width:100%;margin:3px 0"></div>
  <div><label>⏰ التوقيت</label>${exmSel(["الحصة","الوقت (من - إلى)"],r.pm=="t"?"الوقت (من - إلى)":"الحصة",`exmSet(${a},'pm',this.value=='الوقت (من - إلى)'?'t':'p')`,"— اختر —")}</div>
- ${r.pm=="t"?`<div><label>من</label>${exmTmSel(a,"f",r.f)}</div><div><label>إلى</label>${exmTmSel(a,"to",r.to)}</div>`:`<div><label>الحصة</label>${exmSel(EXM_PR,r.p,`exmSet(${a},'p',this.value)`)}</div>`}
- <div><label>⏱ مدة الاختبار</label><div style="display:flex;gap:6px"><input type="number" min="0" inputmode="numeric" data-a="${a}" data-k="du" value="${E(r.du)}" oninput="exmSet(${a},'du',this.value)" onchange="exmSet(${a},'du',this.value)" style="flex:1;width:auto;margin:3px 0"><select onchange="exmSet(${a},'un',this.value)" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2a37;margin:3px 0"><option ${r.un=="دقيقة"?"selected":""}>دقيقة</option><option ${r.un=="ساعة"?"selected":""}>ساعة</option></select></div></div>
+ ${r.pm=="t"?`<div><label>من</label>${exmTmSel(a,"f",r.f)}</div><div><label>إلى</label>${exmTmSel(a,"to",r.to)}</div>`:`<div><label>الحصة</label>${(()=>{const oth=r.po||(r.p&&!EXM_PR.includes(r.p));return exmSel([...EXM_PR,"أخرى (كتابة)"],oth?"أخرى (كتابة)":r.p,`exmPo(${a},this.value)`)+(oth?`<input type="text" data-a="${a}" data-k="p" value="${E(r.p)}" placeholder="اكتب الحصة" oninput="exmSet(${a},'p',this.value)" onchange="exmSet(${a},'p',this.value)" style="width:100%;margin:3px 0">`:"")})()}</div>`}
+ <div><label>⏱ مدة الاختبار</label><div style="display:flex;gap:6px"><input type="${r.un=="أخرى"?"text":"number"}" ${r.un=="أخرى"?'placeholder="اكتب المدة (مثال: ساعة ونصف)"':'min="0" inputmode="numeric"'} data-a="${a}" data-k="du" value="${E(r.du)}" oninput="exmSet(${a},'du',this.value)" onchange="exmSet(${a},'du',this.value)" style="flex:1;width:auto;margin:3px 0"><select onchange="exmSet(${a},'un',this.value)" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2a37;margin:3px 0"><option ${r.un=="دقيقة"?"selected":""}>دقيقة</option><option ${r.un=="ساعة"?"selected":""}>ساعة</option><option ${r.un=="أخرى"?"selected":""} value="أخرى">أخرى (كتابة)</option></select></div></div>
  <div><label>🏫 آلية الاختبار</label>${exmSel(EXM_MD,r.md,`exmSet(${a},'md',this.value)`)}</div>
  </div></div>`}
 function EXMROWS(){return EXM_S.cls.map((c,ci)=>`<div style="border:2px solid #2E8F98;border-radius:14px;padding:10px;margin:10px 0;background:var(--soft,#f8fafc)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:15px">الصف الدراسي ${esAr(ci+1)}</b>${EXM_S.cls.length>1?`<button class="r" type="button" onclick="exmDelCls(${ci})">حذف الصف الدراسي</button>`:""}</div>
@@ -1724,7 +1725,7 @@ const exmT=()=>items.filter(x=>x.k=="g"&&x.f&&(Array.isArray(x.f.rows)||Array.is
 const exmDay=d=>{try{return d?ESDAYS[new Date(d+"T12:00:00").getDay()]:""}catch(e){return""}};
 const exmDs=d=>d?esD(d).split(" (")[0]:"";
 const exmTm=t=>{try{return t?esTm(t):""}catch(e){return t||""}};
-const exmDur=r=>r.du?esAr(r.du)+" "+r.un:"";
+const exmDur=r=>r.du?(r.un=="أخرى"?esAr(r.du):esAr(r.du)+" "+r.un):"";
 function exmBackup(){const t=exmT(),ts=Date.now();try{localStorage.setItem("exm_rows_v1",JSON.stringify({ts,t}))}catch(e){}if(db){try{Promise.resolve(db.collection("entries").doc("exmrk_rows").set({json:JSON.stringify(t),ts})).catch(()=>{})}catch(e){}}}
 async function exmRestore(){if(exmT().length)return;let B=null;try{B=JSON.parse(localStorage.getItem("exm_rows_v1")||"null")}catch(e){}
  if(db){try{const d=await dget("exmrk_rows");if(d.exists){const q=d.data(),t=JSON.parse(q.json||"[]");if(!B||(q.ts||0)>B.ts)B={ts:q.ts||0,t}}}catch(e){}}
