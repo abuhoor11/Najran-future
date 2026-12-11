@@ -409,18 +409,25 @@ async function opRestore(){if(opT().length)return;let B=null;try{B=JSON.parse(lo
 var OP_ONLY=0,IM_ONLY=0,ES_ONLY=0;const opT=()=>items.filter(x=>x.k=="t"&&(!OP_ONLY||x.id==OP_ONLY)).sort((a,b)=>a.g-b.g||a.i-b.i);
 const opN=n=>(n+1).toLocaleString("ar-EG");
 const opC=()=>{const d=$("opdlg");if(d&&d.open)d.close()};
+const opOth=(fn,ph)=>`<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #94a3b8"><label style="font-weight:700">✍️ أخرى (كتابة)</label><div class="row" style="gap:6px;margin-top:4px"><input id="opoth" placeholder="${ph}" style="flex:1;margin:0" onkeydown="if(event.key=='Enter')${fn}($('opoth').value)"><button type="button" onclick="${fn}($('opoth').value)">إضافة</button></div></div>`;
+function opSetST(v){v=String(v||"").trim();if(!v)return;OPE_ST.s=v;opC();opRef()}
+function opSetMT(v){v=String(v||"").trim();if(!v)return;OPE_ST.m=v;opC();opRef()}
+function opAddO(v){v=String(v||"").trim();if(!v)return;if(!OPE_ST.o.includes(v))OPE_ST.o.push(v);opO()}
+function imSetST(v){v=String(v||"").trim();if(!v)return;IME_ST.s=v;opC();imRef()}
+function imSetMT(v){v=String(v||"").trim();if(!v)return;IME_ST.m=v;opC();imRef()}
+function imAddO(v){v=String(v||"").trim();if(!v)return;if(!IME_ST.o.includes(v))IME_ST.o.push(v);imO()}
 function opDlg(t,b){let d=$("opdlg");if(!d){d=document.createElement("dialog");d.id="opdlg";d.style.cssText="max-width:560px;width:94%;max-height:86vh;overflow:auto";document.body.appendChild(d)}d.innerHTML=`<h3 style="margin-top:0">${t}</h3>${b}<div class="row" style="margin-top:10px"><button class="g" onclick="opC()">إغلاق</button></div>`;d.showModal()}
 const opPick=(arr,cur,fn,sub)=>arr.map((t,k)=>`<button class="g" style="display:block;width:100%;text-align:right;margin:5px 0;padding:10px;${k==cur?"border:2px solid #2E8F6B;background:var(--tint);":""}" onclick="${fn}(${k})"><b>${E(typeof t=="string"?t:t[0])}</b>${sub&&t[1]?`<br><small style="color:#555">${E(t[1])}</small>`:""}</button>`).join("");
 function opG(){opDlg("الأهداف الاستراتيجية",opPick(OPT,OPE_ST.g,"opSetG"))}
 function opSetG(g){if(OPE_ST.g!=g){Object.assign(OPE_ST,{g,i:-1,o:[],s:"",w:"",m:""})}opC();opRef()}
 function opI(){if(OPE_ST.g<0)return;opDlg("المبادرة والإجراءات - "+E(OPT[OPE_ST.g]),opPick(OPI[OPE_ST.g],OPE_ST.i,"opSetI",1))}
 function opSetI(i){OPE_ST.i=i;const x=opT().find(y=>y.g==OPE_ST.g&&y.i==i);if(x){OPEID=x.id;Object.assign(OPE_ST,{o:[...x.o],s:x.s,w:x.w,m:x.m})}else OPEID=0;opC();opRef()}
-function opO(){if(OPE_ST.i<0)return;opDlg("المسؤول عن التنفيذ (يمكن اختيار أكثر من مسؤول)",OPW.map((t,k)=>`<label style="display:block;padding:7px 4px;border-bottom:1px solid #eee"><input type="checkbox" value="${E(t)}" ${OPE_ST.o.includes(t)?"checked":""} onchange="opTog(this)"> ${E(t)}</label>`).join("")+`<div class="row" style="margin-top:8px"><button onclick="opC();opRef()">تم</button></div>`)}
+function opO(){if(OPE_ST.i<0)return;opDlg("المسؤول عن التنفيذ (يمكن اختيار أكثر من مسؤول)",[...OPW,...OPE_ST.o.filter(x=>!OPW.includes(x))].map((t,k)=>`<label style="display:block;padding:7px 4px;border-bottom:1px solid #eee"><input type="checkbox" value="${E(t)}" ${OPE_ST.o.includes(t)?"checked":""} onchange="opTog(this)"> ${E(t)}</label>`).join("")+opOth("opAddO","اكتب اسم المسؤول")+`<div class="row" style="margin-top:8px"><button onclick="opC();opRef()">تم</button></div>`)}
 function opTog(e){const t=e.value,a=OPE_ST.o;if(e.checked){if(!a.includes(t))a.push(t)}else OPE_ST.o=a.filter(x=>x!=t)}
-function opS(){if(OPE_ST.i<0)return;opDlg("التنفيذ",opPick(OPX,OPX.indexOf(OPE_ST.s),"opSetS"))}
+function opS(){if(OPE_ST.i<0)return;opDlg("التنفيذ",opPick(OPX,OPX.indexOf(OPE_ST.s),"opSetS")+opOth("opSetST","اكتب حالة التنفيذ"))}
 function opSetS(k){OPE_ST.s=OPX[k];opC();opRef()}
 function opW(){if(OPE_ST.i<0)return;opDlg("الشاهد (رابط أو كتابة)",`<textarea id="opwt" rows="3" style="width:100%" placeholder="الصق رابط الشاهد أو اكتب وصفه">${E(OPE_ST.w)}</textarea><div class="row" style="margin-top:8px"><button onclick="OPE_ST.w=$('opwt').value.trim();opC();opRef()">تم</button></div>`)}
-function opM(){if(OPE_ST.g<0||OPE_ST.i<0)return;opDlg("قياس الأثر - "+E(OPT[OPE_ST.g]),opPick(OPM[OPE_ST.g],OPM[OPE_ST.g].indexOf(OPE_ST.m),"opSetM"))}
+function opM(){if(OPE_ST.g<0||OPE_ST.i<0)return;opDlg("قياس الأثر - "+E(OPT[OPE_ST.g]),opPick(OPM[OPE_ST.g],OPM[OPE_ST.g].indexOf(OPE_ST.m),"opSetM")+opOth("opSetMT","اكتب قياس الأثر"))}
 function opSetM(k){OPE_ST.m=OPM[OPE_ST.g][k];opC();opRef()}
 function OPENT(){const S=OPE_ST,v=(a)=>a?`<small class="ov" style="display:block;margin-top:4px;font-weight:600;max-height:3.6em;overflow:hidden">${E(a)}</small>`:`<small class="ow" style="display:block;margin-top:4px">اختر</small>`;
  const tile=(ic,t,fn,val,dis)=>`<button type="button" class="opt" onclick="${fn}()" ${dis?"disabled":""}><span style="font-size:28px;line-height:1.1">${ic}</span><b style="font-size:13px">${t}</b>${val}</button>`;
@@ -511,12 +518,12 @@ async function imRestore(){if(imT().length)return;let B=null;try{B=JSON.parse(lo
  if(!B||!B.t||!B.t.length||imT().length||!$("imlist"))return;B.t.forEach(x=>{if(!items.some(y=>y.id==x.id))items.push(x)});const p=put();status(p);imRef()}
 function imI(){const sv=new Set(imT().map(x=>x.i));opDlg("المؤشرات ("+IMI.length.toLocaleString("ar-EG")+" مؤشرًا)",IMI.map((x,k)=>`<button class="g" style="display:block;width:100%;text-align:right;margin:5px 0;padding:10px;${k==IME_ST.i?"border:2px solid #2E8F6B;background:var(--tint);":""}" onclick="imSetI(${k})"><b>${opN(k)}) ${imC(x[0])}${sv.has(k)?" ✓":""}</b><br><span>${E(x[1])}</span><br><small style="color:#555">درجة المؤشر الحالية ${E(x[2])}٪ - ${E(x[3])}</small></button>`).join(""));const d=$("opdlg");if(d)d.style.maxHeight="92vh"}
 function imSetI(i){IME_ST.i=i;const x=imT().find(y=>y.i==i);if(x){IMEID=x.id;Object.assign(IME_ST,{o:[...x.o],s:x.s,w:x.w,m:x.m})}else{IMEID=0;Object.assign(IME_ST,{o:[],s:"",w:"",m:""})}opC();imRef()}
-function imO(){if(IME_ST.i<0)return;opDlg("الجهات المسؤولة عن التنفيذ (يمكن اختيار أكثر من جهة)",IMW.map(t=>`<label style="display:block;padding:7px 4px;border-bottom:1px solid #eee"><input type="checkbox" value="${E(t)}" ${IME_ST.o.includes(t)?"checked":""} onchange="imTog(this)"> ${E(t)}</label>`).join("")+`<div class="row" style="margin-top:8px"><button onclick="opC();imRef()">تم</button></div>`)}
+function imO(){if(IME_ST.i<0)return;opDlg("الجهات المسؤولة عن التنفيذ (يمكن اختيار أكثر من جهة)",[...IMW,...IME_ST.o.filter(x=>!IMW.includes(x))].map(t=>`<label style="display:block;padding:7px 4px;border-bottom:1px solid #eee"><input type="checkbox" value="${E(t)}" ${IME_ST.o.includes(t)?"checked":""} onchange="imTog(this)"> ${E(t)}</label>`).join("")+opOth("imAddO","اكتب اسم الجهة")+`<div class="row" style="margin-top:8px"><button onclick="opC();imRef()">تم</button></div>`)}
 function imTog(e){const t=e.value,a=IME_ST.o;if(e.checked){if(!a.includes(t))a.push(t)}else IME_ST.o=a.filter(x=>x!=t)}
-function imS(){if(IME_ST.i<0)return;opDlg("التنفيذ",opPick(OPX,OPX.indexOf(IME_ST.s),"imSetS"))}
+function imS(){if(IME_ST.i<0)return;opDlg("التنفيذ",opPick(OPX,OPX.indexOf(IME_ST.s),"imSetS")+opOth("imSetST","اكتب حالة التنفيذ"))}
 function imSetS(k){IME_ST.s=OPX[k];opC();imRef()}
 function imW(){if(IME_ST.i<0)return;opDlg("الشاهد (اختياري: رابط أو كتابة)",`<textarea id="imwt" rows="3" style="width:100%" placeholder="الصق رابط الشاهد أو اكتب وصفه">${E(IME_ST.w)}</textarea><div class="row" style="margin-top:8px"><button onclick="IME_ST.w=$('imwt').value.trim();opC();imRef()">تم</button></div>`)}
-function imM(){if(IME_ST.i<0)return;const A=imMO(IME_ST.i);opDlg("قياس الأثر - المؤشر "+opN(IME_ST.i),opPick(A,A.indexOf(IME_ST.m),"imSetM"))}
+function imM(){if(IME_ST.i<0)return;const A=imMO(IME_ST.i);opDlg("قياس الأثر - المؤشر "+opN(IME_ST.i),opPick(A,A.indexOf(IME_ST.m),"imSetM")+opOth("imSetMT","اكتب قياس الأثر"))}
 function imSetM(k){IME_ST.m=imMO(IME_ST.i)[k];opC();imRef()}
 function IMENT(){const S=IME_ST,v=a=>a?`<small class="ov" style="display:block;margin-top:4px;font-weight:600;max-height:3.6em;overflow:hidden">${E(a)}</small>`:`<small class="ow" style="display:block;margin-top:4px">اختر</small>`;
  const tile=(ic,t,fn,val,dis)=>`<button type="button" class="opt" onclick="${fn}()" ${dis?"disabled":""}><span style="font-size:28px;line-height:1.1">${ic}</span><b style="font-size:13px">${t}</b>${val}</button>`;
@@ -2698,7 +2705,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b279";
+const BUILD="b280";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
