@@ -2,7 +2,7 @@
  * بوابة الرفع والتحميل — ثانوية مستقبل نجران التعليمية
  * Google Apps Script — تطبيق ويب برابطين:
  *   رابط المعلمين: .../exec          (بوابة شواهد وإنجاز المعلمين)
- *   رابط الطلاب:   .../exec?p=s      (بوابة إنجاز وبحوث الطلاب — بدون هوية ولا اسم)
+ *   رابط الطلاب:   .../exec?p=s      (بوابة إنجاز وبحوث الطلاب — بدون هوية، يكتب الطالب اسمه وصفه)
  *
  * التشغيل لأول مرة:
  *  ١) الصق هذا الملف في Code.gs، وأنشئ ملف HTML باسم Index والصق فيه Index.html
@@ -20,7 +20,8 @@ const CFG = {
          head: ['اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
          kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' } },
     s: { title: 'بوابة إنجاز وبحوث الطلاب', open: true, log: 'سجل رفع الطلاب', folder: 'الطلاب',
-         head: ['الطالب'],
+         head: ['اسم الطالب'],
+         grades: ['الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'],
          kinds: { ach: 'ملف الإنجاز', res: 'البحوث' } }
   },
   MAX_MB: 10,
@@ -198,7 +199,12 @@ function upload(tok, meta, f) {
   let title = clean_(meta.title, 120);
   if (!title && !R.open) throw new Error('اكتب العنوان.');
   if (!title) title = clean_(String(f && f.name || 'ملف').replace(/\.[^.]+$/, ''), 80) || 'ملف';
+  let sname = '', grade = '';
   if (R.open) {
+    sname = clean_(meta.sname, 80).replace(/\s+/g, ' ');
+    grade = clean_(meta.grade, 40);
+    if (sname.split(' ').filter(Boolean).length < 2) throw new Error('اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).');
+    if (R.grades.indexOf(grade) < 0) throw new Error('اختر الصف.');
     const C = CacheService.getScriptCache();
     const k = 'open_' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyyMMddHH');
     const c = +(C.get(k) || 0);
@@ -217,7 +223,7 @@ function upload(tok, meta, f) {
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
   let folder;
-  try { folder = R.open ? sub_(sub_(root_(), R.folder), kind) : sub_(personFolder_(s), kind); } finally { lock.releaseLock(); }
+  try { folder = R.open ? sub_(sub_(sub_(sub_(root_(), R.folder), grade), safeName_(sname)), kind) : sub_(personFolder_(s), kind); } finally { lock.releaseLock(); }
 
   const now = new Date();
   const stamp = Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HHmm');
@@ -228,7 +234,7 @@ function upload(tok, meta, f) {
 
   try {
     ss_().getSheetByName(role_(s.r).log).appendRow([
-      Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.name || '—', s.id || '—', kind, title, desc, nm,
+      Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), R.open ? sname + ' — ' + grade : s.name, R.open ? '—' : s.id, kind, title, desc, nm,
       Math.round(bytes.length / 1024), file.getUrl()
     ]);
   } catch (e) { /* السجل اختياري؛ الملف محفوظ */ }

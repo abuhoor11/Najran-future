@@ -80,6 +80,9 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:16px}
 .lock{display:flex;gap:8px;align-items:flex-start;background:#f7efda;color:#6d5418;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:14px}
 .hide{display:none!important}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gr button{border:1.5px solid var(--ln);background:#fbfdfc;border-radius:12px;padding:12px 4px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.gr button.on{background:var(--g);border-color:var(--g);color:#fff}
 .spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s 0.8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 </style>
@@ -117,6 +120,12 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
   <section id="vForm" class="card hide">
     <button class="back" onclick="go('vHome')">→ رجوع</button>
     <div><span class="kd" id="fKind"></span></div>
+    <div id="stuF" class="hide">
+      <label>اسم الطالب <small>(مطلوب)</small></label>
+      <input id="fN" type="text" maxlength="80" placeholder="الاسم الثلاثي" autocomplete="name">
+      <label>الصف <small>(مطلوب)</small></label>
+      <div class="gr" id="fG"></div>
+    </div>
     <label>العنوان <small id="tReq">(مطلوب)</small></label>
     <input id="fT" type="text" maxlength="120" placeholder="اكتب عنواناً واضحاً للملف">
     <label>الشرح <small>(اختياري)</small></label>
@@ -146,7 +155,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 
 <script>
 var ROLE='<?= ROLE ?>'==='s'?'s':'t';
-var TOK='',KIND='ach',FILES=[],BUSY=false;
+var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
+var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
  t:{ttl:'بوابة <span>شواهد وإنجاز</span> المعلمين',doc:'بوابة شواهد وإنجاز المعلمين',hi:'مرحباً أ. ',who:'معلم',
     tiles:[['ach','🏆','ملف الإنجاز','أوراق ملف الإنجاز الخاص بك','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3']]},
@@ -181,6 +191,8 @@ function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=
 function renderRec(a){
   $('recL').innerHTML=a.length?a.map(function(x){return '<li><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
+function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','')+'</button>'}).join('')}
+function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){guest();return}TOK='';try{sessionStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
 function openForm(k){KIND=k;$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
@@ -228,6 +240,10 @@ function shrink(o){
 function send(){
   if(BUSY)return;$('eUp').textContent='';
   var title=$('fT').value.trim(),desc=$('fD').value.trim();
+  var sname=CF.open?$('fN').value.trim().replace(/\s+/g,' '):'';
+  if(CF.open&&sname.split(' ').length<2){$('eUp').textContent='اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).';$('fN').focus();return}
+  if(CF.open&&!GRADE){$('eUp').textContent='اختر الصف.';return}
+  if(CF.open){try{sessionStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE}))}catch(e){}}
   if(!title&&!CF.open){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
   var todo=FILES.filter(function(o){return o.st!=='ok'});
   if(!todo.length){$('eUp').textContent='أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
@@ -241,7 +257,7 @@ function send(){
       o.st='up';renderFiles();
       return shrink(o).then(function(r){
         if(r.blob.size>MAXB)throw new Error(o.f.name+': الحجم أكبر من 10 م.ب');
-        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n},{name:o.f.name,mime:r.mime,data:d})});
+        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE},{name:o.f.name,mime:r.mime,data:d})});
       }).then(function(){o.st='ok';done++;bar();renderFiles()})
         .catch(function(e){o.st='err';fail++;renderFiles();$('eUp').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))throw e});
     });
@@ -255,7 +271,7 @@ function send(){
     }else{FILES.forEach(function(o){if(o.st==='err')o.st=''});renderFiles();b.textContent='إعادة رفع ما لم يُرفع'}
   }
 }
-if(CF.open){$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}else
+if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}else
 (function(){try{var s=JSON.parse(sessionStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();
 </script>
 </body>
