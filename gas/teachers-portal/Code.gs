@@ -215,6 +215,7 @@ function upload(tok, meta, f) {
   if (!f || !f.data) throw new Error('لم يصل الملف.');
   const mime = String(f.mime || '').toLowerCase();
   if (CFG.TYPES.indexOf(mime) < 0) throw new Error('نوع الملف غير مسموح. المسموح: PDF أو صورة.');
+  if (meta.kind === 'ach' && mime !== 'application/pdf') throw new Error('ملف الإنجاز يقبل ملفات PDF فقط.');
   const bytes = Utilities.base64Decode(String(f.data));
   if (!bytes.length) throw new Error('الملف فارغ.');
   if (bytes.length > CFG.MAX_MB * 1048576) throw new Error('حجم الملف أكبر من ' + CFG.MAX_MB + ' ميجابايت.');

@@ -130,10 +130,10 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <input id="fT" type="text" maxlength="120" placeholder="اكتب عنواناً واضحاً للملف">
     <label>الشرح <small>(اختياري)</small></label>
     <textarea id="fD" maxlength="2000" placeholder="اكتب وصفاً مختصراً: ما هو؟ ومتى؟"></textarea>
-    <label>المرفقات <small>(PDF أو صور — حتى 10 ميجابايت للملف)</small></label>
-    <div class="pick">
-      <div class="drop"><span>📄</span>اختيار ملفات<small>PDF أو صور</small><input id="fIn" type="file" multiple accept="application/pdf,image/*"></div>
-      <div class="drop"><span>📷</span>تصوير بالكاميرا<small>صورة مباشرة</small><input id="fCam" type="file" accept="image/*" capture="environment"></div>
+    <label>المرفقات <small id="attH">(PDF أو صور — حتى 10 ميجابايت للملف)</small></label>
+    <div class="pick" id="pick">
+      <div class="drop"><span>📄</span>اختيار ملفات<small id="pickH">PDF أو صور</small><input id="fIn" type="file" multiple accept="application/pdf,image/*"></div>
+      <div class="drop" id="camD"><span>📷</span>تصوير بالكاميرا<small>صورة مباشرة</small><input id="fCam" type="file" accept="image/*" capture="environment"></div>
     </div>
     <ul class="files" id="fL"></ul>
     <div class="bar" id="bar"><i></i></div>
@@ -195,13 +195,18 @@ function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){guest();return}TOK='';try{sessionStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
-function openForm(k){KIND=k;$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
+function openForm(k){KIND=k;var po=(k==='ach');
+  $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
+  $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
+  $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
+  $('attH').textContent=po?'(ملفات PDF فقط — حتى 10 ميجابايت للملف)':'(PDF أو صور — حتى 10 ميجابايت للملف)';$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
 
 function addFiles(list){
   $('eUp').textContent='';var bad=[];
   [].forEach.call(list,function(f){
     var t=(f.type||'').toLowerCase(),isP=t==='application/pdf'||/\.pdf$/i.test(f.name),isI=t.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
     if(!isP&&!isI){bad.push(f.name+' (نوع غير مسموح)');return}
+    if(KIND==='ach'&&!isP){bad.push(f.name+' (ملف الإنجاز يقبل PDF فقط)');return}
     if(isP&&f.size>MAXB){bad.push(f.name+' (أكبر من 10 م.ب)');return}
     if(FILES.length>=20){bad.push(f.name+' (الحد 20 ملفاً في المرة)');return}
     var o={f:f,pdf:isP,st:'',url:isI?URL.createObjectURL(f):''};FILES.push(o);
