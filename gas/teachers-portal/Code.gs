@@ -274,6 +274,7 @@ function setupDailyDigest() {
 }
 
 function dailyDigest() {
+  try { resetLeaderboard(); } catch (e) {}
   const P = PropertiesService.getScriptProperties(), ss = ss_();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let total = 0, body = '';
@@ -369,24 +370,39 @@ function doPost(e) {
 }
 
 /* ========== لوحة إنجاز المعلمين (تظهر في واجهة بوابة المعلمين) ========== */
-function leaderboard() {
-  const C = CacheService.getScriptCache(), hit = C.get('lb');
-  if (hit) return JSON.parse(hit);
+function lbCompute_() {
   const ss = ss_(), T = ss.getSheetByName(role_('t').sheet), L = ss.getSheetByName(role_('t').log);
   const nt = T.getLastRow(), nl = L ? L.getLastRow() : 1;
   const people = nt > 1 ? T.getRange(2, 1, nt - 1, 4).getDisplayValues()
     .filter(r => String(r[0]).trim() && !/^\s*لا\s*$/.test(r[3]))
     .map(r => ({ n: String(r[0]).trim(), id: normId_(r[1]), c: 0, d: 0 })) : [];
   const by = {}; people.forEach(p => by[p.id] = p);
-  const cut = Utilities.formatDate(new Date(Date.now() - 24 * 3600 * 1000), CFG.TZ, 'yyyy-MM-dd HH:mm');
+  const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP') || 'null');
+  const since = snap ? snap.at : '9999';
   if (nl > 1) L.getRange(2, 1, nl - 1, 3).getDisplayValues().forEach(r => {
-    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > cut) p.d++;
+    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > since) p.d++;
   });
-  const rank = (arr, key) => { const s = arr.slice().sort((a, b) => key(b) - key(a) || a.n.localeCompare(b.n, 'ar')); const m = {}; s.forEach((p, i) => m[p.id] = i + 1); return m; };
-  const now = rank(people, p => p.c), before = rank(people, p => p.c - p.d);
-  const out = people.map(p => ({ n: p.n, c: p.c, d: p.d, mv: before[p.id] - now[p.id], r: now[p.id] }))
-    .sort((a, b) => a.r - b.r);
-  const res = { ok: true, list: out, at: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') };
+  people.sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ar'));
+  people.forEach((p, i) => p.r = i + 1);
+  return people;
+}
+
+// نقطة البداية لأسهم الترتيب: تُحفظ الآن ثم تتجدد يومياً مع الملخص المسائي
+function resetLeaderboard() {
+  const ppl = lbCompute_(), m = {};
+  ppl.forEach(p => m[p.id] = p.r);
+  PropertiesService.getScriptProperties().setProperty('LB_SNAP', JSON.stringify({ at: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), r: m }));
+  CacheService.getScriptCache().remove('lb');
+  Logger.log('✅ بدأ احتساب حركة الترتيب من الآن');
+}
+
+function leaderboard() {
+  const C = CacheService.getScriptCache(), hit = C.get('lb');
+  if (hit) return JSON.parse(hit);
+  if (!PropertiesService.getScriptProperties().getProperty('LB_SNAP')) resetLeaderboard();
+  const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP'));
+  const out = lbCompute_().map(p => ({ n: p.n, c: p.c, d: p.d, r: p.r, mv: snap.r[p.id] ? snap.r[p.id] - p.r : 0 }));
+  const res = { ok: true, list: out, since: snap.at };
   C.put('lb', JSON.stringify(res), 120);
   return res;
 }

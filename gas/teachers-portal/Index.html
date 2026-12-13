@@ -295,9 +295,9 @@ function send(){
 if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}else
 function loadLB(){if(CF.open)return;run('leaderboard').then(function(r){if(!r||!r.ok||!r.list||!r.list.length)return;var L=r.list,mx=Math.max(1,L[0].c),md=['🥇','🥈','🥉'];
   var el=$('lb');el.classList.remove('hide');
-  el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">الترتيب حسب عدد الملفات المرفوعة • الأسهم تُظهر تغيّر الترتيب خلال آخر 24 ساعة</div>'+
+  el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">الترتيب حسب عدد الملفات المرفوعة • الأسهم تُظهر تغيّر الترتيب منذ آخر تحديث يومي (8 مساءً)</div>'+
    L.map(function(p,i){var mv=p.mv>0?'<span class="up">▲'+p.mv+'</span>':p.mv<0?'<span class="dn">▼'+(-p.mv)+'</span>':'<span class="eq">—</span>';
-    return '<div class="lr'+(p.r<=3&&p.c>0?' lt':'')+'"><div class="rk">'+(p.r<=3&&p.c>0?md[p.r-1]:p.r)+'</div><div class="nm">'+esc(p.n)+'</div><div class="vl">'+(p.d?'<span class="td">+'+p.d+' اليوم</span>':'')+'<b>'+p.c+' ملف</b>'+mv+'</div><div class="tr"><div class="br" data-w="'+Math.round(p.c/mx*100)+'"></div></div></div>'}).join('');
+    return '<div class="lr'+(p.r<=3&&p.c>0?' lt':'')+'"><div class="rk">'+(p.r<=3&&p.c>0?md[p.r-1]:p.r)+'</div><div class="nm">'+esc(p.n)+'</div><div class="vl">'+(p.d?'<span class="td">+'+p.d+' جديد</span>':'')+'<b>'+p.c+' ملف</b>'+mv+'</div><div class="tr"><div class="br" data-w="'+Math.round(p.c/mx*100)+'"></div></div></div>'}).join('');
   setTimeout(function(){[].forEach.call(el.querySelectorAll('.br'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},60);
  }).catch(function(){})}
 loadLB();setInterval(function(){if(!$('vLogin').classList.contains('hide'))loadLB()},120000);
