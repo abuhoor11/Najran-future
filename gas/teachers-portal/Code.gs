@@ -93,6 +93,7 @@ function doGet(e) {
   const r = e && e.parameter && e.parameter.p === 's' ? 's' : 't';
   const t = HtmlService.createTemplateFromFile('Index');
   t.ROLE = r;
+  t.APP = e && e.parameter && e.parameter.app === '1' ? '1' : '';
   return t.evaluate()
     .setTitle(role_(r).title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
