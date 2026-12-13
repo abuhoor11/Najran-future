@@ -1712,6 +1712,7 @@ function EXMROWS(){return EXM_S.cls.map((c,ci)=>`<div style="border:2px solid #2
  ${c.days.map((d,di)=>`<div style="border:1px solid #cbd5e1;border-radius:12px;padding:8px;margin:8px 0;background:#f1f5f9"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>اليوم ${esAr(di+1)}</b>${di>=5?`<button type="button" class="r" onclick="exmDelD(${ci},${di})">حذف اليوم</button>`:""}<button type="button" class="g" style="margin:0" onclick="exmDate(${ci},${di})">📅 ${d.dt?E(exmDs(d.dt)):"اختر التاريخ"}</button><span style="color:#1E5A78;font-weight:700">${E(exmDay(d.dt))||"—"}</span></div>
  ${d.ps.map((r,pi)=>EXMPER(ci,di,pi,r)).join("")}${d.ps.length<3?`<button type="button" class="g" onclick="exmAddP(${ci},${di})">➕ إضافة فترة ثالثة</button>`:""}</div>`).join("")}<button type="button" onclick="exmAddD(${ci})" title="إضافة يوم" style="margin:6px 0;font-size:18px;font-weight:800">＋ إضافة يوم</button></div>`).join("")}
 function EXMENT(){return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:420px">${exmTile("📝","عنوان الجدول",EXM_S.t,"exmTitle()")}</div>
+ <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-weight:700;color:#1E5A78"><input type="checkbox" style="width:auto;margin:0" ${EXM_S.nv===0?"":"checked"} onchange="EXM_S.nv=this.checked?1:0"> إظهار مربع الملاحظات (٤ أسطر) قبل التوقيعات — عند إلغائه يتمدد الجدول ليملأ الورقة</label>
  ${EXMTX()}
  <datalist id="exmsb">${EXM_SB.map(x=>`<option value="${E(x)}">`).join("")}</datalist>
  <h4 style="margin:14px 0 4px">الصفوف الدراسية (حتى ٣ في الورقة الواحدة، ولكل صف ٥ أيام)</h4><div id="exmrows">${EXMROWS()}</div>
@@ -1725,7 +1726,6 @@ function EXMTX(){const T=(EXM_S.tx||{}),n=EXM_S.nt||["","","",""];
  <b>الترويسة</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 10px">${exmTxIn("h1","السطر ١")}${exmTxIn("h2","السطر ٢ (غامق)")}${exmTxIn("h3","السطر ٣")}${exmTxIn("h4","السطر ٤")}</div>
  <b style="display:block;margin-top:10px">عناوين الجدول</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px">${exmTxIn("cl","عنوان الصف")}${exmTxIn("dy","اليوم")}${exmTxIn("dt","التاريخ")}${exmTxIn("pr","الفترة")}${exmTxIn("sb","المادة")}${exmTxIn("wh","الحصة / الوقت")}${exmTxIn("du","المدة")}${exmTxIn("md","الآلية")}</div>
  <b style="display:block;margin-top:10px">ملاحظات الجدول (أربعة أسطر قبل التوقيعات)</b>
- <label style="font-size:12px;font-weight:700"><input type="checkbox" ${EXM_S.nv===0?"":"checked"} onchange="EXM_S.nv=this.checked?1:0"> إظهار مربع الملاحظات في الورقة (الأسطر الفارغة تبقى للكتابة باليد)</label>
  ${exmTxIn("nl","عنوان المربع")}
  ${[0,1,2,3].map(i=>`<input data-nt="${i}" value="${E(n[i]||"")}" placeholder="السطر ${esAr(i+1)}" oninput="EXM_S.nt[${i}]=this.value" style="width:100%;margin:4px 0">`).join("")}
  <b style="display:block;margin-top:10px">التوقيعات</b>${exmTxIn("sl","كلمة «التوقيع»")}${exmTxSg(1)}${exmTxSg(2)}${exmTxSg(3)}
@@ -1760,7 +1760,8 @@ function exmPages(host,only){host.innerHTML="";const L=exmT().filter(x=>!only||x
    const mk=()=>{p=document.createElement("div");p.className="pg exm "+dens;p.innerHTML=hd(f.t,f)+`<div class="xbody"></div><div class="pn"></div>`;host.appendChild(p);body=p.querySelector(".xbody");pgs.push(p)};
    const over=()=>body.getBoundingClientRect().bottom>p.getBoundingClientRect().top+OPLIM-84-RES;
    mk();f.cls.forEach(c=>{const d=document.createElement("div");d.innerHTML=exmBlock(c,f);const e=d.firstChild;body.appendChild(e);if(over()&&body.children.length>1){e.remove();mk();body.appendChild(e)}});
-   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=exmSigs(f);if(f.nv!==0){const nn=document.createElement("div");nn.innerHTML=exmNotes(f);p.insertBefore(nn.firstChild,p.querySelector(".pn"))}p.insertBefore(sg,p.querySelector(".pn"));return pgs};
+   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=exmSigs(f);if(f.nv!==0){const nn=document.createElement("div");nn.innerHTML=exmNotes(f);p.insertBefore(nn.firstChild,p.querySelector(".pn"))}p.insertBefore(sg,p.querySelector(".pn"));
+   if(!dens)pgs.forEach(q=>{const rows=[...q.querySelectorAll(".xt tbody tr")];if(!rows.length)return;const last=q===p,free=q.getBoundingClientRect().top+OPLIM-84-(last&&f.nv!==0?RES:0)-q.querySelector(".xbody").getBoundingClientRect().bottom;if(free>6){const add=Math.min(free/rows.length,60);rows.forEach(r=>{r.style.height=(r.getBoundingClientRect().height+add).toFixed(1)+"px"})}});return pgs};
   /* يُضغط الجدول تلقائيًا (خط وارتفاع الصفوف) ليتّسع في ورقة واحدة قدر الإمكان */
   let pgs;for(const d of ["","xd1","xd2","xd3"]){pgs=build(d);if(pgs.length<=1)break;pgs.forEach(q=>q.remove())}});
  const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(only||i)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");return n}
@@ -2741,7 +2742,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b287";
+const BUILD="b288";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
