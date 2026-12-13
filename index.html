@@ -2758,7 +2758,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b303";
+const BUILD="b304";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
@@ -2827,6 +2827,7 @@ function tpBody(){const A=s=>E(s).replace(/"/g,"&quot;");
 ${q?`<div style="text-align:center;flex:0 0 auto"><img id="tpqr" alt="رمز QR" style="width:200px;height:200px;border-radius:12px;background:#f6faf9"><br><button class="g" style="margin:6px 0 0;font-size:13px" onclick="tpQRSave('${u}')">⬇️ تحميل رمز QR</button></div>`:""}</div></div>`}
  else h+=`<div class="card" style="--c:${C};background:#fffbeb;border:1px solid #f3d27a">⏳ لم يُضف رابط ${U.n} بعد.${u=="s"?" يظهر تلقائياً بعد إضافة رابط بوابة المعلمين.":""}</div>`;
  if(!VIEW)h+=tpRecent(u);
+ if(TP_ED&&u=='t'){h+=`<div class="card" style="--c:${C}"><b style="color:${C}">👥 إدارة المعلمين</b> <small style="color:#666">(تظهر للمحرر فقط — تُحفظ في جدول البوابة مباشرة)</small><div id="tpt">${tpTBody()}</div></div>`;setTimeout(()=>{if(!TPT)tpTLoad()},0)}
  if(TP_ED&&u=='t')h+=`<div class="card" style="--c:${C}"><b style="color:${C}">⚙️ رابط البوابة</b> <small style="color:#666">(يظهر للمحرر فقط — رابط الطلاب يُؤخذ منه تلقائياً)</small>
 <label style="display:block;margin-top:10px">رابط تطبيق الويب</label><input id="tpU" dir="ltr" value="${A(P.url)}" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
 <label style="display:block;margin-top:10px">رابط مختصر للمعلمين <small>(اختياري)</small></label><input id="tpST" dir="ltr" value="${A(TP.t.short)}" placeholder="https://tinyurl.com/..." style="width:100%">
@@ -2853,6 +2854,28 @@ function tpRecent(u){const R=TPR[u]||[];if(TPN[u]<0)return GM?`<div class="card"
  return `<div class="card" style="--c:${TPU[u].c}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:${TPU[u].c}">📥 آخر الملفات المرفوعة</b><small style="color:#666">الإجمالي: ${TPN[u].toLocaleString("ar-EG")} ملف</small></div>
  ${R.length?`<div class="wrap" style="margin-top:8px"><table><tr><th>الوقت</th><th>الاسم</th><th>النوع</th><th>العنوان</th><th></th></tr>${R.map((r,i)=>`<tr${i<nw?' style="background:#fef3c7"':""}><td style="white-space:nowrap">${E(r[0]||"")}</td><td>${E(r[1]||"")}</td><td>${E(r[3]||"")}</td><td>${E(r[4]||"")}</td><td>${/^https:\/\//.test(r[8]||"")?`<a href="${E(r[8]).replace(/"/g,"&quot;")}" target="_blank" rel="noopener">فتح</a>`:""}</td></tr>`).join("")}</table></div>`:`<p style="color:#666;margin:8px 0 0">لم يُرفع أي ملف بعد.</p>`}</div>`}
 setTimeout(()=>tpFetch(1),6000);setInterval(()=>tpFetch(),120000);
+
+/* إدارة المعلمين: قراءة وإضافة وتفعيل عبر موصّل Google Sheets (ورقة «المعلمون» في جدول البوابة) */
+let TPT=null,TPT_L=0,TPT_M="";
+const tpNid=x=>String(x||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/\D/g,"");
+async function tpTLoad(){if(!GM||TPT_L)return;TPT_L=1;try{const v=gmPay(await gmCall("get_values",{spreadsheetId:TP_SS,range:"'المعلمون'!A2:D"})).values||[];TPT=v.map((r,i)=>({r:i+2,n:String(r[0]||"").trim(),id:tpNid(r[1]),sb:String(r[2]||"").trim(),on:!/^\s*لا\s*$/.test(String(r[3]||""))})).filter(x=>x.n||x.id)}catch(e){TPT_M="تعذّرت قراءة جدول المعلمين: "+((e&&e.message)||e)}TPT_L=0;if(TP_U=="t")tpTRender()}
+function tpTRender(){const b=$("tpt");if(b)b.innerHTML=tpTBody()}
+function tpTBody(){if(!GM)return`<p style="color:#b45309;margin:8px 0 0">إدارة المعلمين تعمل عند فتح الموقع من داخل Claude (يلزم موصّل Google Sheets).</p>`;
+ if(!TPT)return`<p style="color:#666;margin:8px 0 0">⏳ جارٍ تحميل قائمة المعلمين…</p>`;
+ const L=TPT.slice().sort((a,b)=>a.n.localeCompare(b.n,"ar"));
+ return`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:10px">
+<input id="tpN" placeholder="اسم المعلم" style="width:100%"><input id="tpI" dir="ltr" inputmode="numeric" maxlength="14" placeholder="رقم الهوية / الإقامة" style="width:100%"><input id="tpB" placeholder="التخصص / المادة" style="width:100%"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button style="margin:0;background:#0f5e57" onclick="tpTAdd(this)">➕ إضافة معلم</button><span id="tpTM" style="font-weight:700">${E(TPT_M)}</span></div>
+<div class="wrap" style="margin-top:10px"><table><tr><th>م</th><th>الاسم</th><th>رقم الهوية / الإقامة</th><th>التخصص</th><th>الحالة</th></tr>${L.map((x,i)=>`<tr${x.on?"":' style="opacity:.55"'}><td>${(i+1).toLocaleString("ar-EG")}</td><td>${E(x.n)}</td><td dir="ltr" style="text-align:center">${E(x.id)}</td><td>${E(x.sb)}</td><td style="white-space:nowrap">${x.on?"✓ مفعّل":"⛔ موقوف"} <button class="g" style="margin:0 4px;padding:3px 10px;font-size:12px" onclick="tpTTog(${x.r},this)">${x.on?"إيقاف":"تفعيل"}</button></td></tr>`).join("")}</table></div>
+<small style="color:#666">عدد المعلمين: ${TPT.length.toLocaleString("ar-EG")} • المفعّلون: ${TPT.filter(x=>x.on).length.toLocaleString("ar-EG")}</small>`}
+async function tpTAdd(btn){const g=i=>($(i)&&$(i).value||"").trim(),n=g("tpN").replace(/\s+/g," "),id=tpNid(g("tpI")),sb=g("tpB"),m=$("tpTM");const say=(t,c)=>{TPT_M="";m.style.color=c||"#b91c1c";m.textContent=t};
+ if(n.split(" ").length<2)return say("اكتب اسم المعلم (الاسم الأول واسم الأب على الأقل).");
+ if(!/^[12]\d{9}$/.test(id))return say("رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.");
+ const dup=(TPT||[]).find(x=>x.id==id);if(dup)return say("هذا الرقم مسجّل مسبقاً باسم: "+dup.n);
+ btn.disabled=true;say("⏳ جارٍ الحفظ…","#666");
+ try{await gmCall("append_values",{spreadsheetId:TP_SS,range:"'المعلمون'!A1",values:[[n,id,sb,"نعم"]]});TPT_M="✓ أُضيف "+n;TPT=null;await tpTLoad();const mm=$("tpTM");if(mm)mm.style.color="#137a70"}catch(e){btn.disabled=false;say("تعذّر الحفظ: "+((e&&e.message)||e))}}
+async function tpTTog(r,btn){const x=(TPT||[]).find(y=>y.r==r);if(!x)return;btn.disabled=true;
+ try{await gmCall("update_values",{spreadsheetId:TP_SS,range:"'المعلمون'!D"+r,values:[[x.on?"لا":"نعم"]]});x.on=!x.on;TPT_M=(x.on?"✓ فُعّل ":"⛔ أُوقف ")+x.n;tpTRender();const mm=$("tpTM");if(mm)mm.style.color=x.on?"#137a70":"#b45309"}catch(e){btn.disabled=false;alert0("تعذّر التعديل: "+((e&&e.message)||e))}}
 
 boot();
 </script></body></html>
