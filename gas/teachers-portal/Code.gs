@@ -407,7 +407,7 @@ function leaderboard() {
   const out = lbCompute_().map(p => {
     let w = Math.min(100, Math.round(p.c / LB_FULL * 100));
     if (!p.a) w = Math.min(w, LB_CAP);
-    return { n: p.n, w: w, r: p.r, mv: snap.r[p.id] ? snap.r[p.id] - p.r : 0, z: p.c > 0 ? 1 : 0 };
+    return { n: p.n, w: w, r: p.r, mv: p.c > 0 && snap.r[p.id] ? snap.r[p.id] - p.r : 0, z: p.c > 0 ? 1 : 0 };
   });
   const res = { ok: true, list: out, since: snap.at };
   C.put('lb2', JSON.stringify(res), 120);
