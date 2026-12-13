@@ -13,7 +13,7 @@ const CFG = {
   SCHOOL: 'ثانوية مستقبل نجران التعليمية',
   TITLE: 'بوابة إنجاز وشواهد المعلمين',
   ROOT: 'بوابة إنجاز وشواهد المعلمين',
-  KINDS: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب' },
+  KINDS: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' },
   MAX_MB: 10,
   TYPES: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
   SESSION_MIN: 120,

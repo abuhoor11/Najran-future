@@ -106,7 +106,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <div class="tiles">
       <button class="tile t1 w" onclick="openForm('ach')"><i>🏆</i><b>ملف الإنجاز</b><small>أوراق ملف الإنجاز الخاص بك</small></button>
       <button class="tile t2" onclick="openForm('wrk')"><i>📝</i><b>أوراق العمل والاختبارات</b><small>أوراق العمل والاختبارات القصيرة والنهائية</small></button>
-      <button class="tile t3" onclick="openForm('stw')"><i>🎓</i><b>أعمال الطلاب</b><small>نماذج من أعمال الطلاب ومشاريعهم</small></button>
+      <button class="tile t3" onclick="openForm('stw')"><i>🎓</i><b>أعمال الطلاب التحريرية والعملية</b><small>نماذج من الأعمال التحريرية والعملية للطلاب</small></button>
     </div>
     <div class="card" style="margin-top:14px">
       <h2 style="font-size:16px">آخر ما رفعته</h2>
@@ -147,7 +147,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 
 <script>
 var TOK='',KIND='ach',FILES=[],BUSY=false;
-var KN={ach:'ملف الإنجاز',wrk:'أوراق العمل والاختبارات',stw:'أعمال الطلاب'},KI={ach:'🏆',wrk:'📝',stw:'🎓'};
+var KN={ach:'ملف الإنجاز',wrk:'أوراق العمل والاختبارات',stw:'أعمال الطلاب التحريرية والعملية'},KI={ach:'🏆',wrk:'📝',stw:'🎓'};
 var MAXB=10*1048576;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
