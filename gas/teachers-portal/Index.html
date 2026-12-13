@@ -84,7 +84,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 <div class="top">
   <img class="logo" src="https://raw.githubusercontent.com/abuhoor11/Najran-future/main/logo.png" alt="" onerror="this.style.display='none'">
   <div class="sch">ثانوية مستقبل نجران التعليمية</div>
-  <div class="ttl">بوابة <span>إنجاز وشواهد</span> المعلمين</div>
+  <div class="ttl" id="ttl">بوابة <span>شواهد وإنجاز</span> المعلمين</div>
 </div>
 
 <div class="wrap">
@@ -95,7 +95,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <input id="idIn" type="tel" inputmode="numeric" maxlength="14" placeholder="1xxxxxxxxx" autocomplete="off">
     <button class="btn" id="bIn" onclick="login()">دخول</button>
     <div class="err" id="eIn"></div>
-    <div class="lock">🔒 <span>لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية، حتى لا تُرفع ملفات باسم معلم آخر.</span></div>
+    <div class="lock">🔒 <span id="lockT">لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية، حتى لا تُرفع ملفات باسم معلم آخر.</span></div>
   </section>
 
   <!-- ٢) الرئيسية -->
@@ -103,11 +103,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <div class="card">
       <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" onclick="logout()">خروج</button></div>
     </div>
-    <div class="tiles">
-      <button class="tile t1 w" onclick="openForm('ach')"><i>🏆</i><b>ملف الإنجاز</b><small>أوراق ملف الإنجاز الخاص بك</small></button>
-      <button class="tile t2" onclick="openForm('wrk')"><i>📝</i><b>أوراق العمل والاختبارات</b><small>أوراق العمل والاختبارات القصيرة والنهائية</small></button>
-      <button class="tile t3" onclick="openForm('stw')"><i>🎓</i><b>أعمال الطلاب التحريرية والعملية</b><small>نماذج من الأعمال التحريرية والعملية للطلاب</small></button>
-    </div>
+    <div class="tiles" id="tiles"></div>
     <div class="card" style="margin-top:14px">
       <h2 style="font-size:16px">آخر ما رفعته</h2>
       <ul class="rec" id="recL"></ul>
@@ -118,10 +114,10 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
   <section id="vForm" class="card hide">
     <button class="back" onclick="go('vHome')">→ رجوع</button>
     <div><span class="kd" id="fKind"></span></div>
-    <label>عنوان الشاهد <small>(مطلوب)</small></label>
-    <input id="fT" type="text" maxlength="120" placeholder="مثال: خطة علاجية للصف الأول ثانوي">
+    <label>العنوان <small>(مطلوب)</small></label>
+    <input id="fT" type="text" maxlength="120" placeholder="اكتب عنواناً واضحاً للملف">
     <label>الشرح <small>(اختياري)</small></label>
-    <textarea id="fD" maxlength="2000" placeholder="اكتب وصفاً مختصراً للشاهد: ما هو؟ متى نُفّذ؟ ولمن؟"></textarea>
+    <textarea id="fD" maxlength="2000" placeholder="اكتب وصفاً مختصراً: ما هو؟ ومتى؟"></textarea>
     <label>المرفقات <small>(PDF أو صور — حتى 10 ميجابايت للملف)</small></label>
     <div class="pick">
       <div class="drop"><span>📄</span>اختيار ملفات<small>PDF أو صور</small><input id="fIn" type="file" multiple accept="application/pdf,image/*"></div>
@@ -146,9 +142,19 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 </div>
 
 <script>
+var ROLE='<?= ROLE ?>'==='s'?'s':'t';
 var TOK='',KIND='ach',FILES=[],BUSY=false;
-var KN={ach:'ملف الإنجاز',wrk:'أوراق العمل والاختبارات',stw:'أعمال الطلاب التحريرية والعملية'},KI={ach:'🏆',wrk:'📝',stw:'🎓'};
+var CF={
+ t:{ttl:'بوابة <span>شواهد وإنجاز</span> المعلمين',doc:'بوابة شواهد وإنجاز المعلمين',hi:'مرحباً أ. ',who:'معلم',
+    tiles:[['ach','🏆','ملف الإنجاز','أوراق ملف الإنجاز الخاص بك','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3']]},
+ s:{ttl:'بوابة <span>إنجاز وبحوث</span> الطلاب',doc:'بوابة إنجاز وبحوث الطلاب',hi:'مرحباً ',who:'طالب',
+    tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3']]}
+}[ROLE];
+var KN={},KI={};CF.tiles.forEach(function(x){KN[x[0]]=x[2];KI[x[0]]=x[1]});
 var MAXB=10*1048576;
+document.getElementById('ttl').innerHTML=CF.ttl;document.title=CF.doc;
+document.getElementById('lockT').textContent='لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية، حتى لا تُرفع ملفات باسم '+CF.who+' آخر.';
+document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<button class="tile '+x[4]+'" onclick="openForm(\''+x[0]+'\')"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function go(v){['vLogin','vHome','vForm','vOk'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
@@ -162,18 +168,18 @@ function login(){
   var id=nId($('idIn').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
-  run('verify',id).then(function(r){
+  run('verify',id,ROLE).then(function(r){
     b.disabled=false;b.textContent='دخول';
     if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
-    TOK=r.token;try{sessionStorage.setItem('tp',JSON.stringify({t:r.token,n:r.name,s:r.sub}))}catch(e){}
+    TOK=r.token;try{sessionStorage.setItem('tp'+ROLE,JSON.stringify({t:r.token,n:r.name,s:r.sub}))}catch(e){}
     showHome(r.name,r.sub,r.recent);$('idIn').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){$('hName').textContent='مرحباً أ. '+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
+function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
 function renderRec(a){
-  $('recL').innerHTML=a.length?a.map(function(x){return '<li><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':x.k===KN.stw?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
+  $('recL').innerHTML=a.length?a.map(function(x){return '<li><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
-function logout(){TOK='';try{sessionStorage.removeItem('tp')}catch(e){}FILES=[];go('vLogin')}
+function logout(){TOK='';try{sessionStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
 function openForm(k){KIND=k;$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
 
 function addFiles(list){
@@ -219,7 +225,7 @@ function shrink(o){
 function send(){
   if(BUSY)return;$('eUp').textContent='';
   var title=$('fT').value.trim(),desc=$('fD').value.trim();
-  if(!title){$('eUp').textContent='اكتب عنوان الشاهد.';$('fT').focus();return}
+  if(!title){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
   var todo=FILES.filter(function(o){return o.st!=='ok'});
   if(!todo.length){$('eUp').textContent='أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
   BUSY=true;var b=$('bUp');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الرفع';
@@ -246,7 +252,7 @@ function send(){
     }else{FILES.forEach(function(o){if(o.st==='err')o.st=''});renderFiles();b.textContent='إعادة رفع ما لم يُرفع'}
   }
 }
-(function(){try{var s=JSON.parse(sessionStorage.getItem('tp')||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();
+(function(){try{var s=JSON.parse(sessionStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();
 </script>
 </body>
 </html>

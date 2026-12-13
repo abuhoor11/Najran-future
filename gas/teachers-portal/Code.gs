@@ -1,25 +1,34 @@
 /**
- * بوابة إنجاز وشواهد المعلمين — ثانوية مستقبل نجران التعليمية
- * Google Apps Script — تطبيق ويب
+ * بوابة الرفع والتحميل — ثانوية مستقبل نجران التعليمية
+ * Google Apps Script — تطبيق ويب برابطين:
+ *   رابط المعلمين: .../exec          (بوابة شواهد وإنجاز المعلمين)
+ *   رابط الطلاب:   .../exec?p=s      (بوابة إنجاز وبحوث الطلاب)
  *
  * التشغيل لأول مرة:
  *  ١) الصق هذا الملف في Code.gs، وأنشئ ملف HTML باسم Index والصق فيه Index.html
  *  ٢) اختر الدالة setup من القائمة أعلى المحرر واضغط «تشغيل» ووافق على الصلاحيات
- *  ٣) افتح جدول «بيانات بوابة إنجاز وشواهد المعلمين» في Drive وأضف أسماء المعلمين وأرقام هوياتهم
+ *  ٣) افتح جدول «بيانات بوابة الرفع والتحميل» في Drive وأضف المعلمين والطلاب وأرقام هوياتهم
  *  ٤) نشر ← نشر جديد ← تطبيق ويب ← التنفيذ باسم: أنا ← من يمكنه الوصول: أي شخص
  */
 
 const CFG = {
   SCHOOL: 'ثانوية مستقبل نجران التعليمية',
-  TITLE: 'بوابة إنجاز وشواهد المعلمين',
-  ROOT: 'بوابة إنجاز وشواهد المعلمين',
-  KINDS: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' },
+  TITLE: 'بوابة الرفع والتحميل',
+  ROOT: 'بوابة الرفع والتحميل',
+  ROLES: {
+    t: { title: 'بوابة شواهد وإنجاز المعلمين', sheet: 'المعلمون', log: 'سجل رفع المعلمين', folder: 'المعلمون',
+         head: ['اسم المعلم', 'رقم الهوية', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
+         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' } },
+    s: { title: 'بوابة إنجاز وبحوث الطلاب', sheet: 'الطلاب', log: 'سجل رفع الطلاب', folder: 'الطلاب',
+         head: ['اسم الطالب', 'رقم الهوية', 'الصف', 'مفعّل (نعم / لا)'],
+         kinds: { ach: 'ملف الإنجاز', res: 'البحوث' } }
+  },
   MAX_MB: 10,
   TYPES: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
   SESSION_MIN: 120,
   TZ: 'Asia/Riyadh'
 };
-const SH_T = 'المعلمون', SH_L = 'سجل الرفع';
+const role_ = r => CFG.ROLES[r === 's' ? 's' : 't'];
 
 /* ========== الإعداد (يُشغَّل مرة واحدة من المحرر) ========== */
 function setup() {
@@ -36,22 +45,25 @@ function setup() {
     DriveApp.getFileById(ss.getId()).moveTo(root);
     P.setProperty('SS_ID', ss.getId());
   }
-  let t = ss.getSheetByName(SH_T);
-  if (!t) { t = ss.getSheets()[0]; t.setName(SH_T); }
-  if (t.getLastRow() === 0) {
-    t.getRange('B:B').setNumberFormat('@');
-    t.appendRow(['اسم المعلم', 'رقم الهوية', 'التخصص / المادة', 'مفعّل (نعم / لا)']);
-    head_(t, 4, [220, 140, 160, 120]);
-  }
-  let l = ss.getSheetByName(SH_L);
-  if (!l) l = ss.insertSheet(SH_L);
-  if (l.getLastRow() === 0) {
-    l.getRange('C:C').setNumberFormat('@');
-    l.appendRow(['التاريخ والوقت', 'اسم المعلم', 'رقم الهوية', 'النوع', 'العنوان', 'الشرح', 'اسم الملف', 'الحجم (ك.ب)', 'رابط الملف']);
-    head_(l, 9, [140, 180, 110, 100, 200, 260, 240, 80, 260]);
-  }
+  ['t', 's'].forEach((r, n) => {
+    const R = CFG.ROLES[r];
+    let t = ss.getSheetByName(R.sheet);
+    if (!t) { t = (n === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) ? ss.getSheets()[0] : ss.insertSheet(R.sheet); t.setName(R.sheet); }
+    if (t.getLastRow() === 0) {
+      t.getRange('B:B').setNumberFormat('@');
+      t.appendRow(R.head);
+      head_(t, 4, [220, 140, 160, 120]);
+    }
+    let l = ss.getSheetByName(R.log);
+    if (!l) l = ss.insertSheet(R.log);
+    if (l.getLastRow() === 0) {
+      l.getRange('C:C').setNumberFormat('@');
+      l.appendRow(['التاريخ والوقت', R.head[0], 'رقم الهوية', 'النوع', 'العنوان', 'الشرح', 'اسم الملف', 'الحجم (ك.ب)', 'رابط الملف']);
+      head_(l, 9, [140, 180, 110, 120, 200, 260, 240, 80, 260]);
+    }
+  });
   Logger.log('✅ تم الإعداد');
-  Logger.log('جدول المعلمين: ' + ss.getUrl());
+  Logger.log('جدول المعلمين والطلاب: ' + ss.getUrl());
   Logger.log('مجلد البوابة: ' + root.getUrl());
 }
 
@@ -75,9 +87,12 @@ function root_() {
 }
 
 /* ========== صفحة الويب ========== */
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle(CFG.TITLE)
+function doGet(e) {
+  const r = e && e.parameter && e.parameter.p === 's' ? 's' : 't';
+  const t = HtmlService.createTemplateFromFile('Index');
+  t.ROLE = r;
+  return t.evaluate()
+    .setTitle(role_(r).title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -95,8 +110,9 @@ function clean_(s, max) {
 function safeName_(s) {
   return String(s).replace(/[\\\/:*?"<>|#%\n\r\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'ملف';
 }
-function findTeacher_(id) {
-  const sh = ss_().getSheetByName(SH_T);
+function findPerson_(r, id) {
+  const sh = ss_().getSheetByName(role_(r).sheet);
+  if (!sh) return null;
   const n = sh.getLastRow();
   if (n < 2) return null;
   const v = sh.getRange(2, 1, n - 1, 4).getDisplayValues();
@@ -115,16 +131,16 @@ function sess_(tok) {
   C.put('s_' + tok, raw, CFG.SESSION_MIN * 60);
   return JSON.parse(raw);
 }
-function teacherFolder_(s) {
+function personFolder_(s) {
   const P = PropertiesService.getScriptProperties();
-  let f = tryFolder_(P.getProperty('F_' + s.id));
+  const key = 'F_' + s.r + '_' + s.id;
+  let f = tryFolder_(P.getProperty(key));
   if (f && f.isTrashed()) f = null;
   if (!f) {
-    const root = root_();
-    const nm = safeName_(s.name);
-    const it = root.getFoldersByName(nm);
-    f = it.hasNext() ? it.next() : root.createFolder(nm);
-    P.setProperty('F_' + s.id, f.getId());
+    let base = sub_(root_(), role_(s.r).folder);
+    if (s.r === 's') base = sub_(base, safeName_(s.sub || 'بدون صف'));
+    f = sub_(base, safeName_(s.name));
+    P.setProperty(key, f.getId());
   }
   return f;
 }
@@ -143,34 +159,35 @@ function sniff_(bytes, mime) {
 const EXT_ = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
 
 /* ========== واجهات تُستدعى من الصفحة ========== */
-function verify(idRaw) {
+function verify(idRaw, r) {
+  r = r === 's' ? 's' : 't';
   const id = normId_(idRaw);
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   const C = CacheService.getScriptCache();
   const fails = +(C.get('fails') || 0);
   if (fails >= 40) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
-  const t = findTeacher_(id);
+  const t = findPerson_(r, id);
   if (!t) {
     C.put('fails', String(fails + 1), 600);
-    return { ok: false, msg: 'رقم الهوية غير مسجّل في البوابة. تواصل مع إدارة المدرسة.' };
+    return { ok: false, msg: 'رقم الهوية غير مسجّل في ' + role_(r).title + '. تواصل مع إدارة المدرسة.' };
   }
   const tok = Utilities.getUuid();
-  C.put('s_' + tok, JSON.stringify({ id: id, name: t.name }), CFG.SESSION_MIN * 60);
-  return { ok: true, token: tok, name: t.name, sub: t.sub, recent: recent_(id) };
+  C.put('s_' + tok, JSON.stringify({ id: id, name: t.name, sub: t.sub, r: r }), CFG.SESSION_MIN * 60);
+  return { ok: true, token: tok, name: t.name, sub: t.sub, recent: recent_(r, id) };
 }
 
 function myUploads(tok) {
   const s = sess_(tok);
-  return { ok: true, recent: recent_(s.id) };
+  return { ok: true, recent: recent_(s.r, s.id) };
 }
 
 function upload(tok, meta, f) {
   const s = sess_(tok);
   meta = meta || {};
-  const kind = CFG.KINDS[meta.kind];
+  const kind = role_(s.r).kinds[meta.kind];
   if (!kind) throw new Error('اختر نوع الرفع.');
   const title = clean_(meta.title, 120);
-  if (!title) throw new Error('اكتب عنوان الشاهد.');
+  if (!title) throw new Error('اكتب العنوان.');
   const desc = clean_(meta.desc, 2000);
   if (!f || !f.data) throw new Error('لم يصل الملف.');
   const mime = String(f.mime || '').toLowerCase();
@@ -183,7 +200,7 @@ function upload(tok, meta, f) {
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
   let folder;
-  try { folder = sub_(teacherFolder_(s), kind); } finally { lock.releaseLock(); }
+  try { folder = sub_(personFolder_(s), kind); } finally { lock.releaseLock(); }
 
   const now = new Date();
   const stamp = Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HHmm');
@@ -193,7 +210,7 @@ function upload(tok, meta, f) {
   file.setDescription(desc ? title + '\n\n' + desc : title);
 
   try {
-    ss_().getSheetByName(SH_L).appendRow([
+    ss_().getSheetByName(role_(s.r).log).appendRow([
       Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.name, s.id, kind, title, desc, nm,
       Math.round(bytes.length / 1024), file.getUrl()
     ]);
@@ -201,9 +218,9 @@ function upload(tok, meta, f) {
   return { ok: true, name: nm };
 }
 
-function recent_(id) {
+function recent_(r, id) {
   try {
-    const sh = ss_().getSheetByName(SH_L);
+    const sh = ss_().getSheetByName(role_(r).log);
     const n = sh.getLastRow();
     if (n < 2) return [];
     const k = Math.min(400, n - 1);
