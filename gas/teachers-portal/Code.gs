@@ -2,12 +2,12 @@
  * بوابة الرفع والتحميل — ثانوية مستقبل نجران التعليمية
  * Google Apps Script — تطبيق ويب برابطين:
  *   رابط المعلمين: .../exec          (بوابة شواهد وإنجاز المعلمين)
- *   رابط الطلاب:   .../exec?p=s      (بوابة إنجاز وبحوث الطلاب)
+ *   رابط الطلاب:   .../exec?p=s      (بوابة إنجاز وبحوث الطلاب — بدون هوية ولا اسم)
  *
  * التشغيل لأول مرة:
  *  ١) الصق هذا الملف في Code.gs، وأنشئ ملف HTML باسم Index والصق فيه Index.html
  *  ٢) اختر الدالة setup من القائمة أعلى المحرر واضغط «تشغيل» ووافق على الصلاحيات
- *  ٣) افتح جدول «بيانات بوابة الرفع والتحميل» في Drive وأضف المعلمين والطلاب وأرقام هوياتهم
+ *  ٣) افتح جدول «بيانات بوابة الرفع والتحميل» في Drive وأضف المعلمين وأرقام هوياتهم أو إقاماتهم
  *  ٤) نشر ← نشر جديد ← تطبيق ويب ← التنفيذ باسم: أنا ← من يمكنه الوصول: أي شخص
  */
 
@@ -19,11 +19,12 @@ const CFG = {
     t: { title: 'بوابة شواهد وإنجاز المعلمين', sheet: 'المعلمون', log: 'سجل رفع المعلمين', folder: 'المعلمون',
          head: ['اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
          kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' } },
-    s: { title: 'بوابة إنجاز وبحوث الطلاب', sheet: 'الطلاب', log: 'سجل رفع الطلاب', folder: 'الطلاب',
-         head: ['اسم الطالب', 'رقم الهوية / الإقامة', 'الصف', 'مفعّل (نعم / لا)'],
+    s: { title: 'بوابة إنجاز وبحوث الطلاب', open: true, log: 'سجل رفع الطلاب', folder: 'الطلاب',
+         head: ['الطالب'],
          kinds: { ach: 'ملف الإنجاز', res: 'البحوث' } }
   },
   MAX_MB: 10,
+  OPEN_PER_HOUR: 300,   // أقصى عدد ملفات تُرفع في الساعة من بوابة الطلاب المفتوحة
   TYPES: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
   SESSION_MIN: 120,
   TZ: 'Asia/Riyadh'
@@ -47,9 +48,9 @@ function setup() {
   }
   ['t', 's'].forEach((r, n) => {
     const R = CFG.ROLES[r];
-    let t = ss.getSheetByName(R.sheet);
-    if (!t) { t = (n === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) ? ss.getSheets()[0] : ss.insertSheet(R.sheet); t.setName(R.sheet); }
-    if (t.getLastRow() === 0) {
+    let t = R.open ? null : ss.getSheetByName(R.sheet);
+    if (!R.open && !t) { t = (n === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) ? ss.getSheets()[0] : ss.insertSheet(R.sheet); t.setName(R.sheet); }
+    if (t && t.getLastRow() === 0) {
       t.getRange('B:B').setNumberFormat('@');
       t.appendRow(R.head);
       head_(t, 4, [220, 140, 160, 120]);
@@ -138,7 +139,7 @@ function personFolder_(s) {
   if (f && f.isTrashed()) f = null;
   if (!f) {
     let base = sub_(root_(), role_(s.r).folder);
-    if (s.r === 's') base = sub_(base, safeName_(s.sub || 'بدون صف'));
+    if (role_(s.r).open) return base;
     f = sub_(base, safeName_(s.name));
     P.setProperty(key, f.getId());
   }
@@ -159,8 +160,15 @@ function sniff_(bytes, mime) {
 const EXT_ = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
 
 /* ========== واجهات تُستدعى من الصفحة ========== */
+function guest() {
+  const tok = Utilities.getUuid();
+  CacheService.getScriptCache().put('s_' + tok, JSON.stringify({ id: '', name: '', r: 's' }), CFG.SESSION_MIN * 60);
+  return { ok: true, token: tok };
+}
+
 function verify(idRaw, r) {
   r = r === 's' ? 's' : 't';
+  if (role_(r).open) return guest();
   const id = normId_(idRaw);
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   const C = CacheService.getScriptCache();
@@ -184,10 +192,19 @@ function myUploads(tok) {
 function upload(tok, meta, f) {
   const s = sess_(tok);
   meta = meta || {};
-  const kind = role_(s.r).kinds[meta.kind];
+  const R = role_(s.r);
+  const kind = R.kinds[meta.kind];
   if (!kind) throw new Error('اختر نوع الرفع.');
-  const title = clean_(meta.title, 120);
-  if (!title) throw new Error('اكتب العنوان.');
+  let title = clean_(meta.title, 120);
+  if (!title && !R.open) throw new Error('اكتب العنوان.');
+  if (!title) title = clean_(String(f && f.name || 'ملف').replace(/\.[^.]+$/, ''), 80) || 'ملف';
+  if (R.open) {
+    const C = CacheService.getScriptCache();
+    const k = 'open_' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyyMMddHH');
+    const c = +(C.get(k) || 0);
+    if (c >= CFG.OPEN_PER_HOUR) throw new Error('البوابة مزدحمة الآن، حاول بعد قليل.');
+    C.put(k, String(c + 1), 3700);
+  }
   const desc = clean_(meta.desc, 2000);
   if (!f || !f.data) throw new Error('لم يصل الملف.');
   const mime = String(f.mime || '').toLowerCase();
@@ -200,7 +217,7 @@ function upload(tok, meta, f) {
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
   let folder;
-  try { folder = sub_(personFolder_(s), kind); } finally { lock.releaseLock(); }
+  try { folder = R.open ? sub_(sub_(root_(), R.folder), kind) : sub_(personFolder_(s), kind); } finally { lock.releaseLock(); }
 
   const now = new Date();
   const stamp = Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HHmm');
@@ -211,7 +228,7 @@ function upload(tok, meta, f) {
 
   try {
     ss_().getSheetByName(role_(s.r).log).appendRow([
-      Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.name, s.id, kind, title, desc, nm,
+      Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.name || '—', s.id || '—', kind, title, desc, nm,
       Math.round(bytes.length / 1024), file.getUrl()
     ]);
   } catch (e) { /* السجل اختياري؛ الملف محفوظ */ }
@@ -219,6 +236,7 @@ function upload(tok, meta, f) {
 }
 
 function recent_(r, id) {
+  if (!id) return [];
   try {
     const sh = ss_().getSheetByName(role_(r).log);
     const n = sh.getLastRow();
