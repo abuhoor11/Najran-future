@@ -240,7 +240,7 @@ function upload(tok, meta, f) {
       Math.round(bytes.length / 1024), file.getUrl()
     ]);
   } catch (e) { /* السجل اختياري؛ الملف محفوظ */ }
-  try { CacheService.getScriptCache().remove('lb'); } catch (e) {}
+  try { CacheService.getScriptCache().remove('lb2'); } catch (e) {}
   return { ok: true, name: nm };
 }
 
@@ -375,12 +375,13 @@ function lbCompute_() {
   const nt = T.getLastRow(), nl = L ? L.getLastRow() : 1;
   const people = nt > 1 ? T.getRange(2, 1, nt - 1, 4).getDisplayValues()
     .filter(r => String(r[0]).trim() && !/^\s*لا\s*$/.test(r[3]))
-    .map(r => ({ n: String(r[0]).trim(), id: normId_(r[1]), c: 0, d: 0 })) : [];
+    .map(r => ({ n: String(r[0]).trim(), id: normId_(r[1]), c: 0, d: 0, a: 0 })) : [];
   const by = {}; people.forEach(p => by[p.id] = p);
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP') || 'null');
   const since = snap ? snap.at : '9999';
-  if (nl > 1) L.getRange(2, 1, nl - 1, 3).getDisplayValues().forEach(r => {
-    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > since) p.d++;
+  const ACH = role_('t').kinds.ach;
+  if (nl > 1) L.getRange(2, 1, nl - 1, 4).getDisplayValues().forEach(r => {
+    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++;
   });
   people.sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ar'));
   people.forEach((p, i) => p.r = i + 1);
@@ -392,17 +393,23 @@ function resetLeaderboard() {
   const ppl = lbCompute_(), m = {};
   ppl.forEach(p => m[p.id] = p.r);
   PropertiesService.getScriptProperties().setProperty('LB_SNAP', JSON.stringify({ at: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), r: m }));
-  CacheService.getScriptCache().remove('lb');
+  CacheService.getScriptCache().remove('lb2');
   Logger.log('✅ بدأ احتساب حركة الترتيب من الآن');
 }
 
 function leaderboard() {
-  const C = CacheService.getScriptCache(), hit = C.get('lb');
+  const C = CacheService.getScriptCache(), hit = C.get('lb2');
   if (hit) return JSON.parse(hit);
   if (!PropertiesService.getScriptProperties().getProperty('LB_SNAP')) resetLeaderboard();
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP'));
-  const out = lbCompute_().map(p => ({ n: p.n, c: p.c, d: p.d, r: p.r, mv: snap.r[p.id] ? snap.r[p.id] - p.r : 0 }));
+  // المؤشر: يكتمل عند 50 ملفاً، ولا يصل لنهايته إلا بعد رفع ملف الإنجاز
+  const LB_FULL = 50, LB_CAP = 90;
+  const out = lbCompute_().map(p => {
+    let w = Math.min(100, Math.round(p.c / LB_FULL * 100));
+    if (!p.a) w = Math.min(w, LB_CAP);
+    return { n: p.n, w: w, r: p.r, mv: snap.r[p.id] ? snap.r[p.id] - p.r : 0, z: p.c > 0 ? 1 : 0 };
+  });
   const res = { ok: true, list: out, since: snap.at };
-  C.put('lb', JSON.stringify(res), 120);
+  C.put('lb2', JSON.stringify(res), 120);
   return res;
 }
