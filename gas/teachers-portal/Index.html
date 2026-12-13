@@ -92,12 +92,12 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 <div class="wrap">
   <!-- ١) الدخول -->
   <section id="vLogin" class="card">
-    <h2>الدخول برقم الهوية</h2>
-    <p class="m">أدخل رقم هويتك الوطنية للتحقق، ثم يمكنك رفع ملفاتك. تُحفظ الملفات مباشرة في مجلدك الخاص لدى إدارة المدرسة.</p>
+    <h2>الدخول برقم الهوية أو الإقامة</h2>
+    <p class="m">أدخل رقم الهوية الوطنية أو الإقامة للتحقق، ثم يمكنك رفع ملفاتك. تُحفظ الملفات مباشرة في مجلدك الخاص لدى إدارة المدرسة.</p>
     <input id="idIn" type="tel" inputmode="numeric" maxlength="14" placeholder="1xxxxxxxxx" autocomplete="off">
     <button class="btn" id="bIn" onclick="login()">دخول</button>
     <div class="err" id="eIn"></div>
-    <div class="lock">🔒 <span>لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية.</span></div>
+    <div class="lock">🔒 <span>لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية أو الإقامة.</span></div>
   </section>
 
   <!-- ٢) الرئيسية -->
@@ -167,7 +167,7 @@ function kb(n){return n<1048576?Math.max(1,Math.round(n/1024))+' ك.ب':(n/10485
 $('idIn').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 function login(){
   var id=nId($('idIn').value);$('eIn').textContent='';
-  if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
+  if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
   run('verify',id,ROLE).then(function(r){
     b.disabled=false;b.textContent='دخول';

@@ -17,10 +17,10 @@ const CFG = {
   ROOT: 'بوابة الرفع والتحميل',
   ROLES: {
     t: { title: 'بوابة شواهد وإنجاز المعلمين', sheet: 'المعلمون', log: 'سجل رفع المعلمين', folder: 'المعلمون',
-         head: ['اسم المعلم', 'رقم الهوية', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
+         head: ['اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
          kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' } },
     s: { title: 'بوابة إنجاز وبحوث الطلاب', sheet: 'الطلاب', log: 'سجل رفع الطلاب', folder: 'الطلاب',
-         head: ['اسم الطالب', 'رقم الهوية', 'الصف', 'مفعّل (نعم / لا)'],
+         head: ['اسم الطالب', 'رقم الهوية / الإقامة', 'الصف', 'مفعّل (نعم / لا)'],
          kinds: { ach: 'ملف الإنجاز', res: 'البحوث' } }
   },
   MAX_MB: 10,
@@ -58,7 +58,7 @@ function setup() {
     if (!l) l = ss.insertSheet(R.log);
     if (l.getLastRow() === 0) {
       l.getRange('C:C').setNumberFormat('@');
-      l.appendRow(['التاريخ والوقت', R.head[0], 'رقم الهوية', 'النوع', 'العنوان', 'الشرح', 'اسم الملف', 'الحجم (ك.ب)', 'رابط الملف']);
+      l.appendRow(['التاريخ والوقت', R.head[0], 'رقم الهوية / الإقامة', 'النوع', 'العنوان', 'الشرح', 'اسم الملف', 'الحجم (ك.ب)', 'رابط الملف']);
       head_(l, 9, [140, 180, 110, 120, 200, 260, 240, 80, 260]);
     }
   });
@@ -127,7 +127,7 @@ function findPerson_(r, id) {
 function sess_(tok) {
   const C = CacheService.getScriptCache();
   const raw = tok && C.get('s_' + tok);
-  if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية من جديد.');
+  if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
   C.put('s_' + tok, raw, CFG.SESSION_MIN * 60);
   return JSON.parse(raw);
 }
@@ -162,14 +162,14 @@ const EXT_ = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png'
 function verify(idRaw, r) {
   r = r === 's' ? 's' : 't';
   const id = normId_(idRaw);
-  if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
+  if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   const C = CacheService.getScriptCache();
   const fails = +(C.get('fails') || 0);
   if (fails >= 40) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
   const t = findPerson_(r, id);
   if (!t) {
     C.put('fails', String(fails + 1), 600);
-    return { ok: false, msg: 'رقم الهوية غير مسجّل في ' + role_(r).title + '. تواصل مع إدارة المدرسة.' };
+    return { ok: false, msg: 'رقم الهوية أو الإقامة غير مسجّل في ' + role_(r).title + '. تواصل مع إدارة المدرسة.' };
   }
   const tok = Utilities.getUuid();
   C.put('s_' + tok, JSON.stringify({ id: id, name: t.name, sub: t.sub, r: r }), CFG.SESSION_MIN * 60);
