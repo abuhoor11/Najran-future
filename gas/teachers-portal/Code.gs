@@ -324,7 +324,7 @@ function doPost(e) {
       ['t', 's'].forEach(r => {
         const sh = ss.getSheetByName(role_(r).log), n = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
         const k = Math.min(15, n);
-        res[r] = { n: n, recent: k ? sh.getRange(n - k + 2, 1, k, 9).getDisplayValues().reverse() : [] };
+        res[r] = { n: n, recent: k ? sh.getRange(n - k + 2, 1, k, 9).getDisplayValues().map((x, i) => x.concat([n - k + 2 + i])).reverse() : [] };
       });
       return out(res);
     }
@@ -345,6 +345,16 @@ function doPost(e) {
         T.getRange(n + 1, 2).setNumberFormat('@');
         T.getRange(n + 1, 1, 1, 4).setValues([[name, id, sb, 'نعم']]);
       } finally { lock.releaseLock(); }
+      return out({ ok: true });
+    }
+    if (q.action === 'deleteFile') {
+      const sh = ss.getSheetByName(role_(q.u === 's' ? 's' : 't').log), r = +q.r;
+      if (!sh || !(r >= 2 && r <= sh.getLastRow())) return out({ ok: false, error: 'الملف غير موجود في السجل' });
+      const url = sh.getRange(r, 9).getDisplayValue();
+      if (url !== q.url) return out({ ok: false, error: 'تغيّر السجل، حدّث الصفحة وحاول مرة أخرى' });
+      const m = url.match(/\/d\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/);
+      if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) { /* قد يكون محذوفاً مسبقاً */ } }
+      sh.deleteRow(r);
       return out({ ok: true });
     }
     if (q.action === 'setActive') {
