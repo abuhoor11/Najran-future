@@ -90,6 +90,10 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .rec .rx textarea{min-height:70px}
 .rec .mv{display:grid;gap:6px;margin-top:6px}
 .rec .mv button{border:1px solid var(--ln);background:#f8fbfa;border-radius:10px;padding:9px;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;text-align:start}
+.nb{display:flex;align-items:center;gap:10px;background:#fff4e5;border:1.5px solid #f59e0b;color:#7c4a03;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:14.5px;cursor:pointer}
+.nb b{background:#f59e0b;color:#fff;border-radius:10px;padding:1px 9px}
+.rec .nt{margin-top:6px;background:#fff4e5;border-inline-start:4px solid #f59e0b;border-radius:8px;padding:7px 10px;font-size:13px;color:#7c4a03;line-height:1.7}
+.rec .nt.dn{background:#eef7f3;border-color:#137a70;color:#0f5e57}
 .rec .cf{margin-top:8px;font-size:13.5px;color:var(--red)}
 .rec li:last-child{border:0}
 .rec small{color:var(--mut);white-space:nowrap;font-size:12px}
@@ -150,6 +154,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <div class="card">
       <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" id="bOut" onclick="logout()">خروج</button></div>
     </div>
+    <div id="nb" class="nb hide" onclick="openNotes()"></div>
     <div class="tiles" id="tiles"></div>
     <details class="card recd" id="recC">
       <summary><span class="sm">📂 جميع ملفاتي <b id="recN"></b></span><span class="chev">▾</span></summary>
@@ -231,10 +236,15 @@ function login(){
 function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
 var REC=[];
 function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
+  var nn=REC.filter(function(x){return x.nt&&x.ns==='جديدة'}).length,nb=$('nb');
+  if(nn&&!CF.open){nb.innerHTML='📝 <span>لديك ملاحظات من الإدارة على ملفاتك</span> <b>'+nn+'</b>';nb.classList.remove('hide')}else nb.classList.add('hide');
   $('recL').innerHTML=REC.length?REC.map(function(x,i){var own=!CF.open&&x.r&&x.u;
-    return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+
+    var nt=x.nt?'<div class="nt'+(x.ns&&x.ns!=='جديدة'?' dn':'')+'">📝 <b>ملاحظة الإدارة:</b> '+esc(x.nt)+(x.ns&&x.ns!=='جديدة'?'<br><small>✓ '+esc(x.ns)+'</small>':'')+'</div>':'';
+    return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+nt+
     (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
+function openNotes(){var d=$('recC');d.open=true;var k=REC.findIndex(function(x){return x.nt&&x.ns==='جديدة'});setTimeout(function(){var el=$('ri'+(k<0?0:k))||d;el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+setInterval(function(){if(TOK&&!CF.open&&$('vLogin').classList.contains('hide'))run('ping',TOK).catch(function(){})},120000);
 function recEdit(i){var x=REC[i],b=$('rx'+i);if(!x)return;
   b.innerHTML='<input id="re_t'+i+'" type="text" maxlength="120" value="'+esc(x.t)+'"><textarea id="re_d'+i+'" maxlength="2000" placeholder="الشرح (اختياري)">'+esc(x.ds||'')+'</textarea><div class="ra"><button class="sv" onclick="recSave('+i+',this)">💾 حفظ</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
 function recSave(i,btn){var x=REC[i],t=$('re_t'+i).value.trim(),d=$('re_d'+i).value.trim();if(!t){$('re_e'+i).textContent='اكتب العنوان.';return}

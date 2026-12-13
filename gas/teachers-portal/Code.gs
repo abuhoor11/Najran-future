@@ -132,8 +132,19 @@ function sess_(tok) {
   const raw = tok && C.get('s_' + tok);
   if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
   C.put('s_' + tok, raw, CFG.SESSION_MIN * 60);
-  return JSON.parse(raw);
+  const s = JSON.parse(raw);
+  touch_(s);
+  return s;
 }
+// آخر نشاط للمعلم (لعمود «آخر دخول» في الموقع)
+function touch_(s) {
+  if (!s || !s.id || s.r === 's') return;
+  const C = CacheService.getScriptCache(), k = 'ts_' + s.id;
+  if (C.get(k)) return;
+  C.put(k, '1', 60);
+  try { PropertiesService.getScriptProperties().setProperty('LS_' + s.id, String(Date.now())); } catch (e) {}
+}
+function ping(tok) { sess_(tok); return { ok: true }; }
 function personFolder_(s) {
   const P = PropertiesService.getScriptProperties();
   const key = 'F_' + s.r + '_' + s.id;
@@ -183,6 +194,7 @@ function verify(idRaw, r) {
   }
   const tok = Utilities.getUuid();
   C.put('s_' + tok, JSON.stringify({ id: id, name: t.name, sub: t.sub, r: r }), CFG.SESSION_MIN * 60);
+  touch_({ id: id, r: r });
   return { ok: true, token: tok, name: t.name, sub: t.sub, recent: recent_(r, id) };
 }
 
@@ -244,6 +256,12 @@ function upload(tok, meta, f) {
   return { ok: true, name: nm };
 }
 
+function noteHead_(sh) {
+  if (!sh.getRange(1, 10).getDisplayValue()) {
+    sh.getRange(1, 10, 1, 3).setValues([['ملاحظة الإدارة', 'تاريخ الملاحظة', 'حالة الملاحظة']])
+      .setFontWeight('bold').setBackground('#0f5e57').setFontColor('#ffffff').setHorizontalAlignment('center');
+  }
+}
 function recent_(r, id) {
   if (!id) return [];
   try {
@@ -251,10 +269,10 @@ function recent_(r, id) {
     const n = sh.getLastRow();
     if (n < 2) return [];
     const k = n - 1;
-    const v = sh.getRange(n - k + 1, 1, k, 9).getDisplayValues();
+    const v = sh.getRange(n - k + 1, 1, k, 12).getDisplayValues();
     const out = [];
     for (let j = v.length - 1; j >= 0; j--) {
-      if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], ds: v[j][5], f: v[j][6], u: v[j][8], r: n - k + 1 + j });
+      if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], ds: v[j][5], f: v[j][6], u: v[j][8], r: n - k + 1 + j, nt: v[j][9], nd: v[j][10], ns: v[j][11] });
     }
     return out;
   } catch (e) { return []; }
@@ -326,14 +344,15 @@ function doPost(e) {
       ['t', 's'].forEach(r => {
         const sh = ss.getSheetByName(role_(r).log), n = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
         const k = Math.min(15, n);
-        res[r] = { n: n, recent: k ? sh.getRange(n - k + 2, 1, k, 9).getDisplayValues().map((x, i) => x.concat([n - k + 2 + i])).reverse() : [] };
+        res[r] = { n: n, recent: k ? sh.getRange(n - k + 2, 1, k, 12).getDisplayValues().map((x, i) => x.slice(0, 9).concat([n - k + 2 + i, x[9], x[11]])).reverse() : [] };
       });
       return out(res);
     }
     if (q.action === 'teachers') {
       const n = T.getLastRow();
       const v = n > 1 ? T.getRange(2, 1, n - 1, 4).getDisplayValues() : [];
-      return out({ ok: true, rows: v.map((x, i) => ({ r: i + 2, n: x[0], id: normId_(x[1]), sb: x[2], on: !/^\s*لا\s*$/.test(x[3]) })).filter(x => x.n || x.id) });
+      const PP = PropertiesService.getScriptProperties().getProperties();
+      return out({ ok: true, now: Date.now(), rows: v.map((x, i) => { const id = normId_(x[1]); return { r: i + 2, n: x[0], id: id, sb: x[2], on: !/^\s*لا\s*$/.test(x[3]), ls: +(PP['LS_' + id] || 0) }; }).filter(x => x.n || x.id) });
     }
     if (q.action === 'addTeacher') {
       const name = clean_(q.name, 120).replace(/\s+/g, ' '), id = normId_(q.id), sb = clean_(q.sb, 80);
@@ -347,6 +366,15 @@ function doPost(e) {
         T.getRange(n + 1, 2).setNumberFormat('@');
         T.getRange(n + 1, 1, 1, 4).setValues([[name, id, sb, 'نعم']]);
       } finally { lock.releaseLock(); }
+      return out({ ok: true });
+    }
+    if (q.action === 'note') {
+      const sh = ss.getSheetByName(role_(q.u === 's' ? 's' : 't').log), r = +q.r;
+      if (!sh || !(r >= 2 && r <= sh.getLastRow())) return out({ ok: false, error: 'الملف غير موجود في السجل' });
+      if (sh.getRange(r, 9).getDisplayValue() !== q.url) return out({ ok: false, error: 'تغيّر السجل، حدّث الصفحة وحاول مرة أخرى' });
+      noteHead_(sh);
+      const t = clean_(q.text, 1000);
+      sh.getRange(r, 10, 1, 3).setValues([[t, t ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') : '', t ? 'جديدة' : '']]);
       return out({ ok: true });
     }
     if (q.action === 'deleteFile') {
@@ -458,6 +486,7 @@ function myEdit(tok, r, url, title, desc) {
       } catch (e) {}
     }
     o.sh.getRange(o.r, 5, 1, 3).setValues([[title, desc, nm]]);
+    noteDone_(o.sh, o.r);
   } finally { lock.releaseLock(); }
   return { ok: true, recent: recent_(s.r, s.id) };
 }
@@ -475,7 +504,12 @@ function myMove(tok, r, url, kindKey) {
       f.moveTo(sub_(personFolder_(s), kind));
     }
     o.sh.getRange(o.r, 4).setValue(kind);
+    noteDone_(o.sh, o.r);
   } finally { lock.releaseLock(); }
   try { CacheService.getScriptCache().remove('lb2'); } catch (e) {}
   return { ok: true, recent: recent_(s.r, s.id) };
+}
+
+function noteDone_(sh, r) {
+  try { if (sh.getRange(r, 10).getDisplayValue()) sh.getRange(r, 12).setValue('عدّلها المعلم ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')); } catch (e) {}
 }
