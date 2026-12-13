@@ -258,3 +258,46 @@ function recent_(r, id) {
     return out;
   } catch (e) { return []; }
 }
+
+/* ========== الملخص اليومي بالبريد ========== */
+// شغّل الدالة setupDailyDigest مرة واحدة من المحرر لتفعيل الملخص اليومي (الساعة 8 مساءً بتوقيت الرياض)
+const DIGEST_HOUR = 20;
+const DIGEST_TO = ''; // اتركه فارغاً ليصل إلى بريد صاحب الحساب
+
+function setupDailyDigest() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailyDigest') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dailyDigest').timeBased().everyDays(1).atHour(DIGEST_HOUR).inTimezone(CFG.TZ).create();
+  const P = PropertiesService.getScriptProperties(), ss = ss_();
+  ['t', 's'].forEach(r => { const sh = ss.getSheetByName(role_(r).log); P.setProperty('DG_' + r, String(sh ? sh.getLastRow() : 1)); });
+  Logger.log('✅ تم تفعيل الملخص اليومي، يصل إلى: ' + (DIGEST_TO || Session.getEffectiveUser().getEmail()));
+}
+
+function dailyDigest() {
+  const P = PropertiesService.getScriptProperties(), ss = ss_();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let total = 0, body = '';
+  ['t', 's'].forEach(r => {
+    const R = role_(r), sh = ss.getSheetByName(R.log);
+    if (!sh) return;
+    const last = sh.getLastRow(), from = Math.max(2, (+P.getProperty('DG_' + r) || 1) + 1);
+    P.setProperty('DG_' + r, String(last));
+    if (last < from) return;
+    const v = sh.getRange(from, 1, last - from + 1, 9).getDisplayValues();
+    total += v.length;
+    body += '<h3 style="color:#0f5e57;margin:18px 0 6px">' + esc(R.title) + ' (' + v.length + ')</h3>' +
+      '<table style="border-collapse:collapse;width:100%;font-size:13px" dir="rtl"><tr style="background:#0f5e57;color:#fff">' +
+      ['الوقت', 'الاسم', 'النوع', 'العنوان', 'الملف'].map(h => '<th style="padding:6px;border:1px solid #cfdcd9">' + h + '</th>').join('') + '</tr>' +
+      v.map(x => '<tr>' + [x[0].slice(11) || x[0], x[1], x[3], x[4]].map(c => '<td style="padding:6px;border:1px solid #cfdcd9">' + esc(c) + '</td>').join('') +
+        '<td style="padding:6px;border:1px solid #cfdcd9"><a href="' + esc(x[8]) + '">فتح</a></td></tr>').join('') + '</table>';
+  });
+  if (!total) return;
+  const day = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd');
+  MailApp.sendEmail({
+    to: DIGEST_TO || Session.getEffectiveUser().getEmail(),
+    subject: 'الملخص اليومي لبوابة الرفع والتحميل (' + day + ') — الملفات الجديدة: ' + total,
+    htmlBody: '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;color:#1d2b2a"><h2 style="color:#0f5e57;margin:0">' + esc(CFG.SCHOOL) + '</h2>' +
+      '<p>عدد الملفات المرفوعة منذ آخر ملخص: <b>' + total + '</b></p>' + body +
+      '<p style="margin-top:16px"><a href="' + root_().getUrl() + '">فتح مجلد البوابة في Drive</a> • <a href="' + ss.getUrl() + '">فتح سجل الرفع</a></p></div>',
+    name: 'بوابة الرفع والتحميل'
+  });
+}
