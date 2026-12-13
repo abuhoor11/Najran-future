@@ -72,7 +72,17 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .ok{text-align:center;padding:30px 18px}
 .ok .c{width:84px;height:84px;border-radius:50%;background:#e3f3ef;color:var(--g);font-size:44px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .rec{list-style:none;padding:0;margin:8px 0 0}
-.rec li{border-bottom:1px solid #edf2f1;padding:9px 0;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.rec li{border-bottom:1px solid #edf2f1;padding:9px 0;font-size:14px}
+.rec .rt{display:flex;justify-content:space-between;gap:10px}
+.rec .ra{display:flex;gap:8px;margin-top:6px}
+.rec .ra button{border:1px solid var(--ln);background:#fff;color:var(--g);border-radius:9px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rec .ra button.dl{color:var(--red);border-color:#f3c9c4}
+.rec .ra button.sv{background:var(--g);color:#fff;border-color:var(--g)}
+.rec .rx input,.rec .rx textarea{margin-top:8px;font-size:15px;padding:9px 11px}
+.rec .rx textarea{min-height:70px}
+.rec .mv{display:grid;gap:6px;margin-top:6px}
+.rec .mv button{border:1px solid var(--ln);background:#f8fbfa;border-radius:10px;padding:9px;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;text-align:start}
+.rec .cf{margin-top:8px;font-size:13.5px;color:var(--red)}
 .rec li:last-child{border:0}
 .rec small{color:var(--mut);white-space:nowrap;font-size:12px}
 .tag{font-size:11.5px;border-radius:10px;padding:2px 8px;margin-inline-start:6px;background:#eaf2f0;color:var(--g)}
@@ -205,9 +215,23 @@ function login(){
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
 function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
-function renderRec(a){
-  $('recL').innerHTML=a.length?a.map(function(x){return '<li><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
+var REC=[];
+function renderRec(a){REC=a||[];
+  $('recL').innerHTML=REC.length?REC.map(function(x,i){var own=!CF.open&&x.r&&x.u;
+    return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+
+    (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
+function recEdit(i){var x=REC[i],b=$('rx'+i);if(!x)return;
+  b.innerHTML='<input id="re_t'+i+'" type="text" maxlength="120" value="'+esc(x.t)+'"><textarea id="re_d'+i+'" maxlength="2000" placeholder="الشرح (اختياري)">'+esc(x.ds||'')+'</textarea><div class="ra"><button class="sv" onclick="recSave('+i+',this)">💾 حفظ</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
+function recSave(i,btn){var x=REC[i],t=$('re_t'+i).value.trim(),d=$('re_d'+i).value.trim();if(!t){$('re_e'+i).textContent='اكتب العنوان.';return}
+  btn.disabled=true;btn.textContent='⏳';run('myEdit',TOK,x.r,x.u,t,d).then(function(r){renderRec(r.recent)}).catch(function(e){btn.disabled=false;btn.textContent='💾 حفظ';$('re_e'+i).textContent=emsg(e)})}
+function recMove(i){var x=REC[i],b=$('rx'+i);if(!x)return;
+  b.innerHTML='<div class="cf" style="color:var(--g)">انقل «'+esc(x.t)+'» إلى:</div><div class="mv">'+CF.tiles.filter(function(t){return t[2]!==x.k}).map(function(t){return '<button onclick="recMoveGo('+i+',\''+t[0]+'\',this)">'+t[1]+' '+esc(t[2])+'</button>'}).join('')+'</div><div class="ra"><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
+function recMoveGo(i,k,btn){var x=REC[i];[].forEach.call(btn.parentNode.querySelectorAll('button'),function(b){b.disabled=true});btn.textContent='⏳ جارٍ النقل';
+  run('myMove',TOK,x.r,x.u,k).then(function(r){renderRec(r.recent)}).catch(function(e){[].forEach.call(btn.parentNode.querySelectorAll('button'),function(b){b.disabled=false});btn.textContent=KI[k]+' '+KN[k];$('re_e'+i).textContent=emsg(e)})}
+function recDel(i){var x=REC[i],b=$('rx'+i);if(!x)return;
+  b.innerHTML='<div class="cf">حذف «'+esc(x.t)+'»؟ سيُحذف من مجلدك ولا يظهر في سجل المدرسة.</div><div class="ra"><button class="dl" onclick="recDelGo('+i+',this)">نعم، احذف</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
+function recDelGo(i,btn){var x=REC[i];btn.disabled=true;btn.textContent='⏳';run('myDelete',TOK,x.r,x.u).then(function(r){renderRec(r.recent);try{loadLB()}catch(e){}}).catch(function(e){btn.disabled=false;btn.textContent='نعم، احذف';$('re_e'+i).textContent=emsg(e)})}
 function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','')+'</button>'}).join('')}
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}

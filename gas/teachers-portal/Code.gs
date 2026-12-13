@@ -251,10 +251,10 @@ function recent_(r, id) {
     const n = sh.getLastRow();
     if (n < 2) return [];
     const k = Math.min(400, n - 1);
-    const v = sh.getRange(n - k + 1, 1, k, 7).getDisplayValues();
+    const v = sh.getRange(n - k + 1, 1, k, 9).getDisplayValues();
     const out = [];
     for (let j = v.length - 1; j >= 0 && out.length < 12; j--) {
-      if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], f: v[j][6] });
+      if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], ds: v[j][5], f: v[j][6], u: v[j][8], r: n - k + 1 + j });
     }
     return out;
   } catch (e) { return []; }
@@ -412,4 +412,68 @@ function leaderboard() {
   const res = { ok: true, list: out, since: snap.at };
   C.put('lb2', JSON.stringify(res), 120);
   return res;
+}
+
+
+/* ========== تعديل وحذف المعلم لملفاته ========== */
+function ownRow_(s, r, url) {
+  if (role_(s.r).open) throw new Error('غير مسموح.');
+  const sh = ss_().getSheetByName(role_(s.r).log);
+  r = +r;
+  if (!sh || !(r >= 2 && r <= sh.getLastRow())) throw new Error('الملف غير موجود، حدّث الصفحة.');
+  const v = sh.getRange(r, 1, 1, 9).getDisplayValues()[0];
+  if (normId_(v[2]) !== s.id || v[8] !== url) throw new Error('تغيّر السجل، حدّث الصفحة وحاول مرة أخرى.');
+  const m = url.match(/\/d\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/);
+  return { sh: sh, r: r, v: v, fid: m ? m[1] : '' };
+}
+
+function myDelete(tok, r, url) {
+  const s = sess_(tok), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const o = ownRow_(s, r, url);
+    if (o.fid) { try { DriveApp.getFileById(o.fid).setTrashed(true); } catch (e) {} }
+    o.sh.deleteRow(o.r);
+  } finally { lock.releaseLock(); }
+  try { CacheService.getScriptCache().remove('lb2'); } catch (e) {}
+  return { ok: true, recent: recent_(s.r, s.id) };
+}
+
+function myEdit(tok, r, url, title, desc) {
+  const s = sess_(tok);
+  title = clean_(title, 120); desc = clean_(desc, 2000);
+  if (!title) throw new Error('اكتب العنوان.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const o = ownRow_(s, r, url);
+    let nm = o.v[6];
+    if (o.fid) {
+      try {
+        const f = DriveApp.getFileById(o.fid);
+        const ext = (nm.match(/\.[a-z0-9]+$/i) || [''])[0], stamp = (nm.match(/^\d{4}-\d{2}-\d{2} \d{4}/) || [''])[0];
+        const part = (nm.match(/ \(\d+ من \d+\)(?=\.[a-z0-9]+$)/) || [''])[0];
+        nm = (stamp ? stamp + ' - ' : '') + safeName_(title) + part + ext;
+        f.setName(nm); f.setDescription(desc ? title + '\n\n' + desc : title);
+      } catch (e) {}
+    }
+    o.sh.getRange(o.r, 5, 1, 3).setValues([[title, desc, nm]]);
+  } finally { lock.releaseLock(); }
+  return { ok: true, recent: recent_(s.r, s.id) };
+}
+
+function myMove(tok, r, url, kindKey) {
+  const s = sess_(tok), R = role_(s.r), kind = R.kinds[kindKey];
+  if (!kind) throw new Error('اختر القسم.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const o = ownRow_(s, r, url);
+    if (o.v[3] === kind) return { ok: true, recent: recent_(s.r, s.id) };
+    if (o.fid) {
+      const f = DriveApp.getFileById(o.fid);
+      if ((kindKey === 'ach' || kindKey === 'crt') && f.getMimeType() !== 'application/pdf') throw new Error(kind + ' يقبل ملفات PDF فقط.');
+      f.moveTo(sub_(personFolder_(s), kind));
+    }
+    o.sh.getRange(o.r, 4).setValue(kind);
+  } finally { lock.releaseLock(); }
+  try { CacheService.getScriptCache().remove('lb2'); } catch (e) {}
+  return { ok: true, recent: recent_(s.r, s.id) };
 }
