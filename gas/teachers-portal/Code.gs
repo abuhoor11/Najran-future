@@ -301,3 +301,58 @@ function dailyDigest() {
     name: 'بوابة الرفع والتحميل'
   });
 }
+
+/* ========== واجهة إدارة للموقع (محمية بمفتاح) ========== */
+// شغّل showAdminKey مرة واحدة من المحرر لإظهار المفتاح، ثم ضعه في إعدادات البوابة داخل موقع المدرسة
+function showAdminKey() {
+  const P = PropertiesService.getScriptProperties();
+  let k = P.getProperty('ADMIN_KEY');
+  if (!k) { k = Utilities.getUuid().replace(/-/g, ''); P.setProperty('ADMIN_KEY', k); }
+  Logger.log('ADMIN_KEY=' + k);
+  return k;
+}
+
+function doPost(e) {
+  const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  try {
+    const q = JSON.parse(e && e.postData && e.postData.contents || '{}');
+    const K = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+    if (!K || q.key !== K) return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' });
+    const ss = ss_(), T = ss.getSheetByName(role_('t').sheet);
+    if (q.action === 'stats') {
+      const res = { ok: true };
+      ['t', 's'].forEach(r => {
+        const sh = ss.getSheetByName(role_(r).log), n = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
+        const k = Math.min(15, n);
+        res[r] = { n: n, recent: k ? sh.getRange(n - k + 2, 1, k, 9).getDisplayValues().reverse() : [] };
+      });
+      return out(res);
+    }
+    if (q.action === 'teachers') {
+      const n = T.getLastRow();
+      const v = n > 1 ? T.getRange(2, 1, n - 1, 4).getDisplayValues() : [];
+      return out({ ok: true, rows: v.map((x, i) => ({ r: i + 2, n: x[0], id: normId_(x[1]), sb: x[2], on: !/^\s*لا\s*$/.test(x[3]) })).filter(x => x.n || x.id) });
+    }
+    if (q.action === 'addTeacher') {
+      const name = clean_(q.name, 120).replace(/\s+/g, ' '), id = normId_(q.id), sb = clean_(q.sb, 80);
+      if (name.split(' ').length < 2) return out({ ok: false, error: 'اكتب اسم المعلم (الاسم الأول واسم الأب على الأقل).' });
+      if (!/^[12]\d{9}$/.test(id)) return out({ ok: false, error: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' });
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const n = T.getLastRow();
+        const ids = n > 1 ? T.getRange(2, 2, n - 1, 1).getDisplayValues().map(x => normId_(x[0])) : [];
+        if (ids.indexOf(id) >= 0) return out({ ok: false, error: 'هذا الرقم مسجّل مسبقاً.' });
+        T.getRange(n + 1, 2).setNumberFormat('@');
+        T.getRange(n + 1, 1, 1, 4).setValues([[name, id, sb, 'نعم']]);
+      } finally { lock.releaseLock(); }
+      return out({ ok: true });
+    }
+    if (q.action === 'setActive') {
+      const r = +q.r;
+      if (!(r >= 2 && r <= T.getLastRow())) return out({ ok: false, error: 'صف غير صحيح' });
+      T.getRange(r, 4).setValue(q.on ? 'نعم' : 'لا');
+      return out({ ok: true });
+    }
+    return out({ ok: false, error: 'طلب غير معروف' });
+  } catch (err) { return out({ ok: false, error: String(err && err.message || err) }); }
+}
