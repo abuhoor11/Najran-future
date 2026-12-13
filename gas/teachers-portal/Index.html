@@ -109,6 +109,12 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .lr .nm{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lr .tr{grid-column:2/4;height:9px;background:#edf3f1;border-radius:6px;overflow:hidden}
 .lr .br{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#137a70,#2bb3a3);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.lr .sg{grid-column:2/4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:3px}
+.lr .sb{height:4px;background:#edf3f1;border-radius:3px;overflow:hidden}
+.lr .sb i{display:block;height:100%;width:0;border-radius:3px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.lr .sb .c0{background:#137a70}.lr .sb .c1{background:#c8a24a}.lr .sb .c2{background:#3f6f9e}.lr .sb .c3{background:#7c5aa6}
+.lb .lgd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut);margin-bottom:8px}
+.lb .lgd i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
 .lr.lt .br{background:linear-gradient(90deg,#c8a24a,#e9c86b)}
 .lr .vl{font-size:12.5px;white-space:nowrap;display:flex;align-items:center;gap:6px;direction:rtl}
 .lr .vl b{font-size:14px;color:var(--ink)}
@@ -328,10 +334,10 @@ function send(){
 if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}else
 function loadLB(){if(CF.open)return;run('leaderboard').then(function(r){if(!r||!r.ok||!r.list||!r.list.length)return;var L=r.list,md=['🥇','🥈','🥉'];
   var el=$('lb');el.classList.remove('hide');
-  el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">ارفع ملفاتك وتقدّم في الترتيب</div>'+
+  el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">ارفع ملفاتك وتقدّم في الترتيب</div><div class="lgd"><span><i style="background:#137a70"></i>ملف الإنجاز</span><span><i style="background:#c8a24a"></i>أوراق العمل والاختبارات</span><span><i style="background:#3f6f9e"></i>أعمال الطلاب</span><span><i style="background:#7c5aa6"></i>الدورات</span></div>'+
    L.map(function(p,i){var mv=p.mv>0?'<span class="up">▲</span>':p.mv<0?'<span class="dn">▼</span>':'<span class="eq">—</span>';
-    return '<div class="lr'+(p.r<=3&&p.z?' lt':'')+'"><div class="rk">'+(p.r<=3&&p.z?md[p.r-1]:p.r)+'</div><div class="nm">'+esc(p.n)+'</div><div class="vl">'+mv+'</div><div class="tr"><div class="br" data-w="'+(+p.w||0)+'"></div></div></div>'}).join('');
-  setTimeout(function(){[].forEach.call(el.querySelectorAll('.br'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},60);
+    return '<div class="lr'+(p.r<=3&&p.z?' lt':'')+'"><div class="rk">'+(p.r<=3&&p.z?md[p.r-1]:p.r)+'</div><div class="nm">'+esc(p.n)+'</div><div class="vl">'+mv+'</div><div class="tr"><div class="br" data-w="'+(+p.w||0)+'"></div></div><div class="sg">'+(p.s||[0,0,0,0]).map(function(v,j){return '<div class="sb"><i class="c'+j+'" data-w="'+(+v||0)+'"></i></div>'}).join('')+'</div></div>'}).join('');
+  setTimeout(function(){[].forEach.call(el.querySelectorAll('.br,.sb i'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},60);
  }).catch(function(){})}
 loadLB();setInterval(function(){if(!$('vLogin').classList.contains('hide'))loadLB()},120000);
 (function(){try{var s=JSON.parse(sessionStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();

@@ -375,13 +375,13 @@ function lbCompute_() {
   const nt = T.getLastRow(), nl = L ? L.getLastRow() : 1;
   const people = nt > 1 ? T.getRange(2, 1, nt - 1, 4).getDisplayValues()
     .filter(r => String(r[0]).trim() && !/^\s*لا\s*$/.test(r[3]))
-    .map(r => ({ n: String(r[0]).trim(), id: normId_(r[1]), c: 0, d: 0, a: 0 })) : [];
+    .map(r => ({ n: String(r[0]).trim(), id: normId_(r[1]), c: 0, d: 0, a: 0, k: {} })) : [];
   const by = {}; people.forEach(p => by[p.id] = p);
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP') || 'null');
   const since = snap ? snap.at : '9999';
   const ACH = role_('t').kinds.ach;
   if (nl > 1) L.getRange(2, 1, nl - 1, 4).getDisplayValues().forEach(r => {
-    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++;
+    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++; p.k[r[3]] = (p.k[r[3]] || 0) + 1;
   });
   people.sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ar'));
   people.forEach((p, i) => p.r = i + 1);
@@ -404,10 +404,12 @@ function leaderboard() {
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP'));
   // المؤشر: يكتمل عند 100 ملف، ولا يصل لنهايته إلا بعد رفع ملف الإنجاز
   const LB_FULL = 100, LB_CAP = 90;
+  // مؤشرات الأقسام: ملف الإنجاز 1، أوراق العمل 50، أعمال الطلاب 50، الدورات 20
+  const K = role_('t').kinds, SEG = [[K.ach, 1], [K.wrk, 50], [K.stw, 50], [K.crt, 20]];
   const out = lbCompute_().map(p => {
     let w = Math.min(100, Math.round(p.c / LB_FULL * 100));
     if (!p.a) w = Math.min(w, LB_CAP);
-    return { n: p.n, w: w, r: p.r, mv: p.c > 0 && snap.r[p.id] ? snap.r[p.id] - p.r : 0, z: p.c > 0 ? 1 : 0 };
+    return { n: p.n, w: w, s: SEG.map(x => Math.min(100, Math.round((p.k[x[0]] || 0) / x[1] * 100))), r: p.r, mv: p.c > 0 && snap.r[p.id] ? snap.r[p.id] - p.r : 0, z: p.c > 0 ? 1 : 0 };
   });
   const res = { ok: true, list: out, since: snap.at };
   C.put('lb2', JSON.stringify(res), 120);
