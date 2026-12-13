@@ -250,10 +250,10 @@ function recent_(r, id) {
     const sh = ss_().getSheetByName(role_(r).log);
     const n = sh.getLastRow();
     if (n < 2) return [];
-    const k = Math.min(400, n - 1);
+    const k = n - 1;
     const v = sh.getRange(n - k + 1, 1, k, 9).getDisplayValues();
     const out = [];
-    for (let j = v.length - 1; j >= 0 && out.length < 12; j--) {
+    for (let j = v.length - 1; j >= 0; j--) {
       if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], ds: v[j][5], f: v[j][6], u: v[j][8], r: n - k + 1 + j });
     }
     return out;

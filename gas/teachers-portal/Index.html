@@ -72,6 +72,14 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .ok{text-align:center;padding:30px 18px}
 .ok .c{width:84px;height:84px;border-radius:50%;background:#e3f3ef;color:var(--g);font-size:44px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .rec{list-style:none;padding:0;margin:8px 0 0}
+.recd{margin-top:14px;padding:0}
+.recd summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;font-weight:800;font-size:16px;color:var(--g)}
+.recd summary::-webkit-details-marker{display:none}
+.recd summary b{display:inline-block;min-width:26px;text-align:center;background:#eaf2f0;color:var(--g);border-radius:12px;padding:1px 9px;font-size:13px;margin-inline-start:6px}
+.recd .chev{width:32px;height:32px;border-radius:50%;background:#eaf2f0;display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .2s}
+.recd[open] .chev{transform:rotate(180deg)}
+.recd[open] summary{border-bottom:1px solid #edf2f1}
+.recd .rec{padding:0 18px 12px;max-height:60vh;overflow:auto}
 .rec li{border-bottom:1px solid #edf2f1;padding:9px 0;font-size:14px}
 .rec .rt{display:flex;justify-content:space-between;gap:10px}
 .rec .ra{display:flex;gap:8px;margin-top:6px}
@@ -137,10 +145,10 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
       <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" id="bOut" onclick="logout()">خروج</button></div>
     </div>
     <div class="tiles" id="tiles"></div>
-    <div class="card" id="recC" style="margin-top:14px">
-      <h2 style="font-size:16px">آخر ما رفعته</h2>
+    <details class="card recd" id="recC">
+      <summary><span class="sm">📂 جميع ملفاتي <b id="recN"></b></span><span class="chev">▾</span></summary>
       <ul class="rec" id="recL"></ul>
-    </div>
+    </details>
   </section>
 
   <!-- ٣) نموذج الرفع -->
@@ -216,7 +224,7 @@ function login(){
 }
 function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
 var REC=[];
-function renderRec(a){REC=a||[];
+function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
   $('recL').innerHTML=REC.length?REC.map(function(x,i){var own=!CF.open&&x.r&&x.u;
     return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+
     (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
