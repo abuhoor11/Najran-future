@@ -240,6 +240,7 @@ function upload(tok, meta, f) {
       Math.round(bytes.length / 1024), file.getUrl()
     ]);
   } catch (e) { /* السجل اختياري؛ الملف محفوظ */ }
+  try { CacheService.getScriptCache().remove('lb'); } catch (e) {}
   return { ok: true, name: nm };
 }
 
@@ -365,4 +366,27 @@ function doPost(e) {
     }
     return out({ ok: false, error: 'طلب غير معروف' });
   } catch (err) { return out({ ok: false, error: String(err && err.message || err) }); }
+}
+
+/* ========== لوحة إنجاز المعلمين (تظهر في واجهة بوابة المعلمين) ========== */
+function leaderboard() {
+  const C = CacheService.getScriptCache(), hit = C.get('lb');
+  if (hit) return JSON.parse(hit);
+  const ss = ss_(), T = ss.getSheetByName(role_('t').sheet), L = ss.getSheetByName(role_('t').log);
+  const nt = T.getLastRow(), nl = L ? L.getLastRow() : 1;
+  const people = nt > 1 ? T.getRange(2, 1, nt - 1, 4).getDisplayValues()
+    .filter(r => String(r[0]).trim() && !/^\s*لا\s*$/.test(r[3]))
+    .map(r => ({ n: String(r[0]).trim(), id: normId_(r[1]), c: 0, d: 0 })) : [];
+  const by = {}; people.forEach(p => by[p.id] = p);
+  const cut = Utilities.formatDate(new Date(Date.now() - 24 * 3600 * 1000), CFG.TZ, 'yyyy-MM-dd HH:mm');
+  if (nl > 1) L.getRange(2, 1, nl - 1, 3).getDisplayValues().forEach(r => {
+    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > cut) p.d++;
+  });
+  const rank = (arr, key) => { const s = arr.slice().sort((a, b) => key(b) - key(a) || a.n.localeCompare(b.n, 'ar')); const m = {}; s.forEach((p, i) => m[p.id] = i + 1); return m; };
+  const now = rank(people, p => p.c), before = rank(people, p => p.c - p.d);
+  const out = people.map(p => ({ n: p.n, c: p.c, d: p.d, mv: before[p.id] - now[p.id], r: now[p.id] }))
+    .sort((a, b) => a.r - b.r);
+  const res = { ok: true, list: out, at: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') };
+  C.put('lb', JSON.stringify(res), 120);
+  return res;
 }
