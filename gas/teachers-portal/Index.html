@@ -50,6 +50,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .t2{background:linear-gradient(150deg,#c8a24a,#9c7a2c)}
 .t3{background:linear-gradient(150deg,#3f6f9e,#274b70)}
 .tile.w{grid-column:1/-1}
+.t4{background:linear-gradient(150deg,#7c5aa6,#523a78)}
 .back{background:none;border:0;color:var(--g);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0;margin-bottom:10px}
 .kd{display:inline-block;background:#eaf2f0;color:var(--g);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -175,7 +176,7 @@ var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
 var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
  t:{ttl:'بوابة <span>شواهد وإنجاز</span> المعلمين',doc:'بوابة شواهد وإنجاز المعلمين',hi:'مرحباً أ. ',who:'معلم',
-    tiles:[['ach','🏆','ملف الإنجاز','أوراق ملف الإنجاز الخاص بك','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3']]},
+    tiles:[['ach','🏆','ملف الإنجاز','أوراق ملف الإنجاز الخاص بك','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w']]},
  s:{ttl:'بوابة <span>إنجاز وبحوث</span> الطلاب',doc:'بوابة إنجاز وبحوث الطلاب',hi:'مرحباً بك',who:'طالب',open:1,
     tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3']]}
 }[ROLE];
@@ -205,13 +206,13 @@ function login(){
 }
 function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
 function renderRec(a){
-  $('recL').innerHTML=a.length?a.map(function(x){return '<li><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
+  $('recL').innerHTML=a.length?a.map(function(x){return '<li><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
 function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','')+'</button>'}).join('')}
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){guest();return}TOK='';try{sessionStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
-function openForm(k){KIND=k;var po=(k==='ach');
+function openForm(k){KIND=k;var po=(k==='ach'||k==='crt');
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
@@ -222,7 +223,7 @@ function addFiles(list){
   [].forEach.call(list,function(f){
     var t=(f.type||'').toLowerCase(),isP=t==='application/pdf'||/\.pdf$/i.test(f.name),isI=t.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
     if(!isP&&!isI){bad.push(f.name+' (نوع غير مسموح)');return}
-    if(KIND==='ach'&&!isP){bad.push(f.name+' (ملف الإنجاز يقبل PDF فقط)');return}
+    if((KIND==='ach'||KIND==='crt')&&!isP){bad.push(f.name+' (هذا القسم يقبل PDF فقط)');return}
     if(isP&&f.size>MAXB){bad.push(f.name+' (أكبر من 10 م.ب)');return}
     if(FILES.length>=20){bad.push(f.name+' (الحد 20 ملفاً في المرة)');return}
     var o={f:f,pdf:isP,st:'',url:isI?URL.createObjectURL(f):''};FILES.push(o);

@@ -18,7 +18,7 @@ const CFG = {
   ROLES: {
     t: { title: 'بوابة شواهد وإنجاز المعلمين', sheet: 'المعلمون', log: 'سجل رفع المعلمين', folder: 'المعلمون',
          head: ['اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
-         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية' } },
+         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية', crt: 'شهادات الدورات التدريبية والتطويرية' } },
     s: { title: 'بوابة إنجاز وبحوث الطلاب', open: true, log: 'سجل رفع الطلاب', folder: 'الطلاب',
          head: ['اسم الطالب'],
          grades: ['الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'],
@@ -216,7 +216,7 @@ function upload(tok, meta, f) {
   if (!f || !f.data) throw new Error('لم يصل الملف.');
   const mime = String(f.mime || '').toLowerCase();
   if (CFG.TYPES.indexOf(mime) < 0) throw new Error('نوع الملف غير مسموح. المسموح: PDF أو صورة.');
-  if (meta.kind === 'ach' && mime !== 'application/pdf') throw new Error('ملف الإنجاز يقبل ملفات PDF فقط.');
+  if ((meta.kind === 'ach' || meta.kind === 'crt') && mime !== 'application/pdf') throw new Error(kind + ' يقبل ملفات PDF فقط.');
   const bytes = Utilities.base64Decode(String(f.data));
   if (!bytes.length) throw new Error('الملف فارغ.');
   if (bytes.length > CFG.MAX_MB * 1048576) throw new Error('حجم الملف أكبر من ' + CFG.MAX_MB + ' ميجابايت.');
@@ -402,8 +402,8 @@ function leaderboard() {
   if (hit) return JSON.parse(hit);
   if (!PropertiesService.getScriptProperties().getProperty('LB_SNAP')) resetLeaderboard();
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP'));
-  // المؤشر: يكتمل عند 50 ملفاً، ولا يصل لنهايته إلا بعد رفع ملف الإنجاز
-  const LB_FULL = 50, LB_CAP = 90;
+  // المؤشر: يكتمل عند 100 ملف، ولا يصل لنهايته إلا بعد رفع ملف الإنجاز
+  const LB_FULL = 100, LB_CAP = 90;
   const out = lbCompute_().map(p => {
     let w = Math.min(100, Math.round(p.c / LB_FULL * 100));
     if (!p.a) w = Math.min(w, LB_CAP);
