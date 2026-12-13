@@ -646,7 +646,7 @@ function esPrev(){const h=$("esrep");if(!h)return;const m=opMeas("esmeas"),n=esP
 function ESM(ed){ESED=ed;setTimeout(esPrev,0);esWarm();setTimeout(esRestore,50);return `<div class="card" style="--c:#1e7f7a">${ENTP("esent","إدخال بيانات استئذان الموظفين",ed?`<div id="esent">${ESENT()}</div>`:"")}${ENTD("eslist","السجلات المحفوظة",`<div id="eslist">${ESLIST()}</div>`)}</div><div class="card"><div class="row" style="justify-content:space-between"><h4 style="margin:0">سجل استئذان الموظفين</h4><span><button class="g" onclick="esPrint(0)">🖨 طباعة</button> <button onclick="esPrint(1)">⬇ تحميل PDF</button> <button onclick="esWord()">📄 تحميل Word</button></span></div><div id="esrep" class="rp" style="margin-top:10px;background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
 function ESB(i){const r=rl(cur);return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${["ملفات السجل",cur=="edu"&&i==0?"إدخال بيانات الاستئذان":"إدخال البيانات"].map((t,n)=>`<button type="button" onclick="setEsub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==ESUB?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join("")}</div>`}
 const EVO=(c,i)=>!!(GMC[c+i]&&GMC[c+i].E);
-function ESB2(i){const r=rl(cur);return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${["📝 إدخال البيانات",GMC[cur+i]&&GMC[cur+i].R?"📎 السجلات والشواهد":"📎 الشواهد"].map((t,n)=>`<button type="button" onclick="setEsub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==ESUB?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join("")}</div>`}
+function ESB2(i){const r=rl(cur);return `<div class="sub" style="display:flex;gap:8px;margin:8px 0">${[GMC[cur+i]&&GMC[cur+i].EL||"📝 إدخال البيانات",GMC[cur+i]&&GMC[cur+i].R?"📎 السجلات والشواهد":"📎 الشواهد"].map((t,n)=>`<button type="button" onclick="setEsub(${n})" style="flex:1;padding:11px 8px;border-radius:10px;border:2px solid ${r.c};font:inherit;font-weight:700;cursor:pointer;${n==ESUB?`background:${r.c};color:#fff`:`background:#fff;color:${r.c}`}">${t}</button>`).join("")}</div>`}
 const MOBL=()=>{try{return matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,screen.width)<720}catch(e){return false}};
 function setEsub(n){ESUB=n;rec(openR,undefined,1)}
 function esRef(){esWarm();if($("esent"))$("esent").innerHTML=ESENT();if($("eslist"))$("eslist").innerHTML=ESLIST();esPrev()}
@@ -822,6 +822,14 @@ act2:{t:"سجل المسابقات",f:"المسابقات.pdf",c:[
  {k:"l",t:"المستوى",ty:"pick",ic:"🏁",w:10,o:["المدرسة","المحافظة","الإدارة","المنطقة","وطني","إقليمي","دولي"]},DT(),DY(),
  {k:"s",t:"اسم الطالب / الفريق",ty:"text",ic:"👤",req:1,w:15},
  {k:"r",t:"النتيجة",ty:"pick",ic:"🥇",w:11,oth:1,o:["مشاركة","قيد التحكيم","تصفيات أولى","المركز الأول","المركز الثاني","المركز الثالث","فائز بشهادة تقدير","لم يتأهل"]},NT()]},
+act3:{t:"سجل المشاركات",f:"المشاركات.pdf",EL:"📝 إدخال إلكتروني",c:[
+ {k:"n",t:"الفعالية / المشاركة",ty:"pick",ic:"🎖️",req:1,w:15,oth:1,o:["# وطنية ودينية","اليوم الوطني السعودي","يوم التأسيس","يوم العلم","فعاليات رمضان","# تعليمية وعلمية","أسبوع الموهبة والإبداع","معرض علمي","ملتقى طلابي","ورشة عمل","مؤتمر أو ندوة","# ثقافية وفنية","أمسية ثقافية","معرض فني","مسرحية أو عرض","اليوم العالمي للغة العربية","# مجتمعية وتطوعية","حملة تطوعية","مبادرة مجتمعية","زيارة ميدانية","# صحية وبيئية","اليوم العالمي للصحة","أسبوع البيئة","حملة توعوية","# رياضية","بطولة رياضية","اليوم الرياضي"]},
+ {k:"l",t:"المستوى",ty:"pick",ic:"🏁",w:8,o:["المدرسة","المحافظة","الإدارة","المنطقة","وطني","إقليمي","دولي"]},DT(10),DY(),
+ {k:"j",t:"الجهة المنظمة",ty:"pick",ic:"🏛️",w:10,oth:1,o:["المدرسة","إدارة التعليم","وزارة التعليم","جامعة نجران","جهة حكومية","جمعية أو جهة مجتمعية","القطاع الخاص"]},
+ {k:"s",t:"اسم الطالب / الفريق",ty:"text",ic:"👤",req:1,w:12},
+ {k:"c",t:"الصف",ty:"pick",ic:"🎓",w:8,o:[...GCL,"عدة صفوف"]},
+ {k:"p",t:"نوع المشاركة",ty:"multi",ic:"🎯",w:12,oth:1,o:["تمثيل المدرسة","تنظيم وإعداد","تقديم فقرة أو عرض","إلقاء","عمل فني","بحث أو مشروع","مشاركة تطوعية","حضور وتغطية"]},
+ {k:"r",t:"النتيجة / الأثر",ty:"pick",ic:"🥇",w:9,oth:1,o:["مشاركة","شهادة شكر","تكريم","مركز متقدم","تغطية إعلامية","قيد التنفيذ"]},NT()]},
 act6:{t:"سجل الرحلات والزيارات المدرسية",f:"الرحلات والزيارات.pdf",c:[
  {k:"n",t:"الجهة / الوجهة",ty:"pick",ic:"📍",req:1,w:15,oth:1,o:["# تعليمية","جامعة نجران","كلية تقنية","مركز علمي أو معرض","مكتبة عامة","# مهنية ومجتمعية","جهة صناعية","مستشفى أو مركز صحي","جهة حكومية","الدفاع المدني","# ثقافية وسياحية","متحف","موقع أثري (الأخدود)","موقع تراثي","# ترفيهية","منتزه أو رحلة برية","رحلة ترفيهية"]},
  {k:"p",t:"نوع الزيارة",ty:"pick",ic:"🚌",w:14,oth:1,o:["زيارة تعليمية","زيارة مهنية","زيارة ثقافية","رحلة ترفيهية","زيارة مجتمعية","زيارة استقبال"]},DT(),DY(),
@@ -840,7 +848,7 @@ sec3:{t:"سجل أعمال الصيانة الوقائية والعلاجية",f
  {k:"e",t:"الجهة المنفذة",ty:"pick",ic:"🏗️",w:13,oth:1,o:["مالك المبنى","الصيانة المدرسية","الصندوق المدرسي","الدفاع المدني","شركة متعاقد معها","إدارة التعليم","المشغّل","متبرع أو شريك"]},
  {k:"s",t:"حالة العمل",ty:"pick",ic:"🚦",req:1,w:11,o:["مرفوع للجهة","قيد التنفيذ","تم الإصلاح","مؤجل","متعذر"]},NT()]}
 });
-["gui3","gui5","gui6","gui7","gui8","gui10","gui11","gui2","hlt0","hlt4","hlt5","act1","act2","act6","sec4","sec3"].forEach(k=>{GMC[k].E=1;GMC[k].c.forEach(c=>{if(c.ty=="pick")c.oth=1})})}
+["gui3","gui5","gui6","gui7","gui8","gui10","gui11","gui2","hlt0","hlt4","hlt5","act1","act2","act3","act6","sec4","sec3"].forEach(k=>{GMC[k].E=1;GMC[k].c.forEach(c=>{if(c.ty=="pick")c.oth=1})})}
 /* ===== دفعة سجلات إدخال: التعليم والتعلم، الإثراء، النمو المهني، مدرستي، الموظفون، توزيع المنهج، الإذاعة، التطوع، برامج الموجه الصحي ===== */
 {const DT=(w,t)=>({k:"d",t:t||"التاريخ",ty:"date",ic:"📅",req:1,w:w||12}),DY=()=>({k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:7}),NT=()=>({k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:15}),
  ST=["منفذ","قيد التنفيذ","منفذ جزئيًا","لم يبدأ","مؤجل","ملغى"],
@@ -1005,6 +1013,7 @@ hlt5:["يوثّق هذا السجل حالات العيادة المدرسية �
 hlt3:["يوثّق هذا السجل برامج وأنشطة الموجه الصحي المنفذة وفئاتها وعدد المستفيدين منها.","مجتمع مدرسي واعٍ صحيًا يتفاعل مع برامج الوقاية.","توثيق البرامج الصحية وقياس الأثر ورفع الشواهد."],
 act1:["يوثّق هذا السجل المجالس الحوارية الطلابية: موضوعاتها ومشاركوها ومخرجاتها.","طلاب يمتلكون مهارة الحوار وإبداء الرأي باحترام.","تنظيم حوارات هادفة تنمّي التفكير والمسؤولية وتوثّق مخرجاتها."],
 act2:["يوثّق هذا السجل المسابقات التي شارك فيها الطلاب ومستوياتها ونتائجها.","مدرسة حاضنة للمواهب ومنافسة على المستويات المحلية والوطنية.","اكتشاف الموهوبين وتهيئتهم للمشاركة في المسابقات وتوثيق الإنجازات."],
+act3:["يوثّق هذا السجل مشاركات الطلاب في الفعاليات والمناسبات والأنشطة داخل المدرسة وخارجها: مستواها وجهتها المنظمة ونوع المشاركة ونتيجتها.","طلاب فاعلون يمثّلون مدرستهم ويشاركون مجتمعهم بثقة.","تشجيع مشاركات الطلاب وتوثيقها ورفع شواهدها وقياس أثرها."],
 act6:["يوثّق هذا السجل الرحلات والزيارات المدرسية ووجهاتها وأعداد الطلاب ومشرفيها وموافقات أولياء الأمور.","تعلّم يمتد خارج الفصل ويصل الطالب بمجتمعه.","تنظيم رحلات وزيارات آمنة هادفة وتوثيقها."],
 act5:["يوثّق هذا السجل الإذاعة المدرسية: الفصل المنفّذ وموضوعها وتنفيذها وتقييمها وتوصياتها.","إذاعة مدرسية تصنع قدوات وتنمّي مهارات الطلاب وقيمهم.","تنفيذ إذاعة صباحية هادفة ومتنوعة وتقييمها وتطويرها."],
 act4:["يوثّق هذا السجل فرص العمل التطوعي التي شارك فيها الطلاب وعدد المشاركين وساعاتهم.","جيل مبادر يخدم مجتمعه ويبني وطنه بالعطاء.","توفير فرص تطوعية نوعية وتوثيق مشاركات الطلاب وساعاتهم."],
@@ -2732,7 +2741,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b285";
+const BUILD="b286";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
