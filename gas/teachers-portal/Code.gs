@@ -343,7 +343,7 @@ function doPost(e) {
       const res = { ok: true };
       ['t', 's'].forEach(r => {
         const sh = ss.getSheetByName(role_(r).log), n = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
-        const k = Math.min(15, n);
+        const k = Math.min(3000, n);
         res[r] = { n: n, recent: k ? sh.getRange(n - k + 2, 1, k, 12).getDisplayValues().map((x, i) => x.slice(0, 9).concat([n - k + 2 + i, x[9], x[11]])).reverse() : [] };
       });
       return out(res);
