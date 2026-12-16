@@ -245,10 +245,10 @@ var CF={
  t:{ttl:'بوابة <span>شواهد وإنجاز</span> المعلمين',doc:'بوابة شواهد وإنجاز المعلمين',hi:'مرحباً أ. ',who:'معلم',
     tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6']]},
  s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك',who:'طالب',open:1,
-    tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي (PDF)','t5']]}
+    tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي','t5']]}
 }[ROLE];
 var KN={},KI={};CF.tiles.forEach(function(x){KN[x[0]]=x[2];KI[x[0]]=x[1]});
-var MAXB=10*1048576,PO=['ach','crt','lic','exc'],QT='',QTS=['القدرات العامة','التحصيل الدراسي'];
+var MAXB=10*1048576,PO=['ach','crt','lic'],QT='',QTS=['القدرات العامة','التحصيل الدراسي'];
 function renderQ(){$('fQ').innerHTML=QTS.map(function(x){return '<button type="button" class="'+(x===QT?'on':'')+'" onclick="QT=\''+x+'\';renderQ()">'+(x==='القدرات العامة'?'🧠 ':'📚 ')+x+'</button>'}).join('')}
 document.getElementById('ttl').innerHTML=CF.ttl;document.title=CF.doc;
 document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<button class="tile '+x[4]+'" onclick="openForm(\''+x[0]+'\')"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
@@ -324,7 +324,8 @@ function openForm(k){if(k==='req'){openReq();return}KIND=k;var po=PO.indexOf(k)>
   if(CF.open){var q=k==='qdr',x=k==='exc';QT='';renderQ();$('qdrF').classList.toggle('hide',!q);$('tBox').classList.toggle('hide',q);$('dBox').classList.add('hide');$('fD').value='';$('scBox').classList.toggle('hide',!q);if(q){var o='<option value="">اختر الدرجة (1 – 100)</option>';for(var d=1;d<=100;d++)o+='<option value="'+d+'">'+d+'</option>';$('fS').innerHTML=o}
     $('lN').innerHTML=(q?'اسم الطالب الرباعي':'اسم الطالب')+' <small>(مطلوب)</small>';$('fN').placeholder=q?'الاسم الرباعي':'الاسم الثلاثي';
     $('lT').textContent=x?'نوع العذر':'العنوان';$('tReq').textContent=x?'(مطلوب)':'(اختياري)';$('fT').placeholder=x?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مشاركة في مسابقة':'اكتب عنواناً واضحاً للملف';
-    $('attH').textContent=q?'(ملف النتيجة من موقع سديد — PDF أو صورة، مطلوب)':x?'(ملف العذر PDF فقط — مطلوب)':$('attH').textContent}$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
+    $('attH').textContent=q?'(ملف النتيجة من موقع سديد — PDF أو صورة، مطلوب)':x?'(ملف العذر PDF أو صورة — مطلوب)':$('attH').textContent;
+    var cam=x;$('camD').classList.toggle('hide',!cam);$('pick').style.gridTemplateColumns=cam?'':'1fr'}$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
 
 function addFiles(list){
   $('eUp').textContent='';var bad=[];
@@ -380,7 +381,7 @@ function send(){
   if(CF.open){try{sessionStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE,i:sid}))}catch(e){}}
   if(!title&&!CF.open){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
   var todo=FILES.filter(function(o){return o.st!=='ok'});
-  if(!todo.length){$('eUp').textContent=KIND==='qdr'?'أرفق ملف النتيجة من موقع سديد.':KIND==='exc'?'أرفق ملف العذر (PDF).':'أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
+  if(!todo.length){$('eUp').textContent=KIND==='qdr'?'أرفق ملف النتيجة من موقع سديد.':KIND==='exc'?'أرفق ملف العذر (PDF أو صورة).':'أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
   BUSY=true;var b=$('bUp');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الرفع';
   $('bar').style.display='block';var n=FILES.length,done=FILES.length-todo.length,fail=0;
   var bar=function(){$('bar').firstChild.style.width=Math.round(done/n*100)+'%'};bar();

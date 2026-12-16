@@ -172,7 +172,7 @@ function sniff_(bytes, mime) {
   if (mime === 'image/webp') return b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50;
   return true; // heic/heif
 }
-const PDF_ONLY_ = ['ach', 'crt', 'lic', 'exc'];
+const PDF_ONLY_ = ['ach', 'crt', 'lic'];
 const EXT_ = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
 
 /* ========== واجهات تُستدعى من الصفحة ========== */
