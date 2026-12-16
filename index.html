@@ -2318,10 +2318,13 @@ async function xcGdQr(){dcLoad();opDlg("باركود دليل الاختبارا
 async function gdDrive(){const st=$("gdds"),say=t=>{if(st)st.innerHTML=t},shr=!!($("gdshr")||{}).checked;
  try{say("⏳ جارٍ بناء الدليل...");const m=GM||(typeof claude!="undefined"&&claude.use?await to(claude.use("mcp"),12000):null);if(!m)throw new Error("الحفظ في Drive متاح فقط من صفحة Claude بعد الموافقة على الربط.");
   const R=await xcGdBuild(false);if(!R.n)throw new Error("لا توجد أوراق جاهزة في الدليل.");
-  const J=[];let i=0;for(const pg of R.out.children){say("⏳ تحويل الصفحة "+esAr(++i)+" من "+esAr(R.n));J.push(xcB64(await xcRaster(pg,794,1122,1.4,"image/jpeg",.8)))}
-  const by=xcPdfBytes(J,1,1.4);let b="";for(let k=0;k<by.length;k+=32768)b+=String.fromCharCode.apply(null,by.subarray(k,k+32768));const b64=btoa(b);
-  say("⏳ رفع الملف ("+esAr(Math.round(by.length/1048576))+" م.ب) إلى Drive...");
-  const r=await m.callTool("Google Drive","create_file",{title:"دليل الاختبارات - "+DC.gdy+(DC.gds?" - "+DC.gds:"")+".pdf",contentMimeType:"application/pdf",base64Content:b64,disableConversionToGoogleType:true},{cache:false}),p=(r&&r.payload)||r||{},id=p.id||p.fileId||(p.file&&p.file.id);
+  const T="دليل الاختبارات - "+DC.gdy+(DC.gds?" - "+DC.gds:"")+".pdf",att=[[1.2,.65],[.9,.5],[.7,.45]];let r,id,p,last="";
+  for(let a=0;a<att.length;a++){const sc=att[a][0],J=[];let i=0;for(const pg of R.out.children){say("⏳ تحويل الصفحة "+esAr(++i)+" من "+esAr(R.n)+(a?" (محاولة أصغر)":""));J.push(xcB64(await xcRaster(pg,794,1122,sc,"image/jpeg",att[a][1])))}
+   const by=xcPdfBytes(J,1,sc);let b="";for(let k=0;k<by.length;k+=32768)b+=String.fromCharCode.apply(null,by.subarray(k,k+32768));const b64=btoa(b);
+   say("⏳ رفع الملف ("+esAr((by.length/1048576).toFixed(1))+" م.ب) إلى Drive...");
+   try{r=await m.callTool("Google Drive","create_file",{title:T,contentMimeType:"application/pdf",base64Content:b64,disableConversionToGoogleType:true},{cache:false});p=(r&&r.payload)||r||{};id=p.id||p.fileId||(p.file&&p.file.id);if(id||p.viewUrl||p.webViewLink)break}
+   catch(e){last=((e&&(e.code||""))+" "+((e&&e.message)||e)+" "+JSON.stringify((e&&(e.details||e.data))||"")).slice(0,300);if(a==att.length-1)throw new Error(last)}}
+  p=p||{};
   let link=p.viewUrl||p.webViewLink||p.url||(id?"https://drive.google.com/file/d/"+id+"/view":"");if(!id&&!link)throw new Error("لم يُرجِع Drive رابط الملف.");
   if(shr&&id){say("⏳ ضبط المشاركة...");try{const s=await m.callTool("Google Drive","share_file",{fileId:id,role:"reader",permissionId:"anyoneWithLink"},{cache:false}),q=(s&&s.payload)||{};link=q.shareableLink||link}catch(e){say("⚠ رُفع الملف لكن تعذّرت المشاركة: "+E((e&&e.message)||e));}}
   if(!tpOk(link))throw new Error("رابط غير صالح: "+link);
@@ -2944,7 +2947,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b329";
+const BUILD="b330";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
