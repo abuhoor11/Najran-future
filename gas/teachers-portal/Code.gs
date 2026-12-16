@@ -23,7 +23,8 @@ const CFG = {
     s: { title: 'بوابة إنجاز وبحوث الطلاب', open: true, log: 'سجل رفع الطلاب', folder: 'الطلاب',
          head: ['اسم الطالب'],
          grades: ['الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'],
-         kinds: { ach: 'ملف الإنجاز', res: 'البحوث' } }
+         kinds: { ach: 'ملف الإنجاز', res: 'البحوث', qdr: 'نتائج القدرات العامة والتحصيل الدراسي', exc: 'الأعذار الطبية والرسمية' },
+         tests: ['القدرات العامة', 'التحصيل الدراسي'] }
   },
   MAX_MB: 10,
   OPEN_PER_HOUR: 300,   // أقصى عدد ملفات تُرفع في الساعة من بوابة الطلاب المفتوحة
@@ -171,7 +172,7 @@ function sniff_(bytes, mime) {
   if (mime === 'image/webp') return b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50;
   return true; // heic/heif
 }
-const PDF_ONLY_ = ['ach', 'crt', 'lic'];
+const PDF_ONLY_ = ['ach', 'crt', 'lic', 'exc'];
 const EXT_ = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
 
 /* ========== واجهات تُستدعى من الصفحة ========== */
@@ -220,6 +221,16 @@ function upload(tok, meta, f) {
     grade = clean_(meta.grade, 40);
     if (sname.split(' ').filter(Boolean).length < 2) throw new Error('اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).');
     if (R.grades.indexOf(grade) < 0) throw new Error('اختر الصف.');
+    if (meta.kind === 'qdr') {
+      if (sname.split(' ').filter(Boolean).length < 4) throw new Error('اكتب اسم الطالب الرباعي.');
+      const tt = clean_(meta.test, 40);
+      if ((R.tests || []).indexOf(tt) < 0) throw new Error('اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.');
+      title = 'نتيجة ' + tt;
+    }
+    if (meta.kind === 'exc') {
+      title = clean_(meta.title, 120);
+      if (title.length < 3) throw new Error('اكتب نوع العذر.');
+    }
     const C = CacheService.getScriptCache();
     const k = 'open_' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyyMMddHH');
     const c = +(C.get(k) || 0);

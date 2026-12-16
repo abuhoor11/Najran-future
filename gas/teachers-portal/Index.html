@@ -181,13 +181,14 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <button class="back" onclick="go('vHome')">→ رجوع</button>
     <div><span class="kd" id="fKind"></span></div>
     <div id="stuF" class="hide">
-      <label>اسم الطالب <small>(مطلوب)</small></label>
+      <label id="lN">اسم الطالب <small>(مطلوب)</small></label>
       <input id="fN" type="text" maxlength="80" placeholder="الاسم الثلاثي" autocomplete="name">
       <label>الصف <small>(مطلوب)</small></label>
       <div class="gr" id="fG"></div>
+      <div id="qdrF" class="hide"><label>نوع الاختبار <small>(مطلوب)</small></label><div class="gr" id="fQ" style="grid-template-columns:1fr 1fr"></div></div>
     </div>
-    <label>العنوان <small id="tReq">(مطلوب)</small></label>
-    <input id="fT" type="text" maxlength="120" placeholder="اكتب عنواناً واضحاً للملف">
+    <div id="tBox"><label><span id="lT">العنوان</span> <small id="tReq">(مطلوب)</small></label>
+    <input id="fT" type="text" maxlength="120" placeholder="اكتب عنواناً واضحاً للملف"></div>
     <label>الشرح <small>(اختياري)</small></label>
     <textarea id="fD" maxlength="2000" placeholder="اكتب وصفاً مختصراً: ما هو؟ ومتى؟"></textarea>
     <label>المرفقات <small id="attH">(PDF أو صور — حتى 10 ميجابايت للملف)</small></label>
@@ -240,10 +241,11 @@ var CF={
  t:{ttl:'بوابة <span>شواهد وإنجاز</span> المعلمين',doc:'بوابة شواهد وإنجاز المعلمين',hi:'مرحباً أ. ',who:'معلم',
     tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6']]},
  s:{ttl:'بوابة <span>إنجاز وبحوث</span> الطلاب',doc:'بوابة إنجاز وبحوث الطلاب',hi:'مرحباً بك',who:'طالب',open:1,
-    tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3']]}
+    tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي (PDF)','t5']]}
 }[ROLE];
 var KN={},KI={};CF.tiles.forEach(function(x){KN[x[0]]=x[2];KI[x[0]]=x[1]});
-var MAXB=10*1048576,PO=['ach','crt','lic'];
+var MAXB=10*1048576,PO=['ach','crt','lic','exc'],QT='',QTS=['القدرات العامة','التحصيل الدراسي'];
+function renderQ(){$('fQ').innerHTML=QTS.map(function(x){return '<button type="button" class="'+(x===QT?'on':'')+'" onclick="QT=\''+x+'\';renderQ()">'+(x==='القدرات العامة'?'🧠 ':'📚 ')+x+'</button>'}).join('')}
 document.getElementById('ttl').innerHTML=CF.ttl;document.title=CF.doc;
 document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<button class="tile '+x[4]+'" onclick="openForm(\''+x[0]+'\')"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
 function $(i){return document.getElementById(i)}
@@ -314,7 +316,11 @@ function openForm(k){if(k==='req'){openReq();return}KIND=k;var po=PO.indexOf(k)>
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
-  $('attH').textContent=po?'(ملفات PDF فقط — حتى 10 ميجابايت للملف)':'(PDF أو صور — حتى 10 ميجابايت للملف)';$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
+  $('attH').textContent=po?'(ملفات PDF فقط — حتى 10 ميجابايت للملف)':'(PDF أو صور — حتى 10 ميجابايت للملف)';$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';
+  if(CF.open){var q=k==='qdr',x=k==='exc';QT='';renderQ();$('qdrF').classList.toggle('hide',!q);$('tBox').classList.toggle('hide',q);
+    $('lN').innerHTML=(q?'اسم الطالب الرباعي':'اسم الطالب')+' <small>(مطلوب)</small>';$('fN').placeholder=q?'الاسم الرباعي':'الاسم الثلاثي';
+    $('lT').textContent=x?'نوع العذر':'العنوان';$('tReq').textContent=x?'(مطلوب)':'(اختياري)';$('fT').placeholder=x?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مشاركة في مسابقة':'اكتب عنواناً واضحاً للملف';
+    $('attH').textContent=q?'(ملف النتيجة من موقع سديد — PDF أو صورة، مطلوب)':x?'(ملف العذر PDF فقط — مطلوب)':$('attH').textContent}$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
 
 function addFiles(list){
   $('eUp').textContent='';var bad=[];
@@ -363,10 +369,12 @@ function send(){
   var sname=CF.open?$('fN').value.trim().replace(/\s+/g,' '):'';
   if(CF.open&&sname.split(' ').length<2){$('eUp').textContent='اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).';$('fN').focus();return}
   if(CF.open&&!GRADE){$('eUp').textContent='اختر الصف.';return}
+  if(CF.open&&KIND==='qdr'){if(sname.split(' ').length<4){$('eUp').textContent='اكتب اسم الطالب الرباعي.';$('fN').focus();return}if(!QT){$('eUp').textContent='اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.';return}title='نتيجة '+QT}
+  if(CF.open&&KIND==='exc'&&title.length<3){$('eUp').textContent='اكتب نوع العذر.';$('fT').focus();return}
   if(CF.open){try{sessionStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE}))}catch(e){}}
   if(!title&&!CF.open){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
   var todo=FILES.filter(function(o){return o.st!=='ok'});
-  if(!todo.length){$('eUp').textContent='أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
+  if(!todo.length){$('eUp').textContent=KIND==='qdr'?'أرفق ملف النتيجة من موقع سديد.':KIND==='exc'?'أرفق ملف العذر (PDF).':'أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
   BUSY=true;var b=$('bUp');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الرفع';
   $('bar').style.display='block';var n=FILES.length,done=FILES.length-todo.length,fail=0;
   var bar=function(){$('bar').firstChild.style.width=Math.round(done/n*100)+'%'};bar();
@@ -377,7 +385,7 @@ function send(){
       o.st='up';renderFiles();
       return shrink(o).then(function(r){
         if(r.blob.size>MAXB)throw new Error(o.f.name+': الحجم أكبر من 10 م.ب');
-        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE},{name:o.f.name,mime:r.mime,data:d})});
+        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE,test:QT},{name:o.f.name,mime:r.mime,data:d})});
       }).then(function(){o.st='ok';done++;bar();renderFiles()})
         .catch(function(e){o.st='err';fail++;renderFiles();$('eUp').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))throw e});
     });
@@ -391,7 +399,7 @@ function send(){
     }else{FILES.forEach(function(o){if(o.st==='err')o.st=''});renderFiles();b.textContent='إعادة رفع ما لم يُرفع'}
   }
 }
-if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}else
+if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}
 function loadLB(){if(CF.open)return;run('leaderboard').then(function(r){if(!r||!r.ok||!r.list||!r.list.length)return;var L=r.list,md=['🥇','🥈','🥉'];
   var el=$('lb');el.classList.remove('hide');
   el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">ارفع ملفاتك وتقدّم في الترتيب</div><div class="lgd"><span><i style="background:#137a70"></i>ملف الإنجاز</span><span><i style="background:#c8a24a"></i>أوراق العمل والاختبارات</span><span><i style="background:#3f6f9e"></i>أعمال الطلاب</span><span><i style="background:#7c5aa6"></i>الدورات</span></div>'+
