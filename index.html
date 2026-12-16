@@ -2180,7 +2180,7 @@ function dcNorm(o){o=o&&typeof o=="object"?o:{};const m=o.mt&&typeof o.mt=="obje
  const att=Array.isArray(o.att)?o.att.slice(0,60).map(x=>({n:dcStr((x||{}).n,80),s:dcStr((x||{}).s,20)})):Array.from({length:20},()=>({n:"",s:""}));
  const lib=Array.isArray(o.lib)?o.lib.slice(0,60).filter(x=>x&&x.id).map(x=>({id:String(x.id).replace(/\D/g,"").slice(0,16),n:dcStr(x.n,80)})):[];
  return {v:1,no:dcStr(o.no,40),dt:dcStr(o.dt,12),tt:dcStr(o.tt,120)||"قرار تشكيل لجنة الاختبارات",b1:typeof o.b1=="string"?o.b1.slice(0,3000):DC_B1,b2:typeof o.b2=="string"?o.b2.slice(0,3000):DC_B2,mem,
-  mt:{tt:dcStr(m.tt,120)||"اجتماع بداية الاختبارات",dt:dcStr(m.dt,12),tm:dcStr(m.tm,30),pl:typeof m.pl=="string"?m.pl.slice(0,80):"قاعة الاجتماعات",au:typeof m.au=="string"?m.au.slice(0,160):"رئيس وأعضاء لجنة الاختبارات وجميع المعلمين",tk:typeof m.tk=="string"?m.tk.slice(0,3000):DC_TK,rc:typeof m.rc=="string"?m.rc.slice(0,3000):DC_RC},att,lib,gdy:dcStr(o.gdy,40)||"١٤٤٧ - ١٤٤٨ هـ",gds:typeof o.gds=="string"?o.gds.slice(0,40):"الفصل الدراسي الأول",gdoff:o.gdoff&&typeof o.gdoff=="object"?o.gdoff:{}}}
+  mt:{tt:dcStr(m.tt,120)||"اجتماع بداية الاختبارات",dt:dcStr(m.dt,12),tm:dcStr(m.tm,30),pl:typeof m.pl=="string"?m.pl.slice(0,80):"قاعة الاجتماعات",au:typeof m.au=="string"?m.au.slice(0,160):"رئيس وأعضاء لجنة الاختبارات وجميع المعلمين",tk:typeof m.tk=="string"?m.tk.slice(0,3000):DC_TK,rc:typeof m.rc=="string"?m.rc.slice(0,3000):DC_RC},att,lib,gdy:dcStr(o.gdy,40)||"١٤٤٧ - ١٤٤٨ هـ",gds:typeof o.gds=="string"?o.gds.slice(0,40):"الفصل الدراسي الأول",gdu:dcStr(o.gdu,400),gdoff:o.gdoff&&typeof o.gdoff=="object"?o.gdoff:{}}}
 function dcLoad(){if(DC)return;let B=null;try{B=JSON.parse(localStorage.getItem("e_"+DCK)||"null")}catch(e){}DC=dcNorm(null);
  if(B&&B.s){try{DC=dcNorm(JSON.parse(B.s)[0]);DC_TS=B.ts||0}catch(e){}}dcLoadSigs();
  if(db&&!DC_LD){DC_LD=1;try{dget(DCK).then(d=>{if(!d||!d.exists)return;const q=d.data();if(q&&(q.ts||0)>DC_TS){const a=JSON.parse(q.json);DC=dcNorm(a[0]);DC_TS=q.ts;try{localStorage.setItem("e_"+DCK,JSON.stringify({ts:q.ts,s:q.json}))}catch(e){}dcLoadSigs();dcRefresh()}}).catch(()=>{})}catch(e){}}}
@@ -2196,9 +2196,16 @@ async function dcSigFile(file){const url=await new Promise((ok,no)=>{const r=new
  if(out.length>=40000)throw new Error("صورة التوقيع كبيرة جدًا");return out}
 const dcSigOf=t=>{const a=t[0]=="m"?DC.mem:DC.att,x=a[+t.slice(1)];return x?x.s:""};
 const dcNameOf=t=>{const a=t[0]=="m"?DC.mem:DC.att,x=a[+t.slice(1)];return x?x.n:""};
-function dcSigDlg(t){dcLoad();DC_T=t;const cur=dcSigOf(t),nm=dcNameOf(t),
+async function dcImportBoard(){if(DCIMP)return 0;DCIMP=1;let L=null;try{const r=await fetch("sigs.json",{cache:"no-store"});if(!r.ok)return 0;L=await r.json()}catch(e){return 0}
+ if(!Array.isArray(L))return 0;dcLoad();let n=0;const by={};DC.lib.forEach(x=>by[xcN(x.n)]=x);
+ for(const o of L){if(!o||!o.id||!o.n||!/^data:image\/png;base64,/.test(o.d||""))continue;const id=String(o.id).replace(/\D/g,""),k=xcN(o.n);if(by[k]||SIGC[id]&&DC.lib.some(x=>x.id==id))continue;
+  const ts=Date.now(),s=JSON.stringify([{n:o.n,d:o.d}]);SIGC[id]=o.d;DC.lib.push({id,n:o.n});try{localStorage.setItem("e_"+dcSigKey(id),JSON.stringify({ts,s}))}catch(e){}if(db)put0(dcSigKey(id),s,ts);n++}
+ if(n)dcSave(1);return n}
+let DCIMP=0;
+function dcSigFlt(v){v=xcN(v||"");document.querySelectorAll("#dcsl>button").forEach(b=>{b.style.display=!v||xcN(b.textContent).includes(v)?"flex":"none"})}
+async function dcSigDlg(t){dcLoad();if(!DCIMP){const n=await dcImportBoard();if(n)xcMsg&&0}DC_T=t;const cur=dcSigOf(t),nm=dcNameOf(t),
  it=DC.lib.map(x=>`<button class="g" style="display:flex;align-items:center;gap:8px;width:100%;margin:4px 0;${x.id==cur?"border:2px solid #2E8F6B;":""}" onclick="dcSigPick('${x.id}')">${SIGC[x.id]?`<img src="${SIGC[x.id]}" style="height:34px;max-width:140px;background:#fff;border:1px solid #cbd5e1">`:"…"}<b>${E(x.n)}</b></button>`).join("")||`<p style="color:#777;margin:4px 0">لا توجد تواقيع محفوظة بعد.</p>`;
- opDlg("✍ إدراج توقيع",`<p style="margin:0 0 6px;color:#555">اختر توقيعًا محفوظًا، أو ارفع صورة توقيع صاحبه الأصلي. يُستخدم توقيع حقيقي قدّمه صاحبه فقط، ولا يُنشأ توقيع بدلًا عن أحد.</p>${it}<hr><b>➕ توقيع جديد</b><input id="dcsn" placeholder="اسم صاحب التوقيع" value="${E(nm)}" style="${xcIn}"><input id="dcsf" type="file" accept="image/*" style="${xcIn}"><div class="row" style="gap:6px;margin-top:6px"><button onclick="dcSigNew()">حفظ واستخدام</button>${cur?`<button class="r" onclick="dcSigPick('')">🚫 إزالة التوقيع</button>`:""}</div><span id="dcsm" style="color:#b91c1c"></span>`)}
+ opDlg("✍ إدراج توقيع",`<p style="margin:0 0 6px;color:#555">اختر الاسم من لوحة التواقيع المعتمدة، أو ارفع صورة توقيع صاحبه الأصلي. يُستخدم توقيع حقيقي قدّمه صاحبه فقط، ولا يُنشأ توقيع بدلًا عن أحد.</p><input placeholder="🔎 ابحث عن اسم" oninput="dcSigFlt(this.value)" style="${xcIn}"><div id="dcsl" style="max-height:42vh;overflow:auto">${it}</div><hr><b>➕ توقيع جديد</b><input id="dcsn" placeholder="اسم صاحب التوقيع" value="${E(nm)}" style="${xcIn}"><input id="dcsf" type="file" accept="image/*" style="${xcIn}"><div class="row" style="gap:6px;margin-top:6px"><button onclick="dcSigNew()">حفظ واستخدام</button>${cur?`<button class="r" onclick="dcSigPick('')">🚫 إزالة التوقيع</button>`:""}</div><span id="dcsm" style="color:#b91c1c"></span>`)}
 async function dcSigNew(){const f=($("dcsf")||{}).files&&$("dcsf").files[0],n=($("dcsn").value||"").trim();const m=$("dcsm");if(!f){m.textContent="اختر صورة التوقيع أولًا";return}if(!n){m.textContent="اكتب اسم صاحب التوقيع";return}
  try{m.textContent="⏳ جارٍ المعالجة…";const d=await dcSigFile(f),id=String(Date.now()),ts=Date.now(),s=JSON.stringify([{n,d}]);SIGC[id]=d;DC.lib.push({id,n});try{localStorage.setItem("e_"+dcSigKey(id),JSON.stringify({ts,s}))}catch(e){}if(db)put0(dcSigKey(id),s,ts);dcSigPick(id)}catch(e){m.textContent=e.message||String(e)}}
 function dcSigPick(id){const t=DC_T,a=t[0]=="m"?DC.mem:DC.att,x=a[+t.slice(1)];if(x)x.s=id;dcSave(1);opC();xcRender()}
@@ -2279,8 +2286,36 @@ function xcGdH(){dcLoad();const L=GD_KEYS.map(k=>{const B=XCB[k],why=xcNeed(k);r
  return `<div class="card" style="--c:#309888">${xcBack()}<h3 style="color:#309888">📘 دليل الاختبارات</h3><p style="color:#555;margin:2px 0 6px">ملف واحد (PDF وWord) بحجم A4 طولي: غلاف وفهرس ثم أوراق البوابة بالترتيب من قرار التشكيل وتوزيع الطلاب حتى واجهات النماذج. يُبنى عند كل طباعة أو تحميل من آخر بيانات البوابة، فيتحدّث تلقائيًا مع أي تعديل. الأوراق العرضية تُدرج مدوَّرة لتناسب الورقة الطولية.</p>
  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><label style="margin:0">العام الدراسي على الغلاف</label><input value="${E(DC.gdy)}" oninput="DC.gdy=this.value;dcSave()" style="width:180px" ${XC_ED?"":"disabled"}><label style="margin:0">الفصل الدراسي</label><input list="gdsl" value="${E(DC.gds)}" oninput="DC.gds=this.value;dcSave()" style="width:200px" ${XC_ED?"":"disabled"}><datalist id="gdsl"><option value="الفصل الدراسي الأول"><option value="الفصل الدراسي الثاني"><option value="الفصل الدراسي الثالث"></datalist></div>
  <div style="border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;margin:8px 0"><b>محتويات الدليل (ألغِ علامة ما لا تريد إدراجه)</b>${L}</div>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="g" onclick="xcOut('gd','p')">🖨 طباعة</button><button onclick="xcOut('gd','d')">⬇ تحميل PDF</button><button onclick="xcOut('gd','w')">📄 تحميل Word</button><button class="g" onclick="xcGdPrev()">👁 معاينة</button></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="g" onclick="xcOut('gd','p')">🖨 طباعة</button><button onclick="xcOut('gd','d')">⬇ تحميل PDF</button><button onclick="xcOut('gd','w')">📄 تحميل Word</button><button class="g" onclick="xcGdPrev()">👁 معاينة</button><button class="g" onclick="xcGdQr()">🔳 باركود الدليل</button></div>
  <p style="color:#555;margin:4px 0">الأوراق العرضية وواجهات الأغلفة تُدرج في Word كصور، وبقية الأوراق جداول ونصوص قابلة للتعديل.</p><div id="gdpv" class="rp" style="background:var(--soft);padding:8px;border-radius:8px"></div></div>`}
+
+/* ---- باركود الدليل ---- */
+const GD_URL="https://abuhoor11.github.io/Najran-future/#guide";
+const gdLink=()=>{dcLoad();return tpOk(DC.gdu||"")?DC.gdu:GD_URL};
+async function gdQrCanvas(){dcLoad();const S=1000,H=1300,c=document.createElement("canvas");c.width=S;c.height=H;const x=c.getContext("2d");
+ try{await Promise.all([document.fonts.load("800 40px Cairo","دليل"),document.fonts.load("400 20px Cairo","ثانوية")])}catch(e){}
+ const q=qrcode(0,"M");q.addData(gdLink());q.make();const n=q.getModuleCount(),Q=640,m=Math.floor(Q/(n+2)),T=m*n,ox=(S-T)/2,oy=400;
+ x.fillStyle="#fff";x.fillRect(0,0,S,H);x.direction="rtl";x.textAlign="center";
+ const g=x.createLinearGradient(0,0,S,0);g.addColorStop(0,"#1E5A78");g.addColorStop(1,"#2E8F98");x.fillStyle=g;x.fillRect(0,0,S,330);
+ x.fillStyle="#fff";x.font="700 34px Cairo,sans-serif";x.fillText("ثانوية مستقبل نجران التعليمية",S/2,70);
+ x.font="800 78px Cairo,sans-serif";x.fillText("دليل الاختبارات",S/2,175);
+ x.font="700 40px Cairo,sans-serif";x.fillText("العام الدراسي "+DC.gdy,S/2,245);if(DC.gds){x.font="700 36px Cairo,sans-serif";x.fillText(DC.gds,S/2,298)}
+ x.strokeStyle="#2E8F98";x.lineWidth=6;x.strokeRect(ox-30,oy-30,T+60,T+60);
+ x.fillStyle="#11302c";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*m,oy+r*m,m,m);
+ x.fillStyle="#1E5A78";x.font="800 44px Cairo,sans-serif";x.fillText("امسح الباركود للاطلاع على الدليل",S/2,oy+T+110);
+ x.fillStyle="#555";x.font="400 28px Cairo,sans-serif";x.fillText("مدير المدرسة: عبدالله بن محمد الذويد",S/2,H-60);return c}
+async function xcGdQr(){dcLoad();opDlg("باركود دليل الاختبارات","<p>⏳ جارٍ إنشاء البطاقة...</p>");
+ try{const c=await gdQrCanvas(),u=c.toDataURL("image/png");window.GDQ=u;
+  opDlg("باركود دليل الاختبارات",`<img src="${u}" style="width:100%;max-width:330px;display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:10px"><p style="color:#555;margin:8px 0">البطاقة تحمل اسم الدليل والفصل الدراسي والعام الدراسي. عند المسح يُفتح الموقع على دليل الاختبارات مباشرة (بعد تسجيل الدخول المعتاد).</p>
+  <label>رابط الدليل (اختياري: ضع رابط ملف الدليل المرفوع ليفتحه الباركود مباشرة لأي شخص)</label><input id="gduin" dir="ltr" value="${E(DC.gdu)}" placeholder="${E(GD_URL)}" style="width:100%" ${XC_ED?"":"disabled"}>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button onclick="gdQrSet()">🔄 تحديث الباركود</button><button onclick="gdQrDl()">⬇ تحميل صورة</button><button class="g" onclick="gdQrPr()">🖨 طباعة</button></div>`)}
+ catch(e){opDlg("تعذر إنشاء الباركود","<p>"+E(e.message||String(e))+"</p>")}}
+function gdQrSet(){const v=($("gduin")||{}).value||"";DC.gdu=v.trim();dcSave();xcGdQr()}
+async function gdQrDl(){const r=await fetch(window.GDQ),b=await r.blob();await xcSaveBlob(b,"باركود دليل الاختبارات.png")}
+function gdQrPr(){let f=$("gdqf");if(f)f.remove();f=document.createElement("iframe");f.id="gdqf";f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write(`<html><head><style>@page{size:A4;margin:10mm}body{margin:0;text-align:center}img{height:277mm;max-width:100%}</style></head><body><img src="${window.GDQ}"></body></html>`);d.close();const im=d.querySelector("img"),go=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}},200);if(im.complete)go();else im.onload=go}
+/* رابط مباشر #guide */
+let GD_DEEP=location.hash=="#guide";
+{const h0=home;home=function(k){const r=h0.apply(this,arguments);if(GD_DEEP&&S&&inSc("exm")){GD_DEEP=0;try{h0("exm");XC_U=1;xcU(18)}catch(e){}}return r}}
 
 /* ---- تعديل نصوص أي وحدة ---- */
 let XC_OVOFF=0;const XC_OVO={};
@@ -2892,7 +2927,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b325";
+const BUILD="b327";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
