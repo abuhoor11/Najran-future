@@ -51,6 +51,8 @@ h1{color:#fff;font-size:25px;margin:16px 0 2px;font-weight:800;text-align:center
 .cls{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:6px;background:#eef2f1;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer}
 .alt{border-top:1px dashed var(--ln);margin-top:10px;padding-top:10px;font-size:13.5px;color:var(--mut);line-height:1.9}
 #view{position:fixed;inset:0;background:#fff}
+#arw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 4px);transform:translateX(-50%);z-index:10;font-size:38px;color:#0a84ff;text-shadow:0 2px 6px rgba(0,0,0,.25);animation:bn 1s ease-in-out infinite;pointer-events:none}
+@keyframes bn{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
 #fr{width:100%;height:100%;border:0;display:block}
 #ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;z-index:2;transition:opacity .3s}
 #ld img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.15)}
@@ -69,7 +71,7 @@ h1{color:#fff;font-size:25px;margin:16px 0 2px;font-weight:800;text-align:center
     <p>يظهر على الشاشة الرئيسية بشعار المدرسة باسم «بوابة المعلم»، ويفتح البوابة مباشرة.</p>
     <div class="os">
       <button class="ob" id="bA" onclick="instAndroid()"><svg viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18a.37.37 0 0 0-.13-.51.37.37 0 0 0-.51.13l-1.87 3.23A11.43 11.43 0 0 0 12 8.12c-1.77 0-3.43.39-4.93 1.03L5.2 5.92a.37.37 0 0 0-.51-.13.37.37 0 0 0-.13.51L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><b>أندرويد</b><small>تثبيت بضغطة</small></button>
-      <button class="ob" id="bI" onclick="instIos()"><svg viewBox="0 0 24 24" fill="#1d1d1f"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.65-.39 6.58 1.1 8.73.73 1.05 1.6 2.23 2.74 2.19 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.12.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.29-.88-2.31-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg><b>آيفون</b><small>iPhone / iPad</small></button>
+      <button class="ob" id="bI" onclick="instIos()"><svg viewBox="0 0 24 24" fill="#1d1d1f"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.65-.39 6.58 1.1 8.73.73 1.05 1.6 2.23 2.74 2.19 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.12.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.29-.88-2.31-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg><b>آيفون</b><small>إضافة للشاشة الرئيسية</small></button>
     </div>
     <div class="ok hide" id="hDone">✓ تم تثبيت التطبيق — تجده على الشاشة الرئيسية باسم «بوابة المعلم»</div>
     <a class="lnk" href="#" onclick="openP();return false">أو افتح البوابة الآن بدون تثبيت ←</a>
@@ -109,8 +111,9 @@ window.instAndroid=function(){
 window.instIos=function(){
   if(!ios){sheet('<h3>📱 افتح هذا الرابط من الآيفون</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Safari</b> على الآيفون، ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
   if(!iosSafari){sheet('<h3>🧭 افتح الرابط في Safari</h3><div class="st"><i>١</i><div>التثبيت على الآيفون يعمل من متصفح <b>Safari</b> فقط. انسخ الرابط والصقه في Safari، أو اضغط <span class="kbd">⋯</span> واختر <b>«فتح في Safari»</b>.</div></div><div class="st"><i>٢</i><div>ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
-  location.href="install.mobileconfig";
-  setTimeout(function(){sheet('<h3>📲 أكمل التثبيت على الآيفون</h3><div class="st"><i>١</i><div>اضغط <b>«سماح»</b> لتنزيل ملف التثبيت.</div></div><div class="st"><i>٢</i><div>افتح <b>الإعدادات</b> ← ستجد في الأعلى <b>«تم تنزيل ملف التعريف»</b>.</div></div><div class="st"><i>٣</i><div>اضغط <b>«تثبيت»</b> ثم <b>«تثبيت»</b> مرة أخرى. يظهر التطبيق على الشاشة الرئيسية باسم «'+LABEL+'».</div></div><div class="alt">طريقة بديلة: اضغط زر المشاركة <span class="kbd">⎋</span> أسفل Safari، ثم <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>.</div>')},700);
+  var ipad=/ipad/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  sheet('<h3>📲 التثبيت على الآيفون — ٣ خطوات</h3><div class="st"><i>١</i><div>اضغط زر المشاركة <span class="kbd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> '+(ipad?'أعلى الشاشة.':'أسفل الشاشة.')+'</div></div><div class="st"><i>٢</i><div>مرّر للأسفل واختر <b>«إضافة إلى الشاشة الرئيسية»</b> <span class="kbd">⊞</span></div></div><div class="st"><i>٣</i><div>اضغط <b>«إضافة»</b> — يظهر التطبيق بشعار المدرسة باسم «'+LABEL+'».</div></div>');
+  if(!ipad){var ar=document.createElement("div");ar.id="arw";ar.innerHTML="⬇";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
 };
 function done(){$("hDone").classList.remove("hide")}
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
