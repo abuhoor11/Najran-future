@@ -51,6 +51,18 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .t3{background:linear-gradient(150deg,#3f6f9e,#274b70)}
 .tile.w{grid-column:1/-1}
 .t4{background:linear-gradient(150deg,#7c5aa6,#523a78)}
+.t5{background:linear-gradient(150deg,#4b6478,#2c3e4f)}
+.t6{background:linear-gradient(150deg,#b4582f,#843c1d)}
+.rq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rq button{border:1.5px solid var(--ln);background:#fbfdfc;border-radius:12px;padding:12px 4px;font:inherit;font-size:14.5px;font-weight:800;color:var(--ink);cursor:pointer}
+.rq button span{display:block;font-size:22px;margin-bottom:2px}
+.rq button.on{background:#b4582f;border-color:#b4582f;color:#fff}
+.cnt{direction:ltr;text-align:left;font-size:12.5px;color:var(--mut);margin-top:4px}
+.rql{list-style:none;padding:0;margin:0}
+.rql li{border-bottom:1px solid #edf2f1;padding:10px 0;font-size:14px;line-height:1.7}
+.rql li:last-child{border:0}
+.rql .st{font-size:12px;border-radius:10px;padding:1px 9px;background:#fef3c7;color:#92400e;white-space:nowrap}
+.rql .st.ok{background:#dcfce7;color:#166534}.rql .st.no{background:#fee2e2;color:#991b1b}.rql .st.sn{background:#e0ecf7;color:#1e4f7a}
 .back{background:none;border:0;color:var(--g);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0;margin-bottom:10px}
 .kd{display:inline-block;background:#eaf2f0;color:var(--g);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -187,6 +199,25 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <div class="err" id="eUp"></div>
   </section>
 
+  <!-- ٣ب) الطلبات -->
+  <section id="vReq" class="card hide">
+    <button class="back" onclick="go('vHome')">→ رجوع</button>
+    <div><span class="kd" style="background:#f8e7de;color:#843c1d">📨 الطلبات</span></div>
+    <p class="m" style="margin-top:6px">اختر نوع الطلب واكتب التفاصيل، ثم أرسله. يصل طلبك إلى إدارة المدرسة مباشرة.</p>
+    <label>نوع الطلب <small>(مطلوب)</small></label>
+    <div class="rq" id="rqT"></div>
+    <label>تفاصيل الطلب <small>(حتى 1500 حرف)</small></label>
+    <textarea id="rqD" maxlength="1500" style="min-height:150px" placeholder="اكتب تفاصيل الطلب بوضوح: ما المطلوب؟ وأين؟ ولماذا؟" oninput="$('rqC').textContent=this.value.length+' / 1500'"></textarea>
+    <div class="cnt" id="rqC">0 / 1500</div>
+    <button class="btn" id="rqB" style="background:#b4582f" onclick="reqSend()">إرسال الطلب</button>
+    <div class="err" id="rqE"></div>
+    <div id="rqOk" class="hide" style="margin-top:12px;background:#e3f3ef;color:#0f5e57;border-radius:12px;padding:10px 12px;font-weight:700">✓ تم إرسال طلبك إلى إدارة المدرسة.</div>
+    <details class="recd" id="rqH" style="margin-top:14px;border:1px solid var(--ln);border-radius:14px">
+      <summary><span>🗂 طلباتي السابقة <b id="rqN">0</b></span><span class="chev">▾</span></summary>
+      <ul class="rql" id="rqL" style="padding:0 16px 8px"></ul>
+    </details>
+  </section>
+
   <!-- ٤) تم -->
   <section id="vOk" class="card ok hide">
     <div class="c">✓</div>
@@ -205,17 +236,17 @@ var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
 var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
  t:{ttl:'بوابة <span>شواهد وإنجاز</span> المعلمين',doc:'بوابة شواهد وإنجاز المعلمين',hi:'مرحباً أ. ',who:'معلم',
-    tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w']]},
+    tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6']]},
  s:{ttl:'بوابة <span>إنجاز وبحوث</span> الطلاب',doc:'بوابة إنجاز وبحوث الطلاب',hi:'مرحباً بك',who:'طالب',open:1,
     tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3']]}
 }[ROLE];
 var KN={},KI={};CF.tiles.forEach(function(x){KN[x[0]]=x[2];KI[x[0]]=x[1]});
-var MAXB=10*1048576;
+var MAXB=10*1048576,PO=['ach','crt','lic'];
 document.getElementById('ttl').innerHTML=CF.ttl;document.title=CF.doc;
 document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<button class="tile '+x[4]+'" onclick="openForm(\''+x[0]+'\')"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function go(v){['vLogin','vHome','vForm','vOk'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
+function go(v){['vLogin','vHome','vForm','vReq','vOk'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
 function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null,a)})}
 function emsg(e){var m=(e&&e.message)||String(e||'');return m.replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')||'حدث خطأ، حاول مرة أخرى.'}
 function nId(s){return String(s||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/\D/g,'')}
@@ -240,7 +271,7 @@ function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
   if(nn&&!CF.open){nb.innerHTML='📝 <span>لديك ملاحظات من الإدارة على ملفاتك</span> <b>'+nn+'</b>';nb.classList.remove('hide')}else nb.classList.add('hide');
   $('recL').innerHTML=REC.length?REC.map(function(x,i){var own=!CF.open&&x.r&&x.u;
     var nt=x.nt?'<div class="nt'+(x.ns&&x.ns!=='جديدة'?' dn':'')+'">📝 <b>ملاحظة الإدارة:</b> '+esc(x.nt)+(x.ns&&x.ns!=='جديدة'?'<br><small>✓ '+esc(x.ns)+'</small>':'')+'</div>':'';
-    return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+nt+
+    return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt||x.k===KN.lic)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+nt+
     (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
 function openNotes(){var d=$('recC');d.open=true;var k=REC.findIndex(function(x){return x.nt&&x.ns==='جديدة'});setTimeout(function(){var el=$('ri'+(k<0?0:k))||d;el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
@@ -250,17 +281,31 @@ function recEdit(i){var x=REC[i],b=$('rx'+i);if(!x)return;
 function recSave(i,btn){var x=REC[i],t=$('re_t'+i).value.trim(),d=$('re_d'+i).value.trim();if(!t){$('re_e'+i).textContent='اكتب العنوان.';return}
   btn.disabled=true;btn.textContent='⏳';run('myEdit',TOK,x.r,x.u,t,d).then(function(r){renderRec(r.recent)}).catch(function(e){btn.disabled=false;btn.textContent='💾 حفظ';$('re_e'+i).textContent=emsg(e)})}
 function recMove(i){var x=REC[i],b=$('rx'+i);if(!x)return;
-  b.innerHTML='<div class="cf" style="color:var(--g)">انقل «'+esc(x.t)+'» إلى:</div><div class="mv">'+CF.tiles.filter(function(t){return t[2]!==x.k}).map(function(t){return '<button onclick="recMoveGo('+i+',\''+t[0]+'\',this)">'+t[1]+' '+esc(t[2])+'</button>'}).join('')+'</div><div class="ra"><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
+  b.innerHTML='<div class="cf" style="color:var(--g)">انقل «'+esc(x.t)+'» إلى:</div><div class="mv">'+CF.tiles.filter(function(t){return t[2]!==x.k&&t[0]!=='req'}).map(function(t){return '<button onclick="recMoveGo('+i+',\''+t[0]+'\',this)">'+t[1]+' '+esc(t[2])+'</button>'}).join('')+'</div><div class="ra"><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
 function recMoveGo(i,k,btn){var x=REC[i];[].forEach.call(btn.parentNode.querySelectorAll('button'),function(b){b.disabled=true});btn.textContent='⏳ جارٍ النقل';
   run('myMove',TOK,x.r,x.u,k).then(function(r){renderRec(r.recent)}).catch(function(e){[].forEach.call(btn.parentNode.querySelectorAll('button'),function(b){b.disabled=false});btn.textContent=KI[k]+' '+KN[k];$('re_e'+i).textContent=emsg(e)})}
 function recDel(i){var x=REC[i],b=$('rx'+i);if(!x)return;
   b.innerHTML='<div class="cf">حذف «'+esc(x.t)+'»؟ سيُحذف من مجلدك ولا يظهر في سجل المدرسة.</div><div class="ra"><button class="dl" onclick="recDelGo('+i+',this)">نعم، احذف</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
 function recDelGo(i,btn){var x=REC[i];btn.disabled=true;btn.textContent='⏳';run('myDelete',TOK,x.r,x.u).then(function(r){renderRec(r.recent);try{loadLB()}catch(e){}}).catch(function(e){btn.disabled=false;btn.textContent='نعم، احذف';$('re_e'+i).textContent=emsg(e)})}
+var RQT='',RQS=[['صيانة','🛠️'],['احتياج','📦'],['طلب خاص','✉️']];
+function rqTR(){$('rqT').innerHTML=RQS.map(function(x){return '<button type="button" class="'+(x[0]===RQT?'on':'')+'" onclick="RQT=\''+x[0]+'\';rqTR()"><span>'+x[1]+'</span>'+x[0]+'</button>'}).join('')}
+function openReq(){RQT='';rqTR();$('rqD').value='';$('rqC').textContent='0 / 1500';$('rqE').textContent='';$('rqOk').classList.add('hide');var b=$('rqB');b.disabled=false;b.textContent='إرسال الطلب';go('vReq');
+  run('myRequests',TOK).then(function(r){rqList(r.list)}).catch(function(e){if(/انتهت الجلسة/.test(emsg(e)))logout()})}
+function rqList(a){a=a||[];$('rqN').textContent=a.length;
+  $('rqL').innerHTML=a.length?a.map(function(x){var c=x.s==='معتمد'||x.s==='مُنجز'?' ok':x.s==='مرفوض'?' no':x.s==='تم الاطلاع'?' sn':'';
+    return '<li><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.t)+'</b><span class="st'+c+'">'+esc(x.s||'جديد')+'</span></div><div style="white-space:pre-wrap">'+esc(x.x)+'</div><small style="color:#5f706e">'+esc(x.d)+'</small></li>'}).join(''):'<li style="color:#5f706e">لا توجد طلبات سابقة.</li>'}
+function reqSend(){var d=$('rqD').value.trim(),b=$('rqB');$('rqE').textContent='';$('rqOk').classList.add('hide');
+  if(!RQT){$('rqE').textContent='اختر نوع الطلب: صيانة أو احتياج أو طلب خاص.';return}
+  if(d.length<5){$('rqE').textContent='اكتب تفاصيل الطلب.';$('rqD').focus();return}
+  if(d.length>1500){$('rqE').textContent='التفاصيل أطول من 1500 حرف.';return}
+  b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الإرسال';
+  run('sendRequest',TOK,RQT,d).then(function(r){b.disabled=false;b.textContent='إرسال طلب آخر';$('rqD').value='';$('rqC').textContent='0 / 1500';RQT='';rqTR();$('rqOk').classList.remove('hide');rqList(r.list)})
+   .catch(function(e){b.disabled=false;b.textContent='إرسال الطلب';$('rqE').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))setTimeout(logout,2500)})}
 function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','')+'</button>'}).join('')}
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){guest();return}TOK='';try{sessionStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
-function openForm(k){KIND=k;var po=(k==='ach'||k==='crt');
+function openForm(k){if(k==='req'){openReq();return}KIND=k;var po=PO.indexOf(k)>=0;
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
@@ -271,7 +316,7 @@ function addFiles(list){
   [].forEach.call(list,function(f){
     var t=(f.type||'').toLowerCase(),isP=t==='application/pdf'||/\.pdf$/i.test(f.name),isI=t.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
     if(!isP&&!isI){bad.push(f.name+' (نوع غير مسموح)');return}
-    if((KIND==='ach'||KIND==='crt')&&!isP){bad.push(f.name+' (هذا القسم يقبل PDF فقط)');return}
+    if(PO.indexOf(KIND)>=0&&!isP){bad.push(f.name+' (هذا القسم يقبل PDF فقط)');return}
     if(isP&&f.size>MAXB){bad.push(f.name+' (أكبر من 10 م.ب)');return}
     if(FILES.length>=20){bad.push(f.name+' (الحد 20 ملفاً في المرة)');return}
     var o={f:f,pdf:isP,st:'',url:isI?URL.createObjectURL(f):''};FILES.push(o);

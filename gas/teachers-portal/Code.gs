@@ -18,7 +18,8 @@ const CFG = {
   ROLES: {
     t: { title: 'بوابة شواهد وإنجاز المعلمين', sheet: 'المعلمون', log: 'سجل رفع المعلمين', folder: 'المعلمون',
          head: ['اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
-         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية', crt: 'شهادات الدورات التدريبية والتطويرية' } },
+         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية', crt: 'شهادات الدورات التدريبية والتطويرية', lic: 'الرخصة المهنية وشواهد التسجيل' },
+         reqSheet: 'طلبات المعلمين', reqTypes: ['صيانة', 'احتياج', 'طلب خاص'], reqMax: 1500 },
     s: { title: 'بوابة إنجاز وبحوث الطلاب', open: true, log: 'سجل رفع الطلاب', folder: 'الطلاب',
          head: ['اسم الطالب'],
          grades: ['الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'],
@@ -170,6 +171,7 @@ function sniff_(bytes, mime) {
   if (mime === 'image/webp') return b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50;
   return true; // heic/heif
 }
+const PDF_ONLY_ = ['ach', 'crt', 'lic'];
 const EXT_ = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
 
 /* ========== واجهات تُستدعى من الصفحة ========== */
@@ -228,7 +230,7 @@ function upload(tok, meta, f) {
   if (!f || !f.data) throw new Error('لم يصل الملف.');
   const mime = String(f.mime || '').toLowerCase();
   if (CFG.TYPES.indexOf(mime) < 0) throw new Error('نوع الملف غير مسموح. المسموح: PDF أو صورة.');
-  if ((meta.kind === 'ach' || meta.kind === 'crt') && mime !== 'application/pdf') throw new Error(kind + ' يقبل ملفات PDF فقط.');
+  if (PDF_ONLY_.indexOf(meta.kind) >= 0 && mime !== 'application/pdf') throw new Error(kind + ' يقبل ملفات PDF فقط.');
   const bytes = Utilities.base64Decode(String(f.data));
   if (!bytes.length) throw new Error('الملف فارغ.');
   if (bytes.length > CFG.MAX_MB * 1048576) throw new Error('حجم الملف أكبر من ' + CFG.MAX_MB + ' ميجابايت.');
@@ -310,6 +312,19 @@ function dailyDigest() {
       v.map(x => '<tr>' + [x[0].slice(11) || x[0], x[1], x[3], x[4]].map(c => '<td style="padding:6px;border:1px solid #cfdcd9">' + esc(c) + '</td>').join('') +
         '<td style="padding:6px;border:1px solid #cfdcd9"><a href="' + esc(x[8]) + '">فتح</a></td></tr>').join('') + '</table>';
   });
+  try {
+    const rs = ss.getSheetByName(role_('t').reqSheet);
+    if (rs) {
+      const last = rs.getLastRow(), from = Math.max(2, (+P.getProperty('DG_q') || 1) + 1);
+      P.setProperty('DG_q', String(last));
+      if (last >= from) {
+        const v = rs.getRange(from, 1, last - from + 1, 6).getDisplayValues();
+        total += v.length;
+        body += '<h3 style="color:#0f5e57;margin:18px 0 6px">طلبات المعلمين الجديدة (' + v.length + ')</h3><ul>' +
+          v.map(x => '<li><b>' + esc(x[4]) + '</b> — ' + esc(x[1]) + ': ' + esc(String(x[5]).slice(0, 160)) + '</li>').join('') + '</ul>';
+      }
+    }
+  } catch (e) {}
   if (!total) return;
   const day = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd');
   MailApp.sendEmail({
@@ -387,6 +402,22 @@ function doPost(e) {
       sh.deleteRow(r);
       return out({ ok: true });
     }
+    if (q.action === 'requests') {
+      const sh = reqSheet_(), n = sh.getLastRow();
+      const v = n > 1 ? sh.getRange(2, 1, n - 1, 8).getDisplayValues().map((x, i) => [i + 2].concat(x)) : [];
+      return out({ ok: true, list: v.reverse() });
+    }
+    if (q.action === 'reqStatus' || q.action === 'reqDelete') {
+      const sh = reqSheet_(), r = +q.r;
+      if (!(r >= 2 && r <= sh.getLastRow())) return out({ ok: false, error: 'الطلب غير موجود، حدّث الصفحة' });
+      const v = sh.getRange(r, 1, 1, 3).getDisplayValues()[0];
+      if (v[0] !== q.d || normId_(v[2]) !== normId_(q.id)) return out({ ok: false, error: 'تغيّر السجل، حدّث الصفحة وحاول مرة أخرى' });
+      if (q.action === 'reqDelete') { sh.deleteRow(r); return out({ ok: true }); }
+      const st = clean_(q.s, 40);
+      if (['جديد', 'تم الاطلاع', 'معتمد', 'مُنجز', 'مرفوض'].indexOf(st) < 0) return out({ ok: false, error: 'حالة غير صحيحة' });
+      sh.getRange(r, 7, 1, 2).setValues([[st, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
+      return out({ ok: true });
+    }
     if (q.action === 'setActive') {
       const r = +q.r;
       if (!(r >= 2 && r <= T.getLastRow())) return out({ ok: false, error: 'صف غير صحيح' });
@@ -407,9 +438,9 @@ function lbCompute_() {
   const by = {}; people.forEach(p => by[p.id] = p);
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP') || 'null');
   const since = snap ? snap.at : '9999';
-  const ACH = role_('t').kinds.ach;
+  const ACH = role_('t').kinds.ach, NOLB = [role_('t').kinds.lic];
   if (nl > 1) L.getRange(2, 1, nl - 1, 4).getDisplayValues().forEach(r => {
-    const p = by[normId_(r[2])]; if (!p) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++; p.k[r[3]] = (p.k[r[3]] || 0) + 1;
+    const p = by[normId_(r[2])]; if (!p || NOLB.indexOf(r[3]) >= 0) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++; p.k[r[3]] = (p.k[r[3]] || 0) + 1;
   });
   people.sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ar'));
   people.forEach((p, i) => p.r = i + 1);
@@ -500,7 +531,7 @@ function myMove(tok, r, url, kindKey) {
     if (o.v[3] === kind) return { ok: true, recent: recent_(s.r, s.id) };
     if (o.fid) {
       const f = DriveApp.getFileById(o.fid);
-      if ((kindKey === 'ach' || kindKey === 'crt') && f.getMimeType() !== 'application/pdf') throw new Error(kind + ' يقبل ملفات PDF فقط.');
+      if (PDF_ONLY_.indexOf(kindKey) >= 0 && f.getMimeType() !== 'application/pdf') throw new Error(kind + ' يقبل ملفات PDF فقط.');
       f.moveTo(sub_(personFolder_(s), kind));
     }
     o.sh.getRange(o.r, 4).setValue(kind);
@@ -512,4 +543,48 @@ function myMove(tok, r, url, kindKey) {
 
 function noteDone_(sh, r) {
   try { if (sh.getRange(r, 10).getDisplayValue()) sh.getRange(r, 12).setValue('عدّلها المعلم ' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')); } catch (e) {}
+}
+
+
+/* ========== طلبات المعلمين (صيانة / احتياج / طلب خاص) ========== */
+const REQ_HEAD_ = ['التاريخ والوقت', 'اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'نوع الطلب', 'تفاصيل الطلب', 'الحالة', 'تاريخ الحالة'];
+function reqSheet_() {
+  const ss = ss_(), R = role_('t');
+  let sh = ss.getSheetByName(R.reqSheet);
+  if (!sh) {
+    sh = ss.insertSheet(R.reqSheet);
+    sh.getRange('C:C').setNumberFormat('@');
+    sh.appendRow(REQ_HEAD_);
+    head_(sh, REQ_HEAD_.length, [140, 200, 120, 140, 100, 420, 110, 130]);
+  }
+  return sh;
+}
+function myRequests(tok) {
+  const s = sess_(tok);
+  if (role_(s.r).open) throw new Error('غير مسموح.');
+  const sh = reqSheet_(), n = sh.getLastRow();
+  const out = [];
+  if (n > 1) sh.getRange(2, 1, n - 1, 8).getDisplayValues().forEach((v, i) => {
+    if (normId_(v[2]) === s.id) out.push({ r: i + 2, d: v[0], t: v[4], x: v[5], s: v[6] });
+  });
+  return { ok: true, list: out.reverse() };
+}
+function sendRequest(tok, type, det) {
+  const s = sess_(tok), R = role_(s.r);
+  if (R.open) throw new Error('غير مسموح.');
+  type = clean_(type, 30);
+  if (R.reqTypes.indexOf(type) < 0) throw new Error('اختر نوع الطلب.');
+  det = clean_(det, R.reqMax + 50);
+  if (det.length < 5) throw new Error('اكتب تفاصيل الطلب.');
+  if (det.length > R.reqMax) throw new Error('التفاصيل أطول من ' + R.reqMax + ' حرف.');
+  const C = CacheService.getScriptCache(), k = 'rq_' + s.id + '_' + Utilities.formatDate(new Date(), CFG.TZ, 'yyyyMMdd'), c = +(C.get(k) || 0);
+  if (c >= 15) throw new Error('وصلت للحد اليومي من الطلبات (15 طلباً). حاول غداً.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = reqSheet_(), r = sh.getLastRow() + 1;
+    sh.getRange(r, 3).setNumberFormat('@');
+    sh.getRange(r, 1, 1, 8).setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s.name, s.id, s.sub || '', type, det, 'جديد', '']]);
+  } finally { lock.releaseLock(); }
+  C.put(k, String(c + 1), 90000);
+  return myRequests(tok);
 }
