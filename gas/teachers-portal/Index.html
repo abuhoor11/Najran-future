@@ -183,6 +183,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     <div id="stuF" class="hide">
       <label id="lN">اسم الطالب <small>(مطلوب)</small></label>
       <input id="fN" type="text" maxlength="80" placeholder="الاسم الثلاثي" autocomplete="name">
+      <label>رقم الهوية الوطنية أو الإقامة <small>(مطلوب)</small></label>
+      <input id="fI" type="text" inputmode="numeric" maxlength="10" dir="ltr" placeholder="10 أرقام" autocomplete="off" style="text-align:center;letter-spacing:2px">
       <label>الصف <small>(مطلوب)</small></label>
       <div class="gr" id="fG"></div>
       <div id="qdrF" class="hide"><label>نوع الاختبار <small>(مطلوب)</small></label><div class="gr" id="fQ" style="grid-template-columns:1fr 1fr"></div></div>
@@ -368,10 +370,12 @@ function send(){
   var title=$('fT').value.trim(),desc=$('fD').value.trim();
   var sname=CF.open?$('fN').value.trim().replace(/\s+/g,' '):'';
   if(CF.open&&sname.split(' ').length<2){$('eUp').textContent='اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).';$('fN').focus();return}
+  var sid=CF.open?nId($('fI').value):'';
+  if(CF.open&&!/^[12]\d{9}$/.test(sid)){$('eUp').textContent='اكتب رقم الهوية الوطنية أو الإقامة (10 أرقام يبدأ بـ 1 أو 2).';$('fI').focus();return}
   if(CF.open&&!GRADE){$('eUp').textContent='اختر الصف.';return}
   if(CF.open&&KIND==='qdr'){if(sname.split(' ').length<4){$('eUp').textContent='اكتب اسم الطالب الرباعي.';$('fN').focus();return}if(!QT){$('eUp').textContent='اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.';return}title='نتيجة '+QT}
   if(CF.open&&KIND==='exc'&&title.length<3){$('eUp').textContent='اكتب نوع العذر.';$('fT').focus();return}
-  if(CF.open){try{sessionStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE}))}catch(e){}}
+  if(CF.open){try{sessionStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE,i:sid}))}catch(e){}}
   if(!title&&!CF.open){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
   var todo=FILES.filter(function(o){return o.st!=='ok'});
   if(!todo.length){$('eUp').textContent=KIND==='qdr'?'أرفق ملف النتيجة من موقع سديد.':KIND==='exc'?'أرفق ملف العذر (PDF).':'أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
@@ -385,7 +389,7 @@ function send(){
       o.st='up';renderFiles();
       return shrink(o).then(function(r){
         if(r.blob.size>MAXB)throw new Error(o.f.name+': الحجم أكبر من 10 م.ب');
-        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE,test:QT},{name:o.f.name,mime:r.mime,data:d})});
+        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE,test:QT,sid:sid},{name:o.f.name,mime:r.mime,data:d})});
       }).then(function(){o.st='ok';done++;bar();renderFiles()})
         .catch(function(e){o.st='err';fail++;renderFiles();$('eUp').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))throw e});
     });
@@ -399,7 +403,7 @@ function send(){
     }else{FILES.forEach(function(o){if(o.st==='err')o.st=''});renderFiles();b.textContent='إعادة رفع ما لم يُرفع'}
   }
 }
-if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}
+if(CF.open){$('stuF').classList.remove('hide');try{var sv=JSON.parse(sessionStorage.getItem('stu')||'{}');$('fN').value=sv.n||'';$('fI').value=sv.i||'';GRADE=sv.g||''}catch(e){}renderG();$('bOut').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';guest()}
 function loadLB(){if(CF.open)return;run('leaderboard').then(function(r){if(!r||!r.ok||!r.list||!r.list.length)return;var L=r.list,md=['🥇','🥈','🥉'];
   var el=$('lb');el.classList.remove('hide');
   el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">ارفع ملفاتك وتقدّم في الترتيب</div><div class="lgd"><span><i style="background:#137a70"></i>ملف الإنجاز</span><span><i style="background:#c8a24a"></i>أوراق العمل والاختبارات</span><span><i style="background:#3f6f9e"></i>أعمال الطلاب</span><span><i style="background:#7c5aa6"></i>الدورات</span></div>'+

@@ -215,12 +215,14 @@ function upload(tok, meta, f) {
   let title = clean_(meta.title, 120);
   if (!title && !R.open) throw new Error('اكتب العنوان.');
   if (!title) title = clean_(String(f && f.name || 'ملف').replace(/\.[^.]+$/, ''), 80) || 'ملف';
-  let sname = '', grade = '';
+  let sname = '', grade = '', sid = '';
   if (R.open) {
     sname = clean_(meta.sname, 80).replace(/\s+/g, ' ');
     grade = clean_(meta.grade, 40);
     if (sname.split(' ').filter(Boolean).length < 2) throw new Error('اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).');
     if (R.grades.indexOf(grade) < 0) throw new Error('اختر الصف.');
+    sid = normId_(meta.sid);
+    if (!/^[12]\d{9}$/.test(sid)) throw new Error('رقم الهوية أو الإقامة غير صحيح (10 أرقام يبدأ بـ 1 أو 2).');
     if (meta.kind === 'qdr') {
       if (sname.split(' ').filter(Boolean).length < 4) throw new Error('اكتب اسم الطالب الرباعي.');
       const tt = clean_(meta.test, 40);
@@ -261,7 +263,7 @@ function upload(tok, meta, f) {
 
   try {
     ss_().getSheetByName(role_(s.r).log).appendRow([
-      Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), R.open ? sname + ' — ' + grade : s.name, R.open ? '—' : s.id, kind, title, desc, nm,
+      Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), R.open ? sname + ' — ' + grade : s.name, R.open ? sid : s.id, kind, title, desc, nm,
       Math.round(bytes.length / 1024), file.getUrl()
     ]);
   } catch (e) { /* السجل اختياري؛ الملف محفوظ */ }
