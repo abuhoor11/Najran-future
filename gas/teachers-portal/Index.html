@@ -312,7 +312,7 @@ function reqSend(){var d=$('rqD').value.trim(),b=$('rqB');$('rqE').textContent='
   b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الإرسال';
   run('sendRequest',TOK,RQT,d).then(function(r){b.disabled=false;b.textContent='إرسال طلب آخر';$('rqD').value='';$('rqC').textContent='0 / 1500';RQT='';rqTR();$('rqOk').classList.remove('hide');rqList(r.list)})
    .catch(function(e){b.disabled=false;b.textContent='إرسال الطلب';$('rqE').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))setTimeout(logout,2500)})}
-function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','')+'</button>'}).join('')}
+function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','<br><small style="font-weight:600;opacity:.85">الثانوي</small>')+'</button>'}).join('')}
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){guest();return}TOK='';try{sessionStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
