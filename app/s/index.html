@@ -38,6 +38,7 @@ h1{color:#fff;font-size:25px;margin:16px 0 2px;font-weight:800;text-align:center
 .go{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));cursor:pointer;text-align:center;text-decoration:none}
 .lnk{display:block;text-align:center;margin-top:12px;color:var(--c2);font-weight:700;font-size:14px;text-decoration:none}
 .ok{background:#e3f3ef;color:#0f5e57;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin-top:12px;text-align:center}
+.cr{background:#fff7e6;border:1.5px solid #e2b04a;color:#6b4a06;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.8;margin-bottom:12px}
 .foot{color:var(--mut);font-size:12.5px;margin-top:auto;padding-top:12px;text-align:center}
 /* نافذة الخطوات */
 #sh{position:fixed;inset:0;background:rgba(10,25,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
@@ -72,11 +73,20 @@ h1{color:#fff;font-size:25px;margin:16px 0 2px;font-weight:800;text-align:center
     <h2>📲 ثبّت التطبيق على جوالك</h2>
     <p>يظهر على الشاشة الرئيسية بشعار المدرسة باسم «بوابة الطالب»، ويفتح البوابة مباشرة.</p>
     <div class="os">
-      <button class="ob" id="bA" onclick="instAndroid()"><svg viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18a.37.37 0 0 0-.13-.51.37.37 0 0 0-.51.13l-1.87 3.23A11.43 11.43 0 0 0 12 8.12c-1.77 0-3.43.39-4.93 1.03L5.2 5.92a.37.37 0 0 0-.51-.13.37.37 0 0 0-.13.51L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><b>أندرويد</b><small>لجميع المتصفحات</small></button>
+      <button class="ob" id="bA" onclick="instAndroid()"><svg viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18a.37.37 0 0 0-.13-.51.37.37 0 0 0-.51.13l-1.87 3.23A11.43 11.43 0 0 0 12 8.12c-1.77 0-3.43.39-4.93 1.03L5.2 5.92a.37.37 0 0 0-.51-.13.37.37 0 0 0-.13.51L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><b>أندرويد</b><small>من متصفح Chrome</small></button>
       <button class="ob" id="bI" onclick="instIos()"><svg viewBox="0 0 24 24" fill="#1d1d1f"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.65-.39 6.58 1.1 8.73.73 1.05 1.6 2.23 2.74 2.19 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.12.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.29-.88-2.31-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg><b>آيفون</b><small>إضافة للشاشة الرئيسية</small></button>
     </div>
     <div class="ok hide" id="hDone">✓ تم تثبيت التطبيق — تجده على الشاشة الرئيسية باسم «بوابة الطالب»</div>
     <a class="lnk" href="#" onclick="openP();return false">أو افتح البوابة الآن بدون تثبيت ←</a>
+  </div>
+  <div class="card hide" id="gA">
+    <h2>🤖 طريقة التثبيت على أندرويد</h2>
+    <div class="cr hide" id="nC">⚠️ أنت تستخدم متصفحاً غير Chrome. التثبيت يعمل من <b>Google Chrome</b> فقط. <button class="go" style="margin-top:10px" onclick="toChrome()">فتح هذا الرابط في Chrome</button></div>
+    <div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Google Chrome</b> (وليس من داخل واتساب أو متصفح سامسونج).</div></div>
+    <div class="st"><i>٢</i><div>اضغط زر <b>أندرويد</b> أعلاه.</div></div>
+    <div class="st"><i>٣</i><div>انتظر حتى يظهر زر <b>«تثبيت الآن»</b> (قد يستغرق حتى ٣٠ ثانية)، ثم اضغطه.</div></div>
+    <div class="st"><i>٤</i><div>اضغط <b>«تثبيت»</b> في نافذة Chrome. يظهر التطبيق على الشاشة الرئيسية بشعار المدرسة باسم «بوابة الطالب».</div></div>
+    <div class="alt"><b>طريقة بديلة:</b> في Chrome اضغط النقاط الثلاث <span class="kbd">⋮</span> أعلى المتصفح ← <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت التطبيق»</b> ← <b>«تثبيت»</b>.</div>
   </div>
   <div class="foot">ثانوية مستقبل نجران التعليمية • الملفات تصل لإدارة المدرسة فقط</div>
 </div>
@@ -105,14 +115,20 @@ function copyBtn(){var u=SHORT||location.href.split("?")[0];return '<button clas
 function promptNow(){if(!dp)return;var d=dp;d.prompt();d.userChoice.then(function(r){dp=null;closeSh();if(r&&r.outcome==="accepted")done()}).catch(function(){})}
 window.promptNow=promptNow;var waitT=null;
 function manualA(){sheet('<h3>📲 التثبيت من قائمة Chrome</h3><div class="st"><i>١</i><div>اضغط النقاط الثلاث <span class="kbd">⋮</span> في أعلى المتصفح (يشير إليها السهم).</div></div><div class="st"><i>٢</i><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div></div><div class="st"><i>٣</i><div>اضغط <b>«تثبيت»</b> — يظهر التطبيق بشعار المدرسة باسم «'+LABEL+'».</div></div><div class="alt">إذا لم تجد «تثبيت التطبيق» فقد يكون التطبيق مثبتاً من قبل؛ ابحث عنه في الشاشة الرئيسية أو قائمة التطبيقات.</div>');var ar=document.createElement("div");ar.id="arw";ar.className="top";if(/^ar/i.test(navigator.language||"")){ar.style.right="auto";ar.style.left="14px"}ar.innerHTML="⬆";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
+var isChrome=android&&/Chrome\/\d/.test(ua)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|DuckDuckGo/i.test(ua)&&!inApp;
+function toChrome(){location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome")+";end"}
+window.toChrome=toChrome;
 window.instAndroid=function(){
   if(dp){promptNow();return}
-  if(!android){sheet('<h3>📱 افتح هذا الرابط من جوال أندرويد</h3><div class="st"><i>١</i><div>افتح الرابط من متصفح الجوال، ثم اضغط زر <b>أندرويد</b>.</div></div>'+copyBtn());return}
-  if(inApp){location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;end";
-    setTimeout(function(){sheet('<h3>🌐 افتح الرابط في المتصفح</h3><div class="st"><i>١</i><div>اضغط النقاط الثلاث <span class="kbd">⋮</span> واختر <b>«فتح في المتصفح»</b>، ثم اضغط زر <b>أندرويد</b> مرة أخرى.</div></div>'+copyBtn())},900);return}
-  var a=document.createElement("a");a.href=APK;a.download=APK;document.body.appendChild(a);a.click();a.remove();
-  sheet('<h3>📲 تثبيت التطبيق على أندرويد</h3><div class="st"><i>١</i><div>بدأ تنزيل التطبيق <b>«'+LABEL+'»</b>. عند انتهائه اضغط <b>«فتح»</b> من الإشعار أو من شريط التنزيل.</div></div><div class="st"><i>٢</i><div>إذا ظهرت رسالة <b>«غير مسموح بتثبيت تطبيقات من هذا المصدر»</b> اضغط <b>«الإعدادات»</b> وفعّل <b>«السماح من هذا المصدر»</b> ثم ارجع.</div></div><div class="st"><i>٣</i><div>اضغط <b>«تثبيت»</b>. إذا ظهر تنبيه Play Protect اختر <b>«تثبيت على أي حال»</b> — التطبيق رسمي للمدرسة ويفتح البوابة فقط.</div></div><div class="alt">لم يبدأ التنزيل؟ <a href="'+APK+'" download style="color:var(--c2);font-weight:800">اضغط هنا لتنزيل التطبيق</a></div>');
+  if(!android){sheet('<h3>📱 افتح هذا الرابط من جوال أندرويد</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Chrome</b> على الجوال، ثم اضغط زر <b>أندرويد</b>.</div></div>'+copyBtn());return}
+  if(!isChrome){sheet('<h3>🌐 يلزم فتح الرابط في Chrome</h3><div class="st"><i>١</i><div>التثبيت على أندرويد يعمل من متصفح <b>Google Chrome</b> فقط.</div></div><div class="st"><i>٢</i><div>اضغط الزر بالأسفل ليُفتح الرابط في Chrome، ثم اضغط زر <b>أندرويد</b> مرة أخرى.</div></div><button class="go" onclick="toChrome()">فتح في Chrome</button><div class="alt">إذا لم يُفتح: انسخ الرابط والصقه في Chrome.</div>'+copyBtn());return}
+  var t0=Date.now(),LIM=40000;
+  $("shIn").innerHTML='<h3>⏳ جارٍ تجهيز التثبيت…</h3><p style="margin:0 0 10px;color:#5f706e;font-size:14px;line-height:1.8">يحتاج Chrome ثوانيَ قليلة (حتى ٣٠ ثانية) ثم يظهر زر <b>«تثبيت الآن»</b>. ابقَ في هذه الصفحة ولا تغلقها.</p><div style="height:10px;background:#eef2f1;border-radius:6px;overflow:hidden"><i id="pgb" style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .5s"></i></div><button class="cls" onclick="manualA()">التثبيت يدوياً من قائمة Chrome</button>';$("sh").classList.remove("hide");
+  clearInterval(waitT);waitT=setInterval(function(){var p=Math.min(100,(Date.now()-t0)/LIM*100);var b=$("pgb");if(b)b.style.width=p+"%";
+    if(dp){clearInterval(waitT);readyA();return}
+    if(Date.now()-t0>LIM){clearInterval(waitT);manualA()}},400);
 };
+function readyA(){$("shIn").innerHTML='<h3>✅ جاهز للتثبيت</h3><button class="go" style="font-size:18px;padding:18px" onclick="promptNow()">⬇️ تثبيت الآن</button><p style="margin:10px 0 0;color:#5f706e;font-size:14px;text-align:center">ثم اضغط <b>«تثبيت»</b> في النافذة التي تظهر.</p><button class="cls" onclick="closeSh()">لاحقاً</button>';$("sh").classList.remove("hide")}
 window.instIos=function(){
   if(!ios){sheet('<h3>📱 افتح هذا الرابط من الآيفون</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Safari</b> على الآيفون، ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
   if(!iosSafari){sheet('<h3>🧭 افتح الرابط في Safari</h3><div class="st"><i>١</i><div>التثبيت على الآيفون يعمل من متصفح <b>Safari</b> فقط. انسخ الرابط والصقه في Safari، أو اضغط <span class="kbd">⋯</span> واختر <b>«فتح في Safari»</b>.</div></div><div class="st"><i>٢</i><div>ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
@@ -121,9 +137,9 @@ window.instIos=function(){
   if(!ipad){var ar=document.createElement("div");ar.id="arw";ar.innerHTML="⬇";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
 };
 function done(){$("hDone").classList.remove("hide")}
-addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;window.__nfReady=1;});
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;window.__nfReady=1;var s=$("bA").querySelector("small");if(s)s.textContent="✓ جاهز — اضغط للتثبيت"});
 addEventListener("appinstalled",done);
-var me=ios?"bI":android?"bA":"";if(me)$(me).classList.add("me");
+var me=ios?"bI":android?"bA":"";if(me)$(me).classList.add("me");if(android||!ios){$("gA").classList.remove("hide")}if(android&&!isChrome)$("nC").classList.remove("hide");
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})}
 if(standalone)openP();
 })();
