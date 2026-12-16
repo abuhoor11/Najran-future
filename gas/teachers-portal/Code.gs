@@ -404,15 +404,21 @@ function doPost(e) {
     }
     if (q.action === 'requests') {
       const sh = reqSheet_(), n = sh.getLastRow();
-      const v = n > 1 ? sh.getRange(2, 1, n - 1, 8).getDisplayValues().map((x, i) => [i + 2].concat(x)) : [];
+      const v = n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[1]) : [];
       return out({ ok: true, list: v.reverse() });
     }
-    if (q.action === 'reqStatus' || q.action === 'reqDelete') {
+    if (q.action === 'reqStatus' || q.action === 'reqDelete' || q.action === 'reqReply') {
       const sh = reqSheet_(), r = +q.r;
       if (!(r >= 2 && r <= sh.getLastRow())) return out({ ok: false, error: 'الطلب غير موجود، حدّث الصفحة' });
       const v = sh.getRange(r, 1, 1, 3).getDisplayValues()[0];
       if (v[0] !== q.d || normId_(v[2]) !== normId_(q.id)) return out({ ok: false, error: 'تغيّر السجل، حدّث الصفحة وحاول مرة أخرى' });
       if (q.action === 'reqDelete') { sh.deleteRow(r); return out({ ok: true }); }
+      if (q.action === 'reqReply') {
+        if (!sh.getRange(1, 9).getDisplayValue()) sh.getRange(1, 9, 1, 2).setValues([['رد الإدارة', 'تاريخ الرد']]).setFontWeight('bold').setBackground('#0f5e57').setFontColor('#ffffff').setHorizontalAlignment('center');
+        const t = clean_(q.text, 1500);
+        sh.getRange(r, 9, 1, 2).setValues([[t, t ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') : '']]);
+        return out({ ok: true });
+      }
       const st = clean_(q.s, 40);
       if (['جديد', 'تم الاطلاع', 'معتمد', 'مُنجز', 'مرفوض'].indexOf(st) < 0) return out({ ok: false, error: 'حالة غير صحيحة' });
       sh.getRange(r, 7, 1, 2).setValues([[st, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
@@ -547,7 +553,7 @@ function noteDone_(sh, r) {
 
 
 /* ========== طلبات المعلمين (صيانة / احتياج / طلب خاص) ========== */
-const REQ_HEAD_ = ['التاريخ والوقت', 'اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'نوع الطلب', 'تفاصيل الطلب', 'الحالة', 'تاريخ الحالة'];
+const REQ_HEAD_ = ['التاريخ والوقت', 'اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'نوع الطلب', 'تفاصيل الطلب', 'الحالة', 'تاريخ الحالة', 'رد الإدارة', 'تاريخ الرد'];
 function reqSheet_() {
   const ss = ss_(), R = role_('t');
   let sh = ss.getSheetByName(R.reqSheet);
@@ -555,7 +561,7 @@ function reqSheet_() {
     sh = ss.insertSheet(R.reqSheet);
     sh.getRange('C:C').setNumberFormat('@');
     sh.appendRow(REQ_HEAD_);
-    head_(sh, REQ_HEAD_.length, [140, 200, 120, 140, 100, 420, 110, 130]);
+    head_(sh, REQ_HEAD_.length, [140, 200, 120, 140, 100, 420, 110, 130, 360, 130]);
   }
   return sh;
 }
@@ -564,8 +570,8 @@ function myRequests(tok) {
   if (role_(s.r).open) throw new Error('غير مسموح.');
   const sh = reqSheet_(), n = sh.getLastRow();
   const out = [];
-  if (n > 1) sh.getRange(2, 1, n - 1, 8).getDisplayValues().forEach((v, i) => {
-    if (normId_(v[2]) === s.id) out.push({ r: i + 2, d: v[0], t: v[4], x: v[5], s: v[6] });
+  if (n > 1) sh.getRange(2, 1, n - 1, 10).getDisplayValues().forEach((v, i) => {
+    if (v[0] && normId_(v[2]) === s.id) out.push({ r: i + 2, d: v[0], t: v[4], x: v[5], s: v[6], a: v[8], ad: v[9] });
   });
   return { ok: true, list: out.reverse() };
 }

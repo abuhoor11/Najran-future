@@ -61,6 +61,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 .rql{list-style:none;padding:0;margin:0}
 .rql li{border-bottom:1px solid #edf2f1;padding:10px 0;font-size:14px;line-height:1.7}
 .rql li:last-child{border:0}
+.rql .rp{margin-top:6px;background:#eef7f3;border-inline-start:4px solid #137a70;border-radius:8px;padding:7px 10px;font-size:13.5px;color:#0f5e57;white-space:pre-wrap}
 .rql .st{font-size:12px;border-radius:10px;padding:1px 9px;background:#fef3c7;color:#92400e;white-space:nowrap}
 .rql .st.ok{background:#dcfce7;color:#166534}.rql .st.no{background:#fee2e2;color:#991b1b}.rql .st.sn{background:#e0ecf7;color:#1e4f7a}
 .back{background:none;border:0;color:var(--g);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0;margin-bottom:10px}
@@ -167,6 +168,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
       <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" id="bOut" onclick="logout()">خروج</button></div>
     </div>
     <div id="nb" class="nb hide" onclick="openNotes()"></div>
+    <div id="rb" class="nb hide" style="background:#eef7f3;border-color:#137a70;color:#0f5e57" onclick="openReq(1)"></div>
     <div class="tiles" id="tiles"></div>
     <details class="card recd" id="recC">
       <summary><span class="sm">📂 جميع ملفاتي <b id="recN"></b></span><span class="chev">▾</span></summary>
@@ -264,7 +266,10 @@ function login(){
     showHome(r.name,r.sub,r.recent);$('idIn').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome')}
+function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk()}
+function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
+  var nn=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}).length,b=$('rb');if(!b)return;
+  if(nn){b.innerHTML='💬 <span>وصلك رد من الإدارة على طلباتك</span> <b>'+nn+'</b>';b.classList.remove('hide')}else b.classList.add('hide')}).catch(function(){})}
 var REC=[];
 function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
   var nn=REC.filter(function(x){return x.nt&&x.ns==='جديدة'}).length,nb=$('nb');
@@ -289,11 +294,11 @@ function recDel(i){var x=REC[i],b=$('rx'+i);if(!x)return;
 function recDelGo(i,btn){var x=REC[i];btn.disabled=true;btn.textContent='⏳';run('myDelete',TOK,x.r,x.u).then(function(r){renderRec(r.recent);try{loadLB()}catch(e){}}).catch(function(e){btn.disabled=false;btn.textContent='نعم، احذف';$('re_e'+i).textContent=emsg(e)})}
 var RQT='',RQS=[['صيانة','🛠️'],['احتياج','📦'],['طلب خاص','✉️']];
 function rqTR(){$('rqT').innerHTML=RQS.map(function(x){return '<button type="button" class="'+(x[0]===RQT?'on':'')+'" onclick="RQT=\''+x[0]+'\';rqTR()"><span>'+x[1]+'</span>'+x[0]+'</button>'}).join('')}
-function openReq(){RQT='';rqTR();$('rqD').value='';$('rqC').textContent='0 / 1500';$('rqE').textContent='';$('rqOk').classList.add('hide');var b=$('rqB');b.disabled=false;b.textContent='إرسال الطلب';go('vReq');
-  run('myRequests',TOK).then(function(r){rqList(r.list)}).catch(function(e){if(/انتهت الجلسة/.test(emsg(e)))logout()})}
+function openReq(sh){RQT='';rqTR();$('rqD').value='';$('rqC').textContent='0 / 1500';$('rqE').textContent='';$('rqOk').classList.add('hide');var b=$('rqB');b.disabled=false;b.textContent='إرسال الطلب';go('vReq');
+  run('myRequests',TOK).then(function(r){rqList(r.list);var mx='';(r.list||[]).forEach(function(x){if(x.ad&&x.ad>mx)mx=x.ad});if(mx){try{if(mx>(localStorage.getItem('rqsn')||''))localStorage.setItem('rqsn',mx)}catch(e){}}$('rb').classList.add('hide');if(sh){$('rqH').open=true;setTimeout(function(){$('rqH').scrollIntoView({behavior:'smooth',block:'start'})},80)}}).catch(function(e){if(/انتهت الجلسة/.test(emsg(e)))logout()})}
 function rqList(a){a=a||[];$('rqN').textContent=a.length;
   $('rqL').innerHTML=a.length?a.map(function(x){var c=x.s==='معتمد'||x.s==='مُنجز'?' ok':x.s==='مرفوض'?' no':x.s==='تم الاطلاع'?' sn':'';
-    return '<li><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.t)+'</b><span class="st'+c+'">'+esc(x.s||'جديد')+'</span></div><div style="white-space:pre-wrap">'+esc(x.x)+'</div><small style="color:#5f706e">'+esc(x.d)+'</small></li>'}).join(''):'<li style="color:#5f706e">لا توجد طلبات سابقة.</li>'}
+    return '<li><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.t)+'</b><span class="st'+c+'">'+esc(x.s||'جديد')+'</span></div><div style="white-space:pre-wrap">'+esc(x.x)+'</div>'+(x.a?'<div class="rp">💬 <b>رد الإدارة:</b> '+esc(x.a)+(x.ad?'<br><small style="color:#5f706e">'+esc(x.ad)+'</small>':'')+'</div>':'')+'<small style="color:#5f706e">'+esc(x.d)+'</small></li>'}).join(''):'<li style="color:#5f706e">لا توجد طلبات سابقة.</li>'}
 function reqSend(){var d=$('rqD').value.trim(),b=$('rqB');$('rqE').textContent='';$('rqOk').classList.add('hide');
   if(!RQT){$('rqE').textContent='اختر نوع الطلب: صيانة أو احتياج أو طلب خاص.';return}
   if(d.length<5){$('rqE').textContent='اكتب تفاصيل الطلب.';$('rqD').focus();return}
