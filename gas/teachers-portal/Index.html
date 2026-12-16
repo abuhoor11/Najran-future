@@ -191,8 +191,10 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
     </div>
     <div id="tBox"><label><span id="lT">العنوان</span> <small id="tReq">(مطلوب)</small></label>
     <input id="fT" type="text" maxlength="120" placeholder="اكتب عنواناً واضحاً للملف"></div>
-    <label>الشرح <small>(اختياري)</small></label>
-    <textarea id="fD" maxlength="2000" placeholder="اكتب وصفاً مختصراً: ما هو؟ ومتى؟"></textarea>
+    <div id="dBox"><label>الشرح <small>(اختياري)</small></label>
+    <textarea id="fD" maxlength="2000" placeholder="اكتب وصفاً مختصراً: ما هو؟ ومتى؟"></textarea></div>
+    <div id="scBox" class="hide"><label>الدرجة <small>(مطلوب)</small></label>
+    <select id="fS" style="width:100%;padding:13px 12px;border:1.5px solid var(--ln);border-radius:12px;font:inherit;font-size:16px;font-weight:700;background:#fbfdfc;color:var(--ink)"></select></div>
     <label>المرفقات <small id="attH">(PDF أو صور — حتى 10 ميجابايت للملف)</small></label>
     <div class="pick" id="pick">
       <div class="drop"><span>📄</span>اختيار ملفات<small id="pickH">PDF أو صور</small><input id="fIn" type="file" multiple accept="application/pdf,image/*"></div>
@@ -319,7 +321,7 @@ function openForm(k){if(k==='req'){openReq();return}KIND=k;var po=PO.indexOf(k)>
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
   $('attH').textContent=po?'(ملفات PDF فقط — حتى 10 ميجابايت للملف)':'(PDF أو صور — حتى 10 ميجابايت للملف)';$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';
-  if(CF.open){var q=k==='qdr',x=k==='exc';QT='';renderQ();$('qdrF').classList.toggle('hide',!q);$('tBox').classList.toggle('hide',q);
+  if(CF.open){var q=k==='qdr',x=k==='exc';QT='';renderQ();$('qdrF').classList.toggle('hide',!q);$('tBox').classList.toggle('hide',q);$('dBox').classList.toggle('hide',q);$('scBox').classList.toggle('hide',!q);if(q){var o='<option value="">اختر الدرجة (1 – 100)</option>';for(var d=1;d<=100;d++)o+='<option value="'+d+'">'+d+'</option>';$('fS').innerHTML=o}
     $('lN').innerHTML=(q?'اسم الطالب الرباعي':'اسم الطالب')+' <small>(مطلوب)</small>';$('fN').placeholder=q?'الاسم الرباعي':'الاسم الثلاثي';
     $('lT').textContent=x?'نوع العذر':'العنوان';$('tReq').textContent=x?'(مطلوب)':'(اختياري)';$('fT').placeholder=x?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مشاركة في مسابقة':'اكتب عنواناً واضحاً للملف';
     $('attH').textContent=q?'(ملف النتيجة من موقع سديد — PDF أو صورة، مطلوب)':x?'(ملف العذر PDF فقط — مطلوب)':$('attH').textContent}$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
@@ -373,7 +375,7 @@ function send(){
   var sid=CF.open?nId($('fI').value):'';
   if(CF.open&&!/^[12]\d{9}$/.test(sid)){$('eUp').textContent='اكتب رقم الهوية الوطنية أو الإقامة (10 أرقام يبدأ بـ 1 أو 2).';$('fI').focus();return}
   if(CF.open&&!GRADE){$('eUp').textContent='اختر الصف.';return}
-  if(CF.open&&KIND==='qdr'){if(sname.split(' ').length<4){$('eUp').textContent='اكتب اسم الطالب الرباعي.';$('fN').focus();return}if(!QT){$('eUp').textContent='اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.';return}title='نتيجة '+QT}
+  if(CF.open&&KIND==='qdr'){if(sname.split(' ').length<4){$('eUp').textContent='اكتب اسم الطالب الرباعي.';$('fN').focus();return}if(!QT){$('eUp').textContent='اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.';return}var SC=+$('fS').value;if(!(SC>=1&&SC<=100)){$('eUp').textContent='اختر الدرجة من 1 إلى 100.';$('fS').focus();return}title='نتيجة '+QT+' — الدرجة '+SC;desc='الدرجة: '+SC}
   if(CF.open&&KIND==='exc'&&title.length<3){$('eUp').textContent='اكتب نوع العذر.';$('fT').focus();return}
   if(CF.open){try{sessionStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE,i:sid}))}catch(e){}}
   if(!title&&!CF.open){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
@@ -389,7 +391,7 @@ function send(){
       o.st='up';renderFiles();
       return shrink(o).then(function(r){
         if(r.blob.size>MAXB)throw new Error(o.f.name+': الحجم أكبر من 10 م.ب');
-        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE,test:QT,sid:sid},{name:o.f.name,mime:r.mime,data:d})});
+        return readB64(r.blob).then(function(d){return run('upload',TOK,{kind:KIND,title:title,desc:desc,i:idx+1,n:n,sname:sname,grade:GRADE,test:QT,sid:sid,score:KIND==='qdr'?$('fS').value:''},{name:o.f.name,mime:r.mime,data:d})});
       }).then(function(){o.st='ok';done++;bar();renderFiles()})
         .catch(function(e){o.st='err';fail++;renderFiles();$('eUp').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))throw e});
     });

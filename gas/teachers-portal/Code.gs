@@ -227,7 +227,10 @@ function upload(tok, meta, f) {
       if (sname.split(' ').filter(Boolean).length < 4) throw new Error('اكتب اسم الطالب الرباعي.');
       const tt = clean_(meta.test, 40);
       if ((R.tests || []).indexOf(tt) < 0) throw new Error('اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.');
-      title = 'نتيجة ' + tt;
+      const sc = +normId_(meta.score);
+      if (!(sc >= 1 && sc <= 100)) throw new Error('اختر الدرجة من 1 إلى 100.');
+      title = 'نتيجة ' + tt + ' — الدرجة ' + sc;
+      meta.desc = 'الدرجة: ' + sc;
     }
     if (meta.kind === 'exc') {
       title = clean_(meta.title, 120);
