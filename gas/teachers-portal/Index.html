@@ -321,7 +321,7 @@ function openForm(k){if(k==='req'){openReq();return}KIND=k;var po=PO.indexOf(k)>
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
   $('attH').textContent=po?'(ملفات PDF فقط — حتى 10 ميجابايت للملف)':'(PDF أو صور — حتى 10 ميجابايت للملف)';$('fKind').textContent=KI[k]+' '+KN[k];$('fT').value='';
-  if(CF.open){var q=k==='qdr',x=k==='exc';QT='';renderQ();$('qdrF').classList.toggle('hide',!q);$('tBox').classList.toggle('hide',q);$('dBox').classList.toggle('hide',q);$('scBox').classList.toggle('hide',!q);if(q){var o='<option value="">اختر الدرجة (1 – 100)</option>';for(var d=1;d<=100;d++)o+='<option value="'+d+'">'+d+'</option>';$('fS').innerHTML=o}
+  if(CF.open){var q=k==='qdr',x=k==='exc';QT='';renderQ();$('qdrF').classList.toggle('hide',!q);$('tBox').classList.toggle('hide',q);$('dBox').classList.add('hide');$('fD').value='';$('scBox').classList.toggle('hide',!q);if(q){var o='<option value="">اختر الدرجة (1 – 100)</option>';for(var d=1;d<=100;d++)o+='<option value="'+d+'">'+d+'</option>';$('fS').innerHTML=o}
     $('lN').innerHTML=(q?'اسم الطالب الرباعي':'اسم الطالب')+' <small>(مطلوب)</small>';$('fN').placeholder=q?'الاسم الرباعي':'الاسم الثلاثي';
     $('lT').textContent=x?'نوع العذر':'العنوان';$('tReq').textContent=x?'(مطلوب)':'(اختياري)';$('fT').placeholder=x?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مشاركة في مسابقة':'اكتب عنواناً واضحاً للملف';
     $('attH').textContent=q?'(ملف النتيجة من موقع سديد — PDF أو صورة، مطلوب)':x?'(ملف العذر PDF فقط — مطلوب)':$('attH').textContent}$('fD').value='';FILES=[];renderFiles();$('eUp').textContent='';$('bar').style.display='none';$('bUp').disabled=false;$('bUp').textContent='رفع الملفات';go('vForm')}
