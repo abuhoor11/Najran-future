@@ -49,7 +49,7 @@ function doPost(e) {
   const w = who_(b.token);
   if (!w) return out_({ ok: false, error: 'unauthorized' });
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  try { lock.waitLock(20000); } catch (x) { return out_({ ok: false, error: 'busy' }); }
   try {
     const ss = SpreadsheetApp.openById(SHEET_ID);
     const sh = ss.getSheetByName('entries'), hs = ss.getSheetByName('history');
@@ -78,7 +78,7 @@ function doPost(e) {
       const ts = Number(b.ts) || Date.now();
       if (i >= 0) {
         if ((Number(data[i][1]) || 0) > ts) return out_({ ok: true, stale: true });
-        hs.appendRow([new Date(), data[i][0], data[i][1], data[i][2]]);
+        hs.appendRow([new Date(), data[i][0], data[i][1], data[i][2], (w.all ? 'المدير' : 'قسم:' + w.secs.join(',')) + ' | ' + String(b.dev || '').slice(0, 80)]);
         if (hs.getLastRow() > 3000) hs.deleteRows(2, 500);
         sh.getRange(i + 2, 1, 1, 3).setValues([[b.key, ts, b.json]]);
       } else {
