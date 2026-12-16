@@ -51,6 +51,8 @@ h1{color:#fff;font-size:25px;margin:16px 0 2px;font-weight:800;text-align:center
 .cls{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:6px;background:#eef2f1;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer}
 .alt{border-top:1px dashed var(--ln);margin-top:10px;padding-top:10px;font-size:13.5px;color:var(--mut);line-height:1.9}
 #view{position:fixed;inset:0;background:#fff}
+#arw.top{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);left:auto;right:14px;animation:bt 1s ease-in-out infinite}
+@keyframes bt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 #arw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 4px);transform:translateX(-50%);z-index:10;font-size:38px;color:#0a84ff;text-shadow:0 2px 6px rgba(0,0,0,.25);animation:bn 1s ease-in-out infinite;pointer-events:none}
 @keyframes bn{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
 #fr{width:100%;height:100%;border:0;display:block}
@@ -98,16 +100,25 @@ var iosSafari=ios&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(u
 var dp=null;
 window.openP=function(){$("home").classList.add("hide");$("view").classList.remove("hide");var f=$("fr");f.onload=function(){var l=$("ld");l.style.opacity=0;setTimeout(function(){l.classList.add("hide")},300)};f.src=SRC;};
 function sheet(h){$("shIn").innerHTML=h+'<button class="cls" onclick="closeSh()">حسناً</button>';$("sh").classList.remove("hide")}
-window.closeSh=function(){$("sh").classList.add("hide")};
+window.closeSh=function(){clearInterval(waitT);$("sh").classList.add("hide")};window.manualA=function(){manualA()};
 function copyBtn(){var u=SHORT||location.href.split("?")[0];return '<button class="cls" style="background:var(--c2);color:#fff" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+u+'\').then(function(){this.textContent=\'✓ تم نسخ الرابط\'}.bind(this))">📋 نسخ الرابط</button>'}
+function promptNow(){if(!dp)return;var d=dp;d.prompt();d.userChoice.then(function(r){dp=null;closeSh();if(r&&r.outcome==="accepted")done()}).catch(function(){})}
+window.promptNow=promptNow;var waitT=null;
+function manualA(){sheet('<h3>📲 التثبيت من قائمة Chrome</h3><div class="st"><i>١</i><div>اضغط النقاط الثلاث <span class="kbd">⋮</span> في أعلى المتصفح (يشير إليها السهم).</div></div><div class="st"><i>٢</i><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div></div><div class="st"><i>٣</i><div>اضغط <b>«تثبيت»</b> — يظهر التطبيق بشعار المدرسة باسم «'+LABEL+'».</div></div><div class="alt">إذا لم تجد «تثبيت التطبيق» فقد يكون التطبيق مثبتاً من قبل؛ ابحث عنه في الشاشة الرئيسية أو قائمة التطبيقات.</div>');var ar=document.createElement("div");ar.id="arw";ar.className="top";if(/^ar/i.test(navigator.language||"")){ar.style.right="auto";ar.style.left="14px"}ar.innerHTML="⬆";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
 window.instAndroid=function(){
-  if(dp){dp.prompt();dp.userChoice.then(function(r){dp=null;if(r&&r.outcome==="accepted")done()});return}
+  if(dp){promptNow();return}
   if(android&&(inApp||!/Chrome\//.test(ua))){
     location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end";
     setTimeout(function(){sheet('<h3>🌐 افتح الرابط في Chrome</h3><div class="st"><i>١</i><div>التثبيت يعمل من متصفح <b>Chrome</b>. إذا لم يفتح تلقائياً، اضغط النقاط الثلاث <span class="kbd">⋮</span> واختر <b>«فتح في Chrome»</b> أو <b>«فتح في المتصفح»</b>.</div></div><div class="st"><i>٢</i><div>ثم اضغط زر <b>أندرويد</b> مرة أخرى.</div></div>'+copyBtn())},900);return}
   if(!android){sheet('<h3>📱 افتح هذا الرابط من جوال أندرويد</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح Chrome على الجوال، ثم اضغط زر <b>أندرويد</b>.</div></div>'+copyBtn());return}
-  sheet('<h3>📲 التثبيت على أندرويد</h3><div class="st"><i>١</i><div>اضغط النقاط الثلاث <span class="kbd">⋮</span> أعلى متصفح Chrome.</div></div><div class="st"><i>٢</i><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«تثبيت»</b>.</div></div>');
+  // Chrome يُتيح التثبيت المباشر بعد تفاعل قصير مع الصفحة — ننتظره ثم نعرض زر «تثبيت الآن»
+  var t0=Date.now(),LIM=35000;
+  $("shIn").innerHTML='<h3>⏳ جارٍ تجهيز التثبيت…</h3><p style="margin:0 0 10px;color:#5f706e;font-size:14px;line-height:1.8">ثوانٍ قليلة ويظهر زر <b>«تثبيت الآن»</b>. ابقَ في هذه الصفحة.</p><div style="height:10px;background:#eef2f1;border-radius:6px;overflow:hidden"><i id="pgb" style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .5s"></i></div><button class="cls" onclick="manualA()">التثبيت يدوياً من قائمة Chrome</button>';$("sh").classList.remove("hide");
+  clearInterval(waitT);waitT=setInterval(function(){var p=Math.min(100,(Date.now()-t0)/LIM*100);var b=$("pgb");if(b)b.style.width=p+"%";
+    if(dp){clearInterval(waitT);readyA();return}
+    if(Date.now()-t0>LIM){clearInterval(waitT);manualA()}},400);
 };
+function readyA(){$("shIn").innerHTML='<h3>✅ جاهز للتثبيت</h3><button class="go" style="font-size:18px;padding:18px" onclick="promptNow()">⬇️ تثبيت الآن</button><button class="cls" onclick="closeSh()">لاحقاً</button>';$("sh").classList.remove("hide")}
 window.instIos=function(){
   if(!ios){sheet('<h3>📱 افتح هذا الرابط من الآيفون</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Safari</b> على الآيفون، ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
   if(!iosSafari){sheet('<h3>🧭 افتح الرابط في Safari</h3><div class="st"><i>١</i><div>التثبيت على الآيفون يعمل من متصفح <b>Safari</b> فقط. انسخ الرابط والصقه في Safari، أو اضغط <span class="kbd">⋯</span> واختر <b>«فتح في Safari»</b>.</div></div><div class="st"><i>٢</i><div>ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
@@ -116,7 +127,7 @@ window.instIos=function(){
   if(!ipad){var ar=document.createElement("div");ar.id="arw";ar.innerHTML="⬇";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
 };
 function done(){$("hDone").classList.remove("hide")}
-addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;window.__nfReady=1;var s=$("bA").querySelector("small");if(s)s.textContent="✓ جاهز — تثبيت بضغطة"});
 addEventListener("appinstalled",done);
 var me=ios?"bI":android?"bA":"";if(me)$(me).classList.add("me");
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})}
