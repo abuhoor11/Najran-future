@@ -2758,7 +2758,7 @@ async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{const 
   const sg=document.createElement("div");sg.className="sg sg2";sg.innerHTML=rcSig(cur,gmN());p.insertBefore(sg,p.querySelector(".pn"));if(over()){sg.remove();mk();p.insertBefore(sg,p.querySelector(".pn"));sg.style.marginTop="40px"}
   const n=host.children.length;[...host.children].forEach((q,i)=>q.querySelector(".pn").textContent=(i||GM_ONLY)?`صفحة ${opN(i)} من ${n.toLocaleString("ar-EG")}`:"");try{gmPost(host)}catch(e){}return n}}
 var ENTO={};const ENTP=(id,t,inner)=>`<h4 style="margin-top:0">${t}</h4>${inner}`,ENTD=(id,t,inner)=>inner?`<details id="d_${id}" class="ent"${ENTO[id]?" open":""} ontoggle="ENTO['${id}']=this.open"><summary><h4>${t}</h4><small>اضغط للفتح</small></summary>${inner}</details>`:`<h4 style="margin-top:0">${t}</h4>`;
-const BUILD="b317";
+const BUILD="b318";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
@@ -2790,7 +2790,7 @@ TP=tpNorm({});
 function tpLoad(){try{const B=JSON.parse(localStorage.getItem(TPG_KEY)||"null");if(B&&B.s){TP=tpNorm(JSON.parse(B.s));TP_TS=B.ts||0}}catch(e){}
  if(db&&!TP_LD){TP_LD=1;try{dget("tpg_main").then(d=>{if(!d||!d.exists)return;const q=d.data();if(q&&(q.ts||0)>TP_TS){TP=tpNorm(JSON.parse(q.json));TP_TS=q.ts;try{localStorage.setItem(TPG_KEY,JSON.stringify({ts:q.ts,s:q.json}))}catch(e){}tpRender()}}).catch(()=>{})}catch(e){}}}
 function tpSave(){const ts=Date.now(),s=JSON.stringify(TP);try{localStorage.setItem(TPG_KEY,JSON.stringify({ts,s}))}catch(e){}TP_TS=ts;if(db){try{Promise.resolve(db.collection("entries").doc("tpg_main").set({json:s,ts})).catch(()=>{})}catch(e){}}}
-function tpRender(){const b=$("tpbody");if(b){b.innerHTML=tpBody();if(TP_U)tpQRFill(TP_U)}}
+function tpRender(){const b=$("tpbody");if(b){b.innerHTML=tpBody();if(TP_U){tpQRFill(TP_U);if(TP_U=="t")tpQRFill("s")}}}
 function TPG(ed){TP_ED=!!ed&&!VIEW;TP_U="";tpLoad();tpFetch(1);return `<div id="tpbody">${tpBody()}</div>`}
 function tpGo(u){if(u){tpSeenLoad();TP_SEEN.prev=Object.assign({},TP_SEEN.prev||{},{[u]:TP_SEEN[u]>=0?TP_SEEN[u]:TPN[u]});tpSeen(u)}TP_U=u;tpRender();try{$("tpbody").scrollIntoView({block:"start"})}catch(e){}}
 const tpMsgT=u=>u=="s"?`السلام عليكم ورحمة الله وبركاته\nأبناءنا طلاب ثانوية مستقبل نجران التعليمية\nنأمل رفع ملف الإنجاز والبحوث عبر بوابة إنجاز وبحوث الطلاب:\n${tpURL("s")}\n\n١) افتح الرابط\n٢) اختر «ملف الإنجاز» أو «البحوث»\n٣) اكتب اسمك واختر صفك وأرفق ملف PDF أو صورة ثم اضغط «رفع الملفات»\n\nمع تمنياتنا لكم بالتوفيق — إدارة المدرسة`:`السلام عليكم ورحمة الله وبركاته\nالزملاء الكرام معلمي ثانوية مستقبل نجران التعليمية\nنأمل رفع ملفاتكم عبر بوابة شواهد وإنجاز المعلمين:\n${tpURL("t")}\n\n١) أدخل رقم الهوية الوطنية أو الإقامة\n٢) اختر «ملف الإنجاز» أو «أوراق العمل والاختبارات» أو «أعمال الطلاب التحريرية والعملية» أو «شهادات الدورات التدريبية والتطويرية»\n٣) اكتب عنوان الشاهد وشرحه وأرفق ملف PDF أو صورة ثم اضغط «رفع الملفات»\n\nشاكرين تعاونكم — إدارة المدرسة`;
@@ -2806,7 +2806,7 @@ async function tpQRCanvas(u,S){S=S||900;const q=qrcode(0,"H");q.addData(tpURL(u)
  x.fillStyle="#fff";rr(bx-m*.5,by-m*.5,bw+m,bh+m,m*1.2);x.fill();x.lineWidth=Math.max(2,m*.35);x.strokeStyle=G;rr(bx,by,bw,bh,m);x.stroke();
  x.textAlign="center";x.textBaseline="middle";x.direction="rtl";let f=Math.round(bh*.36);x.font="700 "+f+"px Cairo,CairoE,Tahoma,Arial";while(x.measureText(TPQT[u]).width>bw*.92&&f>8){f--;x.font="700 "+f+"px Cairo,CairoE,Tahoma,Arial"}
  x.fillStyle=G;x.fillText(TPQT[u],S/2,by+bh*.38);let f2=Math.max(8,Math.round(f*.55));x.font="400 "+f2+"px Cairo,CairoE,Tahoma,Arial";while(x.measureText(TPQS).width>bw*.9&&f2>7){f2--;x.font="400 "+f2+"px Cairo,CairoE,Tahoma,Arial"}x.fillStyle="#4b5d5a";x.fillText(TPQS,S/2,by+bh*.76);return c}
-function tpQRFill(u){const im=$("tpqr");if(!im)return;tpQRCanvas(u,600).then(c=>{im.src=c.toDataURL("image/png")}).catch(()=>{})}
+function tpQRFill(u){const im=$("tpqr_"+u);if(!im)return;tpQRCanvas(u,600).then(c=>{im.src=c.toDataURL("image/png")}).catch(()=>{})}
 function tpQR(u){return tpOk(tpURL(u))?"1":""}
 async function tpCopy(t,el){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}if(el){const o=el.textContent;el.textContent="✓ تم النسخ";setTimeout(()=>{el.textContent=o},1600)}}
 function tpQRSave(u){tpQRCanvas(u,1200).then(c=>c.toBlob(bl=>xcSaveBlob(bl,"رمز QR "+TPQT[u]+".png"),"image/png")).catch(()=>{})}
@@ -2817,19 +2817,20 @@ function tpBody(){const A=s=>E(s).replace(/"/g,"&quot;");
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">${["t","s"].map(u=>{const U=TPU[u],on=tpOk(tpURL(u));return `<button onclick="tpGo('${u}')" style="margin:0;padding:22px 14px;border-radius:16px;background:${U.c};color:#fff;text-align:center;display:block;width:100%"><span style="font-size:38px;display:block">${U.ic}</span><b style="font-size:19px;display:block;margin-top:6px">${U.n}</b><small style="display:block;margin-top:6px;opacity:.9">${on?"✓ الرابط جاهز":"⏳ لم يُضف الرابط بعد"}</small>${tpNew(u)?`<span style="display:inline-block;margin-top:8px;background:#dc2626;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700">${tpNew(u).toLocaleString("ar-EG")} جديد</span>`:""}</button>`}).join("")}</div>`}
  const u=TP_U,U=TPU[u],C=U.c,P=TP[u],L=tpURL(u),ok=tpOk(L);
  let h=`<button class="g" style="margin:0 0 10px" onclick="tpGo('')">→ الرفع والتحميل والطلبات</button><div class="card" style="--c:${C};border-top:4px solid ${C}"><h4 style="margin:0 0 6px;color:${C}">${U.ic} ${U.n}</h4><p style="margin:0;color:#444;line-height:1.9">${U.d}</p></div>`;
- if(ok){const q=tpQR(u,6);h+=tpAcc("lk"+u,"🔗","رابط "+U.n,"فتح البوابة • نسخ الرابط • رسالة جاهزة • رمز QR","",`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
-<div style="flex:1 1 260px;min-width:0"><b style="color:${C}">رابط ${U.n}</b>
-<div dir="ltr" style="margin:8px 0;padding:10px;border:1px dashed #9fc3bd;border-radius:10px;background:#f6faf9;font-size:12.5px;word-break:break-all">${E(L)}</div>
+ const lnk=u=>{const U=TPU[u],C=U.c,L=tpURL(u),ok=tpOk(L);if(ok){const q=tpQR(u,6);return tpAcc("lk"+u,"🔗","رابط "+U.n,"فتح البوابة • نسخ الرابط • رسالة جاهزة • رمز QR","",`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+<div style="flex:1 1 260px;min-width:0">
+<div dir="ltr" style="margin:0 0 8px;padding:10px;border:1px dashed #9fc3bd;border-radius:10px;background:#f6faf9;font-size:12.5px;word-break:break-all">${E(L)}</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <a href="${A(L)}" target="_blank" rel="noopener"><button style="margin:0;background:${C}">🔗 فتح البوابة</button></a>
 <button class="g" style="margin:0" onclick="tpCopy(tpURL('${u}'),this)">📋 نسخ الرابط</button>
 <button class="g" style="margin:0" onclick="tpCopy(tpMsgT('${u}'),this)">✉️ نسخ رسالة جاهزة</button>
 <a href="https://wa.me/?text=${encodeURIComponent(tpMsgT(u))}" target="_blank" rel="noopener"><button class="g" style="margin:0">🟢 إرسال عبر واتساب</button></a></div></div>
-${q?`<div style="text-align:center;flex:0 0 auto"><img id="tpqr" alt="رمز QR" style="width:200px;height:200px;border-radius:12px;background:#f6faf9"><br><button class="g" style="margin:6px 0 0;font-size:13px" onclick="tpQRSave('${u}')">⬇️ تحميل رمز QR</button></div>`:""}</div>`,C)}
- else h+=`<div class="card" style="--c:${C};background:#fffbeb;border:1px solid #f3d27a">⏳ لم يُضف رابط ${U.n} بعد.${u=="s"?" يظهر تلقائياً بعد إضافة رابط بوابة المعلمين.":""}</div>`;
+${q?`<div style="text-align:center;flex:0 0 auto"><img id="tpqr_${u}" alt="رمز QR" style="width:200px;height:200px;border-radius:12px;background:#f6faf9"><br><button class="g" style="margin:6px 0 0;font-size:13px" onclick="tpQRSave('${u}')">⬇️ تحميل رمز QR</button></div>`:""}</div>`,C)}
+ return `<div class="card" style="--c:${C};background:#fffbeb;border:1px solid #f3d27a">⏳ لم يُضف رابط ${U.n} بعد.${u=="s"?" يظهر تلقائياً بعد إضافة رابط بوابة المعلمين.":""}</div>`;};
  if(!VIEW)h+=tpRecent(u);
  if(!VIEW&&u=='t'&&(tpKey()||GM))h+=tpReqs();
  if(TP_ED&&u=='t'){h+=tpAcc("tch","👥","إدارة المعلمين",(TPT?TPT.length.toLocaleString("ar-EG")+" معلم • ":"")+"إضافة وإيقاف وتفعيل • آخر دخول","",`<div id="tpt">${tpTBody()}</div>`,C);setTimeout(()=>{if(!TPT)tpTLoad()},0)}
+ h+=lnk(u);if(u=='t')h+=lnk('s');
  if(TP_ED&&u=='t')h+=tpAcc("cfg","⚙️","رابط البوابة","الإعدادات: رابط تطبيق الويب ومفتاح الإدارة والروابط المختصرة (للمحرر فقط)","",`<label style="display:block;margin-top:0">رابط تطبيق الويب</label><input id="tpU" dir="ltr" value="${A(P.url)}" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
 <label style="display:block;margin-top:10px">🔑 مفتاح الإدارة <small>(لإدارة المعلمين وإشعار الملفات الجديدة)</small></label><input id="tpK" dir="ltr" type="password" autocomplete="off" value="${A(TP.t.key)}" placeholder="الصق المفتاح هنا" style="width:100%">
 <label style="display:block;margin-top:10px">رابط مختصر للمعلمين <small>(اختياري)</small></label><input id="tpST" dir="ltr" value="${A(TP.t.short)}" placeholder="https://tinyurl.com/..." style="width:100%">
