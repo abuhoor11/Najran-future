@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'sa.najranfuture.portal'
+    compileSdk 34
+    defaultConfig {
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KS_FILE") ?: "release.jks")
+            storePassword System.getenv("KS_PASS") ?: ""
+            keyAlias "najranf"
+            keyPassword System.getenv("KS_PASS") ?: ""
+        }
+    }
+    flavorDimensions "portal"
+    productFlavors {
+        teacher {
+            dimension "portal"
+            applicationId "sa.najranfuture.teacher"
+            resValue "string", "app_name", "بوابة المعلم"
+            buildConfigField "String", "PORTAL_URL", '"https://script.google.com/macros/s/AKfycbzmgIB1D2Ur0MBri37vPB4Px3fEAhrBLMkttiEKHqGV5KnHEbI0lViPopLzvt0h5CqX/exec?app=1"'
+        }
+        student {
+            dimension "portal"
+            applicationId "sa.najranfuture.student"
+            resValue "string", "app_name", "بوابة الطالب"
+            buildConfigField "String", "PORTAL_URL", '"https://script.google.com/macros/s/AKfycbzmgIB1D2Ur0MBri37vPB4Px3fEAhrBLMkttiEKHqGV5KnHEbI0lViPopLzvt0h5CqX/exec?p=s&app=1"'
+        }
+    }
+    buildFeatures { buildConfig true; resValues true }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
