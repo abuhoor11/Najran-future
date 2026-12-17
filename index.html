@@ -686,7 +686,7 @@ edu2:{t:"سجل التحفيز والتكريم للمعلمين والطلاب"
  {k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},
  {k:"p",t:"نوع التحفيز",ty:"pick",ic:"🏅",req:1,w:13,oth:1,o:["شهادة شكر وتقدير","درع تكريم","مكافأة مادية","هدية رمزية","خطاب شكر","تكريم في الإذاعة / الطابور"]},
  {k:"r",t:"سبب التكريم",ty:"pick",ic:"⭐",req:1,w:15,oth:1,o:["تميز في الأداء","انضباط والتزام","مشاركة في برامج وأنشطة","تحصيل دراسي متميز","مبادرة / ابتكار","خدمة المجتمع المدرسي"]},
- {k:"w",t:"الشاهد",ty:"wit",ic:"🔗",w:16},{k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:16}]},
+ {k:"t",t:"ملاحظات",ty:"area",ic:"🗒️",w:32}]},
 edu8:{t:"متابعة كتب وواجبات الطلاب",f:"متابعة كتب وواجبات الطلاب.pdf",c:[
  {k:"d",t:"التاريخ",ty:"date",ic:"📅",req:1,w:13},{k:"y",t:"اليوم",ty:"day",ic:"🗓️",w:8},
  {k:"n",t:"المعلم / المادة",ty:"text",ic:"👨‍🏫",req:1,w:14},
@@ -3147,9 +3147,10 @@ async function plOut(act){opDlg("جارٍ تجهيز السجل","<p>⏳ لحظ�
  const J=[];for(const pg of o.children)J.push(await xcJpg(pg,1));const bl=new Blob([xcPdfBytes(J,1)],{type:"application/pdf"});
  if(act=="d"){await xcSaveBlob(bl,"سجل مجتمعات التعلم المهنية.pdf");opDlg("تم التحميل","<p>✓ ملف PDF بحجم A4 طولي ("+esAr(o.children.length)+" ورقة).</p>")}else{xcPrintBlob(bl);opDlg("الطباعة","<p>تُفتح نافذة الطباعة الآن. إن لم تظهر فاستخدم «تحميل PDF».</p>")}}
  catch(e){opDlg("تعذر تجهيز السجل","<p>"+E(e.message||String(e))+"</p>")}}
+GMC.edu2.E=1;
 GMC.edu15={t:"مجتمعات التعلم المهنية",f:"مجتمعات التعلم المهنية.pdf",E:1,R:1,EL:"👥 مجتمعات التعلم المهنية",c:[]};
 
-const BUILD="b340";
+const BUILD="b342";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
