@@ -139,7 +139,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g45';
+const GS_BUILD = 'g46';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;

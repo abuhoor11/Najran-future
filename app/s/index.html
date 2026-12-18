@@ -109,6 +109,9 @@ var android=/android/i.test(ua);
 var inApp=/FBAN|FBAV|Instagram|Line\/|Snapchat|Twitter|WhatsApp|; wv\)|TikTok|Telegram/i.test(ua);
 var iosSafari=ios&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(ua)&&!inApp;
 var dp=null;
+window.addEventListener("message",function(e){try{var d=e.data,h=new URL(e.origin).hostname;if(!d||!/(^|\.)googleusercontent\.com$/.test(h))return;var P="nfkv:";
+ if(d.najran==="kvset"&&typeof d.k==="string"&&d.k.length<20){if(d.v==null)localStorage.removeItem(P+d.k);else if(String(d.v).length<6000)localStorage.setItem(P+d.k,String(d.v))}
+ else if(d.najran==="kvget"){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(P)===0)o[k.slice(P.length)]=localStorage.getItem(k)}e.source.postMessage({najran:"kvall",d:o},e.origin)}}catch(x){}});
 window.addEventListener("message",function(e){try{if(e.data&&e.data.najran==="reload"&&/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(new URL(e.origin).hostname)){var f=$("fr");if(f){var l=$("ld");if(l){l.classList.remove("hide");l.style.opacity=1}f.src=SRC+(SRC.indexOf("?")<0?"?":"&")+"v="+Date.now()}}}catch(x){}});
 window.openP=function(){$("home").classList.add("hide");$("view").classList.remove("hide");var f=$("fr");f.onload=function(){var l=$("ld");l.style.opacity=0;setTimeout(function(){l.classList.add("hide")},300)};f.src=SRC;};
 function sheet(h){$("shIn").innerHTML=h+'<button class="cls" onclick="closeSh()">حسناً</button>';$("sh").classList.remove("hide")}

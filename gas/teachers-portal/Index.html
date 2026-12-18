@@ -643,6 +643,15 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 
 <script>
 var ROLE=({s:'s',g:'g'})['<?= ROLE ?>']||'t';var APP='<?= APP ?>'==='1';
+/* ===== حفظ الدخول على الجهاز: في ذاكرة المتصفح + نسخة في التطبيق المثبّت (تبقى حتى بعد تحديث البوابة) ===== */
+var KS_TOP=(function(){try{return window.top!==window.self}catch(e){return true}})();
+function ksPost(m){if(!KS_TOP)return;try{window.top.postMessage(m,'*')}catch(e){}}
+function ksSet(k,v){try{localStorage.setItem(k,v)}catch(e){}ksPost({najran:'kvset',k:k,v:v})}
+function ksDel(k){try{localStorage.removeItem(k)}catch(e){}ksPost({najran:'kvset',k:k,v:null})}
+function ksBoot(cb){var done=false,fin=function(){if(done)return;done=true;try{cb()}catch(e){}};if(!KS_TOP){fin();return}
+  window.addEventListener('message',function(e){var d=e.data;if(!d||d.najran!=='kvall'||e.source!==window.top)return;try{Object.keys(d.d||{}).forEach(function(k){if(['tp'+ROLE,'stk','gtk','stu'].indexOf(k)<0)return;var v=d.d[k];if(v&&!localStorage.getItem(k))localStorage.setItem(k,v)})}catch(x){}
+   try{['tp'+ROLE,'stk','gtk','stu'].forEach(function(k){var v=localStorage.getItem(k);if(v&&!(d.d||{})[k])ksPost({najran:'kvset',k:k,v:v})})}catch(x){}fin()});
+  ksPost({najran:'kvget'});setTimeout(fin,900)}
 /* ===== تنبيه التحديث: إذا نُشر إصدار أحدث من البوابة يُطلب من المستخدم الضغط على «تحديث» ===== */
 var VER='<?= VER ?>',URL0='<?= URL ?>',VER_ON=false;
 function verChk(){if(VER_ON||!/^[0-9a-f]{12}$/.test(VER)||!window.google||!google.script)return;try{google.script.run.withSuccessHandler(function(v){if(v&&v!==VER){VER_ON=true;updShow()}}).withFailureHandler(function(){}).appVer()}catch(e){}}
@@ -682,7 +691,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
   run('verify',id,ROLE,tc).then(function(r){
     b.disabled=false;b.textContent='دخول';
     if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
-    TOK=r.token;try{localStorage.setItem('tp'+ROLE,JSON.stringify({t:r.token,n:r.name,s:r.sub}))}catch(e){}
+    TOK=r.token;try{ksSet('tp'+ROLE,JSON.stringify({t:r.token,n:r.name,s:r.sub}))}catch(e){}
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
@@ -729,7 +738,7 @@ function reqSend(){var d=$('rqD').value.trim(),b=$('rqB');$('rqE').textContent='
 function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type="button" class="'+(g===GRADE?'on':'')+'" onclick="setG(\''+g+'\')">'+g.replace(' الثانوي','<br><small style="font-weight:600;opacity:.85">الثانوي</small>')+'</button>'}).join('')}
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
-function logout(){if(CF.open){STOK='';SU=null;try{localStorage.removeItem('stk')}catch(e){}TOK='';$('stuMe').classList.add('hide');go('vLogin');return}TOK='';try{localStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
+function logout(){if(CF.open){STOK='';SU=null;try{ksDel('stk')}catch(e){}TOK='';$('stuMe').classList.add('hide');go('vLogin');return}TOK='';try{ksDel('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
 function openForm(k){if(k==='qa'){qaOpen();return}if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
@@ -793,7 +802,7 @@ function send(){
   if(CF.open)GRADE=SU.g;
   if(CF.open&&KIND==='qdr'){if(!QT){$('eUp').textContent='اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.';return}var SC=+$('fS').value;if(!(SC>=1&&SC<=100)){$('eUp').textContent='اختر الدرجة من 1 إلى 100.';$('fS').focus();return}title='نتيجة '+QT+' — الدرجة '+SC;desc='الدرجة: '+SC}
   if(CF.open&&KIND==='exc'&&title.length<3){$('eUp').textContent='اكتب نوع العذر.';$('fT').focus();return}
-  if(CF.open){try{localStorage.setItem('stu',JSON.stringify({n:sname,g:GRADE,i:sid}))}catch(e){}}
+  if(CF.open){try{ksSet('stu',JSON.stringify({n:sname,g:GRADE,i:sid}))}catch(e){}}
   if(!title&&!CF.open){$('eUp').textContent='اكتب العنوان.';$('fT').focus();return}
   var todo=FILES.filter(function(o){return o.st!=='ok'});
   if(!todo.length){$('eUp').textContent=KIND==='qdr'?'أرفق ملف النتيجة من موقع سديد.':KIND==='exc'?'أرفق ملف العذر (PDF أو صورة).':'أرفق ملفاً واحداً على الأقل (PDF أو صورة).';return}
@@ -823,7 +832,7 @@ function send(){
 }
 if(CF.open){$('stuF').classList.remove('hide');$('stuId').classList.add('hide');$('recC').classList.add('hide');$('tReq').textContent='(اختياري)';
   document.querySelector('#vLogin h2').textContent='دخول الطالب برقم الهوية';document.querySelector('#vLogin .m').textContent='أدخل رقم هويتك الوطنية أو الإقامة المسجّل لدى المدرسة، ثم استخدم جميع الأيقونات مباشرة دون إعادة كتابة بياناتك.';
-  try{var sk=JSON.parse(localStorage.getItem('stk')||'null');if(sk&&sk.t&&sk.u){STOK=sk.t;SU=sk.u;sStart()}}catch(e){}}
+  ksBoot(function(){try{var sk=JSON.parse(localStorage.getItem('stk')||'null');if(sk&&sk.t&&sk.u){STOK=sk.t;SU=sk.u;sStart()}}catch(e){}})}
 function loadLB(){if(CF.open||ROLE==='g')return;run('leaderboard').then(function(r){if(!r||!r.ok||!r.list||!r.list.length)return;var L=r.list,md=['🥇','🥈','🥉'];
   var el=$('lb');el.classList.remove('hide');
   el.innerHTML='<h3>🏆 لوحة إنجاز المعلمين <small>تتحدث تلقائياً</small></h3><div class="sub">ارفع ملفاتك وتقدّم في الترتيب</div><div class="lgd"><span><i style="background:#137a70"></i>ملف الإنجاز</span><span><i style="background:#c8a24a"></i>أوراق العمل والاختبارات</span><span><i style="background:#3f6f9e"></i>أعمال الطلاب</span><span><i style="background:#7c5aa6"></i>الدورات</span></div>'+
@@ -834,8 +843,8 @@ function loadLB(){if(CF.open||ROLE==='g')return;run('leaderboard').then(function
 loadLB();setInterval(function(){if(!$('vLogin').classList.contains('hide'))loadLB()},120000);
 if(ROLE==='t'){$('tCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول المعلم';document.querySelector('#vLogin .m').textContent='أدخل رقم الهوية أو الإقامة ورمز الدخول الذي تسلّمته من إدارة المدرسة، ثم يمكنك رفع ملفاتك ومتابعة طلابك.';$('lockT').textContent='لا يُسمح بالدخول إلا بعد التحقق من رقم الهوية أو الإقامة ورمز الدخول المحدَّد من إدارة المدرسة.';$('tCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()})}
 if(ROLE==='g'){$('gCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول ولي الأمر';document.querySelector('#vLogin .m').textContent='أدخل رقم هويتك المسجّل لدى المدرسة والرمز السري لمتابعة أبنائك.';document.querySelector('#vLogin .lock span').textContent='يمكنك فقط الاطلاع على متابعة أبنائك ودرجاتهم كما يسجلها المعلمون.';$('gCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
-  try{var gs=JSON.parse(localStorage.getItem('gtk')||'null');if(gs&&gs.t){STOK=gs.t;GKIDS=gs.k||[];gHome(gs.n)}}catch(e){}}
-else (function(){try{var s=JSON.parse(localStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();
+  ksBoot(function(){try{var gs=JSON.parse(localStorage.getItem('gtk')||'null');if(gs&&gs.t){STOK=gs.t;GKIDS=gs.k||[];gHome(gs.n)}}catch(e){}})}
+else ksBoot(function(){try{var s=JSON.parse(localStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;showHome(s.n,s.s,[]);run('myUploads',TOK).then(function(r){if(r&&r.recent)renderRec(r.recent)}).catch(function(e){if(/انتهت الجلسة|غير مسموح/.test(emsg(e)))logout()})}}catch(e){}});
 /* ===== سجل متابعة الطلاب ===== */
 var TK=null,TKC=null,CI=-1,WK=1,TKSET=null,DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
 var BH={ok:['🙂','منضبط'],talk:['💬','كثير الكلام'],mess:['⚠️','سبب فوضى'],sleep:['😴','نائم بالحصة']};
@@ -923,11 +932,11 @@ function stLogin(){var id=nId($('stIn').value);$('stE').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('stE').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
   var b=$('stB');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
   run('stuLogin',id).then(function(r){b.disabled=false;b.textContent='عرض متابعتي';if(!r||!r.ok){$('stE').textContent=(r&&r.msg)||'تعذر التحقق.';return}
-    STOK=r.token;try{localStorage.setItem('stk',JSON.stringify({t:r.token}))}catch(e){}myLoad('')}).catch(function(e){b.disabled=false;b.textContent='عرض متابعتي';$('stE').textContent=emsg(e)})}
+    STOK=r.token;try{ksSet('stk',JSON.stringify({t:r.token}))}catch(e){}myLoad('')}).catch(function(e){b.disabled=false;b.textContent='عرض متابعتي';$('stE').textContent=emsg(e)})}
 function stOut(){logout()}
 function myBack(){if(ROLE==='g'){go(GKIDS.length>1?'vKids':'vKids');return}go('vHome')}
 function myLoad(sid){go('vMy');$('myH').innerHTML='';$('myL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';
-  run('myTrack',STOK,sid).then(myR).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{localStorage.removeItem(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
+  run('myTrack',STOK,sid).then(myR).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{ksDel(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
 function chipV(c,v,sj){var U='<b class="ar u">⬆</b>',D='<b class="ar d">⬇</b>',M=sj?' مادة '+esc(sj):'';
   if(c==='b')return v?'<span class="chip'+(v==='ok'?' g':' n')+'">'+(v==='ok'?U:D)+BH[v][0]+' '+BH[v][1]+(sj?' في حصة '+esc(sj):'')+'</span>':'';
   if(v===''||v==null)return '';var L={p:['✋ مشارك في'+M,'✋ غير مشارك في'+M],h:['📘 حلّ واجب'+M,'📘 لم يحل واجب'+M],w:['📄 حلّ ورقة عمل'+M,'📄 لم يحل ورقة عمل'+M]}[c];return '<span class="chip'+(+v?' g':' n')+'">'+(+v?U+L[0]:D+L[1])+'</span>'}
@@ -1001,11 +1010,11 @@ function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn
   if(!/^\d{4,8}$/.test(code)){$('eIn').textContent='أدخل الرمز السري.';$('gCode').focus();return}
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
   run('gLogin',id,code).then(function(r){b.disabled=false;b.textContent='دخول';if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
-    STOK=r.token;GKIDS=r.kids||[];try{localStorage.setItem('gtk',JSON.stringify({t:r.token,n:r.name,k:GKIDS}))}catch(e){}$('idIn').value='';$('gCode').value='';gHome(r.name)}).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}
+    STOK=r.token;GKIDS=r.kids||[];try{ksSet('gtk',JSON.stringify({t:r.token,n:r.name,k:GKIDS}))}catch(e){}$('idIn').value='';$('gCode').value='';gHome(r.name)}).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}
 function gHome(n){$('gName').textContent='مرحباً '+(n||'ولي الأمر');
   $('kidL').innerHTML=GKIDS.map(function(k,i){return '<button class="kid kc'+(i%4)+'" onclick="myLoad(\''+k.sid+'\')"><span class="kav">'+esc(String(k.n||'؟').trim().charAt(0))+'</span><span class="ktx"><b>'+esc(k.n)+'</b><small>🎓 '+esc(k.g)+' — شعبة '+esc(k.sec)+'</small><em>📌 📅 ⏰ 📚 🏅 اضغط لعرض متابعته</em></span><span class="kgo">‹</span></button>'}).join('')||'<p class="m">لا يوجد أبناء مرتبطون.</p>';
   go('vKids');gmChk()}
-function gOut(){STOK='';GKIDS=[];try{localStorage.removeItem('gtk')}catch(e){}go('vLogin')}
+function gOut(){STOK='';GKIDS=[];try{ksDel('gtk')}catch(e){}go('vLogin')}
 
 /* ===== السجل الكامل: معاينة • طباعة • Excel ===== */
 var REP=null;
@@ -1071,7 +1080,7 @@ function sLoginF(){var id=nId($('idIn').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
   run('stuLogin',id).then(function(r){b.disabled=false;b.textContent='دخول';if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
-    STOK=r.token;SU={n:r.name,g:r.g,sec:r.sec,sid:id};try{localStorage.setItem('stk',JSON.stringify({t:r.token,u:SU}))}catch(e){}$('idIn').value='';sStart()})
+    STOK=r.token;SU={n:r.name,g:r.g,sec:r.sec,sid:id};try{ksSet('stk',JSON.stringify({t:r.token,u:SU}))}catch(e){}$('idIn').value='';sStart()})
    .catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}
 function sStart(){$('vLogin').classList.add('hide');$('stuMe').innerHTML='👤 <b>'+esc(SU.n)+'</b> • '+esc(SU.g)+(SU.sec?' — شعبة '+esc(SU.sec):'')+' • '+esc(SU.sid);$('stuMe').classList.remove('hide');
   run('guest').then(function(r){TOK=r.token;showHome(SU.n,SU.g+(SU.sec?' — شعبة '+SU.sec:''),[]);$('bOut').classList.remove('hide')}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
