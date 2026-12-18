@@ -1039,6 +1039,10 @@ function myTrack(tok, sidRaw) {
   const subjects = Object.keys(by).map(k => {
     const o = by[k], scheme = TRK.SCHEME[o.type] || TRK.SCHEME['تكويني'], weeks = {};
     Object.keys(o.W).forEach(w => { if (+w < 1) return; const d = (o.W[w].d || {})[sid]; const m = o.W[w].m || {}; if (d || m.from) weeks[w] = { m: m, d: d || {} }; });
+    // يظهر للطالب وولي الأمر آخر ٣ أسابيع فقط، وما قبلها يُحذف من العرض تلقائياً
+    const cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10), wn = Object.keys(weeks).map(Number).sort((a, b) => b - a);
+    wn.forEach((w, i) => { const gf = (weeks[w].m || {}).gf; let end = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(gf || '')) { const t = new Date(gf + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 4); end = t.toISOString().slice(0, 10); }
+      if (end ? end < cut : i >= 3) delete weeks[w]; });
     // لا تُرسل درجات المتابعة للطالب وولي الأمر — مؤشرات (عدد مرات الإيجاب والسلب) + درجات الاختبارات فقط
     const cnt = { p: [0, 0], h: [0, 0], w: [0, 0], b: [0, 0] };
     Object.keys(weeks).forEach(w => Object.keys(weeks[w].d || {}).forEach(day => { const v = weeks[w].d[day] || {};
@@ -1049,7 +1053,7 @@ function myTrack(tok, sidRaw) {
   }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
   if (s.r === 'g') try { PropertiesService.getScriptProperties().setProperty('LSG_' + s.id, String(Date.now())); } catch (e) {}
   const ev = []; Object.keys(by).forEach(k => Object.keys(by[k].W).forEach(w => { if (+w < 1) return; const W = by[k].W[w] || {}; ev.push.apply(ev, trkEvents_(W, sid)); }));
-  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, badge: trkBadge_(ev), subjects: subjects, att: attOf_(sid) };
+  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, badge: trkBadge_(ev), subjects: subjects, att: attOf_(sid), hw: hwOf_(st.g, st.sec) };
 }
 
 /** رسائل التعزيز من الإدارة للمعلم — ورقة «تعزيز المعلمين» */
@@ -1178,4 +1182,34 @@ function myLeaves(tok) {
   const s = sess_(tok); if (s.r !== 't') throw new Error('غير مسموح.');
   const sh = lvSheet_(), n = sh.getLastRow(); if (n < 2) return { ok: true, list: [] };
   return { ok: true, list: sh.getRange(2, 1, n - 1, 12).getDisplayValues().filter(x => normId_(x[1]) === s.id).map(x => ({ d: x[0], day: x[3], f: x[4], t: x[5], w: x[6], c: x[7], p: x[8], s: x[9], a: x[10], ad: x[11] })).reverse().slice(0, 30) };
+}
+
+/* ---------- الواجبات: يحددها المعلم وتظهر للطالب وولي الأمر كإشعار ---------- */
+const HW_SH = 'الواجبات', HW_HEAD = ['تاريخ الإسناد', 'هوية المعلم', 'اسم المعلم', 'الصف', 'الشعبة', 'المادة', 'الواجب', 'موعد التسليم', 'تاريخ الإنشاء'];
+function hwSheet_() { const sh = trkSh_(HW_SH, HW_HEAD, [110, 110, 170, 120, 70, 140, 380, 110, 140]); sh.getRange('A:B').setNumberFormat('@'); sh.getRange('H:H').setNumberFormat('@'); return sh; }
+function hwRows_() { const sh = hwSheet_(), n = sh.getLastRow(); return n > 1 ? sh.getRange(2, 1, n - 1, 9).getDisplayValues().map((x, i) => ({ r: i + 2, a: x[0], tid: normId_(x[1]), g: x[3], sec: x[4], subj: x[5], t: x[6], due: x[7], c: x[8] })).filter(x => x.tid && x.t) : []; }
+function hwAdd(tok, q) {
+  const s = trkTeacher_(tok); q = q || {};
+  const cfg = trkCfg_(s.id).cfg, cl = cfg && cfg.classes ? cfg.classes[+q.ci] : null;
+  if (!cl) throw new Error('اختر الصف والمادة من إعداد سجل المتابعة أولاً.');
+  const t = clean_(q.t, 600), iso = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : '';
+  const today = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'), a = iso(q.a) || today, due = iso(q.due);
+  if (t.length < 3) throw new Error('اكتب نص الواجب.');
+  if (!due) throw new Error('حدّد موعد التسليم.');
+  if (due < a) throw new Error('موعد التسليم يجب أن يكون بعد تاريخ الإسناد.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const sh = hwSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 9).setNumberFormat('@').setValues([[a, s.id, s.name, cl.g, cl.sec, cl.subj, t, due, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]); }
+  finally { lock.releaseLock(); }
+  return hwMine(tok);
+}
+function hwMine(tok) { const s = trkTeacher_(tok); return { ok: true, list: hwRows_().filter(x => x.tid === s.id).reverse().slice(0, 60) }; }
+function hwDel(tok, r, c) {
+  const s = trkTeacher_(tok), x = hwRows_().filter(z => z.r === +r)[0];
+  if (!x || x.tid !== s.id || x.c !== String(c || '')) throw new Error('الواجب غير موجود، حدّث الصفحة.');
+  hwSheet_().getRange(x.r, 1, 1, 9).clearContent();
+  return hwMine(tok);
+}
+function hwOf_(g, sec) {
+  try { const cut = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    return hwRows_().filter(x => x.g === g && x.sec === sec && x.due >= cut).map(x => ({ a: x.a, subj: x.subj, t: x.t, due: x.due })).sort((a, b) => a.due < b.due ? -1 : 1); } catch (e) { return []; }
 }
