@@ -304,6 +304,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
       <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" id="bOut" onclick="logout()">خروج</button></div>
     </div>
     <div id="nb" class="nb hide" onclick="openNotes()"></div>
+    <div id="pb" class="nb hide" style="background:#fff8e1;border-color:#c8a24a;color:#7a5a12;display:block" onclick="prOpen()"></div>
     <div id="rb" class="nb hide" style="background:#eef7f3;border-color:#137a70;color:#0f5e57" onclick="openReq(1)"></div>
     <div class="tiles" id="tiles"></div>
     <details class="card recd" id="recC">
@@ -424,7 +425,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div class="card" style="padding:16px 14px">
       <button class="back" onclick="myBack()">→ رجوع</button>
       <div id="myH"></div>
-      <div class="lgd3"><span><b class="ar u">⬆</b> أخضر = إيجابي (مشارك، حلّ، منضبط)</span><span><b class="ar d">⬇</b> أحمر = يحتاج متابعة</span><span>📝 ملاحظة من المعلم</span><span>📊 تظهر درجات الاختبارات فقط، وباقي البنود مؤشرات</span></div>
+      <div class="lgd3"><span><b class="ar u">⬆</b> أخضر = إيجابي (مشارك، حلّ، منضبط)</span><span><b class="ar d">⬇</b> أحمر = يحتاج متابعة</span><span>📝 ملاحظة من معلم المادة</span><span>📊 تظهر درجات الاختبارات فقط، وباقي البنود مؤشرات</span></div>
       <div id="myL"></div>
     </div>
   </section>
@@ -479,7 +480,7 @@ function login(){if(ROLE==='g'){gLoginF();return}
     showHome(r.name,r.sub,r.recent);$('idIn').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk()}
+function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk()}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var nn=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}).length,b=$('rb');if(!b)return;
   if(nn){b.innerHTML='💬 <span>وصلك رد من الإدارة على طلباتك</span> <b>'+nn+'</b>';b.classList.remove('hide')}else b.classList.add('hide')}).catch(function(){})}
@@ -717,9 +718,9 @@ function stOut(){STOK='';try{sessionStorage.removeItem('stk')}catch(e){}go('vHom
 function myBack(){if(ROLE==='g'){go(GKIDS.length>1?'vKids':'vKids');return}go('vHome')}
 function myLoad(sid){go('vMy');$('myH').innerHTML='';$('myL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';
   run('myTrack',STOK,sid).then(myR).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{sessionStorage.removeItem(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
-function chipV(c,v){var U='<b class="ar u">⬆</b>',D='<b class="ar d">⬇</b>';
-  if(c==='b')return v?'<span class="chip'+(v==='ok'?' g':' n')+'">'+(v==='ok'?U:D)+BH[v][0]+' '+BH[v][1]+'</span>':'';
-  if(v===''||v==null)return '';var L={p:['✋ مشارك','✋ غير مشارك'],h:['📘 حلّ الواجب','📘 لم يحل الواجب'],w:['📄 حلّ ورقة العمل','📄 لم يحل ورقة العمل']}[c];return '<span class="chip'+(+v?' g':' n')+'">'+(+v?U+L[0]:D+L[1])+'</span>'}
+function chipV(c,v,sj){var U='<b class="ar u">⬆</b>',D='<b class="ar d">⬇</b>',M=sj?' مادة '+esc(sj):'';
+  if(c==='b')return v?'<span class="chip'+(v==='ok'?' g':' n')+'">'+(v==='ok'?U:D)+BH[v][0]+' '+BH[v][1]+(sj?' في حصة '+esc(sj):'')+'</span>':'';
+  if(v===''||v==null)return '';var L={p:['✋ مشارك في'+M,'✋ غير مشارك في'+M],h:['📘 حلّ واجب'+M,'📘 لم يحل واجب'+M],w:['📄 حلّ ورقة عمل'+M,'📄 لم يحل ورقة عمل'+M]}[c];return '<span class="chip'+(+v?' g':' n')+'">'+(+v?U+L[0]:D+L[1])+'</span>'}
 function lvl(a,b){var t=a+b;if(!t)return ['لم يُسجَّل بعد','z',0];var r=a/t;return r>=.9?['ممتاز','g',r]:r>=.75?['جيد جداً','g2',r]:r>=.6?['جيد','a',r]:['يحتاج متابعة','n',r]}
 function indV(ic,t,c,pl,ng){var L=lvl(c[0],c[1]);return '<div class="ind '+L[1]+'"><div class="it">'+ic+' '+t+'</div><div class="il">'+L[0]+'</div><div class="ib"><i style="width:'+Math.round(L[2]*100)+'%"></i></div><div class="ic"><span class="u">⬆ '+pl+': '+c[0]+' مرة</span><span class="d">⬇ '+ng+': '+c[1]+' مرة</span></div></div>'}
 function myR(r){var s=r.student;$('myH').innerHTML='<div class="hi" style="margin:6px 0 8px"><div><b>'+esc(s.n)+'</b><small>'+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>';
@@ -729,9 +730,9 @@ function myR(r){var s=r.student;$('myH').innerHTML='<div class="hi" style="margi
     var inds='<div class="inds">'+indV('✋','المشاركة',C.p,'مشارك','غير مشارك')+indV('📘','الواجبات',C.h,'حلّ','لم يحل')+indV('📄','أوراق العمل',C.w,'حلّ','لم يحل')+indV('🙂','السلوك',C.b,'منضبط','ملاحظة سلوكية')+'</div>';
     var ws=Object.keys(x.weeks).map(Number).sort(function(a,b){return b-a});
     var log=ws.map(function(w){var W=x.weeks[w],m=W.m||{},days=Object.keys(W.d||{}).map(Number).sort();
-      var rows=days.map(function(d){var v=W.d[d]||{};var c=chipV('p',v.p)+chipV('h',v.h)+chipV('w',v.w)+chipV('b',v.b)+(v.n?'<span class="chip w">📝 ملاحظة المعلم: '+esc(v.n)+'</span>':'');return c?'<div class="dl2"><em>'+DAYS[d]+(m.gf?'<br><small style="font-weight:600">'+esc(hij(addD(m.gf,d)))+'</small>':'')+'</em><div class="cs">'+c+'</div></div>':''}).join('');
+      var rows=days.map(function(d){var v=W.d[d]||{};var c=chipV('p',v.p,x.subj)+chipV('h',v.h,x.subj)+chipV('w',v.w,x.subj)+chipV('b',v.b,x.subj)+(v.n?'<span class="chip w">📝 ملاحظة معلم مادة '+esc(x.subj)+': '+esc(v.n)+'</span>':'');return c?'<div class="dl2"><em>'+DAYS[d]+(m.gf?'<br><small style="font-weight:600">'+esc(hij(addD(m.gf,d)))+'</small>':'')+'</em><div class="cs">'+c+'</div></div>':''}).join('');
       return rows?'<h5>📅 الأسبوع '+w+(m.from?' <small style="color:var(--mut);font-weight:600">(من '+esc(m.from)+' إلى '+esc(m.to||'')+')</small>':'')+'</h5>'+rows:''}).join('');
-    return '<details class="sc"'+(i===0?' open':'')+'><summary><div><b>'+esc(x.subj)+'</b><small>'+(x.teacher?'أ. '+esc(x.teacher)+' • ':'')+'الفصل '+esc(x.term)+' • الفترة '+esc(x.period)+'</small></div><span class="chev2">▾</span></summary><div class="bd">'+(tst?'<div class="tss">'+tst+'</div>':'')+inds+(log?'<div class="wl">'+log+'</div>':'<p class="m">لا توجد متابعة يومية بعد.</p>')+'</div></details>'}).join('')}
+    return '<details class="sc"'+(i===0?' open':'')+'><summary><div><b>📚 مادة '+esc(x.subj)+'</b><small>الفصل '+esc(x.term)+' • الفترة '+esc(x.period)+'</small></div><span class="chev2">▾</span></summary><div class="bd">'+(tst?'<div class="tss">'+tst+'</div>':'')+inds+(log?'<div class="wl">'+log+'</div>':'<p class="m">لا توجد متابعة يومية بعد.</p>')+'</div></details>'}).join('')}
 /* ولي الأمر */
 function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
@@ -765,6 +766,12 @@ function repHtml(r,xl){var c=r.cl,S=r.students,sc=r.scheme,full=sc.reduce(functi
 function tkXls(){var r=REP;if(!r)return;var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center}th{background:#e6f0ee}h2,h3{color:#0f5e57}</style></head><body dir="rtl">'+repHtml(r,1)+'</body></html>';
   var name='سجل متابعة '+r.cl.subj+' - '+r.cl.g+' شعبة '+r.cl.sec+'.xls';
   try{var bl=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}catch(e){tkErr('تعذر التحميل على هذا الجهاز، استخدم الطباعة وحفظ PDF.')}}
+
+/* رسائل التعزيز من الإدارة */
+var PRL=[];
+function prChk(){run('myPraise',TOK,0).then(function(r){PRL=(r&&r.list)||[];var nn=PRL.filter(function(x){return !x.s}).length,b=$('pb');if(!b)return;
+  if(!PRL.length){b.classList.add('hide');return}var x=PRL[0];b.innerHTML='🌟 <b>'+(nn?'رسالة شكر وتعزيز من الإدارة':'آخر رسالة تعزيز من الإدارة')+'</b>'+(nn>1?' <b>'+nn+'</b>':'')+'<div style="margin-top:4px;font-weight:600;line-height:1.7">'+esc(x.m)+'</div><small style="opacity:.8">'+esc(x.d)+(PRL.length>1?' • اضغط لعرض الكل':'')+'</small>';b.classList.remove('hide')}).catch(function(){})}
+function prOpen(){var b=$('pb');b.innerHTML='🌟 <b>رسائل التعزيز من الإدارة</b>'+PRL.map(function(x){return '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #e2c98a;font-weight:600;line-height:1.7">'+esc(x.m)+'<br><small style="opacity:.8">'+esc(x.d)+'</small></div>'}).join('');run('myPraise',TOK,1).catch(function(){})}
 </script>
 </body>
 </html>

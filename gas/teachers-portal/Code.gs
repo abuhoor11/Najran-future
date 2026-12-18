@@ -406,6 +406,65 @@ function doPost(e) {
       T.deleteRow(r);
       return out({ ok: true });
     }
+    if (q.action === 'trkSummary') {
+      const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow();
+      const TN = {}; if (T && T.getLastRow() > 1) T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues().forEach(x => TN[normId_(x[1])] = x[0]);
+      const PP = PropertiesService.getScriptProperties().getProperties(), rows = [];
+      if (n > 1) sh.getRange(2, 1, n - 1, 10).getDisplayValues().forEach((x, i) => {
+        let d = {}; try { d = JSON.parse(x[8] || '{}'); } catch (e) {}
+        let c = 0, neg = 0, notes = 0; const D = d.d || {};
+        Object.keys(D).forEach(sid => Object.keys(D[sid] || {}).forEach(k => { const v = D[sid][k];
+          if (+x[7] === 0) { if (v !== '' && v != null) c++; return; }
+          if (!v || typeof v !== 'object') return;
+          ['p', 'h', 'w', 'b'].forEach(f => { if (v[f] !== '' && v[f] != null) { c++; if (f === 'b' ? v[f] !== 'ok' : v[f] === 0) neg++; } });
+          if (v.n) notes++; }));
+        rows.push({ r: i + 2, tid: normId_(x[0]), tn: TN[normId_(x[0])] || x[0], term: x[1], per: x[2], g: x[3], sec: x[4], subj: x[5], type: x[6], wk: +x[7], from: (d.m || {}).from || '', c: c, neg: neg, nt: notes, up: x[9] });
+      });
+      const pr = {}; Object.keys(PP).filter(k => k.indexOf('PR_') === 0).forEach(k => { try { pr[k.slice(3)] = JSON.parse(PP[k]).length; } catch (e) {} });
+      return out({ ok: true, rows: rows, praise: pr });
+    }
+    if (q.action === 'trkRow') {
+      const sh = ss.getSheetByName(TRK.DATA), r = +q.r;
+      if (!sh || r < 2 || r > sh.getLastRow()) return out({ ok: false, error: 'السجل غير موجود، حدّث الصفحة' });
+      const x = sh.getRange(r, 1, 1, 10).getDisplayValues()[0];
+      if (normId_(x[0]) !== normId_(q.tid)) return out({ ok: false, error: 'السجل تغيّر، حدّث الصفحة' });
+      let d = {}; try { d = JSON.parse(x[8] || '{}'); } catch (e) {}
+      const studs = roster_().filter(z => z.g === x[3] && z.sec === x[4]).map(z => ({ sid: z.sid, n: z.n })).sort((a, b) => a.n.localeCompare(b.n, 'ar'));
+      return out({ ok: true, r: r, wk: +x[7], type: x[6], data: d, students: studs });
+    }
+    if (q.action === 'trkFix') {
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const sh = ss.getSheetByName(TRK.DATA), r = +q.r;
+        if (!sh || r < 2 || r > sh.getLastRow()) return out({ ok: false, error: 'السجل غير موجود، حدّث الصفحة' });
+        const x = sh.getRange(r, 1, 1, 10).getDisplayValues()[0];
+        if (normId_(x[0]) !== normId_(q.tid)) return out({ ok: false, error: 'السجل تغيّر، حدّث الصفحة' });
+        let d = {}; try { d = JSON.parse(x[8] || '{}'); } catch (e) {}
+        d.d = d.d || {};
+        if (q.all) { if (+x[7] === 0) d.d = {}; else d = { m: d.m || {}, d: {} }; }
+        else if (+x[7] === 0) {
+          const sid = normId_(q.sid);
+          if (!d.d[sid] || !(q.f in d.d[sid])) return out({ ok: false, error: 'لا توجد درجة لحذفها' });
+          delete d.d[sid][q.f]; if (!Object.keys(d.d[sid]).length) delete d.d[sid];
+        }
+        else {
+          const sid = normId_(q.sid), cell = (d.d[sid] || {})[q.day];
+          if (!cell) return out({ ok: false, error: 'لا يوجد إدخال لحذفه' });
+          if (q.f) delete cell[q.f]; else delete d.d[sid][q.day];
+          if (d.d[sid] && d.d[sid][q.day] && !Object.keys(d.d[sid][q.day]).length) delete d.d[sid][q.day];
+          if (d.d[sid] && !Object.keys(d.d[sid]).length) delete d.d[sid];
+        }
+        sh.getRange(r, 9, 1, 2).setValues([[JSON.stringify(d), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
+        return out({ ok: true, data: d });
+      } finally { lock.releaseLock(); }
+    }
+    if (q.action === 'trkPraise') {
+      const tid = normId_(q.tid), msg = clean_(q.msg, 300);
+      if (!tid || msg.length < 3) return out({ ok: false, error: 'اكتب رسالة التعزيز' });
+      const P = PropertiesService.getScriptProperties(); let L = []; try { L = JSON.parse(P.getProperty('PR_' + tid) || '[]'); } catch (e) {}
+      L.unshift({ m: msg, d: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s: 0 }); P.setProperty('PR_' + tid, JSON.stringify(L.slice(0, 20)));
+      return out({ ok: true, n: L.length });
+    }
     if (q.action === 'guardianDelete') {
       const gid = normId_(q.gid), L = roster_(true).filter(z => z.gid === gid);
       if (!gid || !L.length) return out({ ok: false, error: 'ولي الأمر غير موجود، حدّث الصفحة' });
@@ -919,8 +978,16 @@ function myTrack(tok, sidRaw) {
       ['p', 'h', 'w'].forEach(c => { if (v[c] === 1) cnt[c][0]++; else if (v[c] === 0) cnt[c][1]++; });
       if (v.b) cnt.b[v.b === 'ok' ? 0 : 1]++; }));
     const sc = trkScore_(o.W, sid, scheme), tests = scheme.filter(z => z[0] === 'q' || z[0] === 't').map(z => ({ n: z[1], max: z[2], v: sc[z[0]] }));
-    return { subj: o.subj, type: o.type, term: o.term, period: o.period, teacher: T[o.tid] || '', cnt: cnt, tests: tests, weeks: weeks };
+    return { subj: o.subj, type: o.type, term: o.term, period: o.period, cnt: cnt, tests: tests, weeks: weeks };
   }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
   if (s.r === 'g') try { PropertiesService.getScriptProperties().setProperty('LSG_' + s.id, String(Date.now())); } catch (e) {}
   return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, subjects: subjects };
+}
+
+/** رسائل التعزيز من الإدارة للمعلم */
+function myPraise(tok, seen) {
+  const s = trkTeacher_(tok), P = PropertiesService.getScriptProperties();
+  let L = []; try { L = JSON.parse(P.getProperty('PR_' + s.id) || '[]'); } catch (e) {}
+  if (seen && L.some(x => !x.s)) { L.forEach(x => x.s = 1); P.setProperty('PR_' + s.id, JSON.stringify(L)); }
+  return { ok: true, list: L };
 }
