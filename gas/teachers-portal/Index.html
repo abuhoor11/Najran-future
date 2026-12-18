@@ -150,6 +150,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 @keyframes s{to{transform:rotate(360deg)}}
 /* ===== سجل المتابعة ===== */
 .t10{background:linear-gradient(150deg,#c2410c,#9a3412)}
+.t11{background:linear-gradient(150deg,#9f1239,#5f0f24)}
 .t9{background:linear-gradient(150deg,#b4582f,#7d3a1c)}
 .t7{background:linear-gradient(150deg,#2f7d4f,#1c5434)}
 .t8{background:linear-gradient(150deg,#1f6f8b,#124a5e)}
@@ -341,6 +342,22 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 }
 @media(min-width:600px) and (max-width:899px){.wrap{max-width:820px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.w{grid-column:span 3}#vLogin,#vForm,#vReq,#vOk,#vStu{max-width:620px;margin-left:auto;margin-right:auto}}
 
+.qbn{display:flex!important;align-items:center;gap:10px;background:linear-gradient(135deg,#fff1f2,#ffe4e6)!important;border:1.5px solid #f43f5e!important;color:#881337!important;animation:fu .4s ease both,qpl 2s ease-in-out infinite}.qbn.hide{display:none!important}.qbn .qbi{font-size:26px}.qbn b{display:block;font-size:15px}.qbn small{display:block;font-size:12.5px;opacity:.85}
+@keyframes qpl{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,.35)}50%{box-shadow:0 0 0 8px rgba(244,63,94,0)}}
+.qa{border:1.5px solid #fecdd3;border-right:6px solid #9f1239;border-radius:14px;margin:10px 0;background:#fff;overflow:hidden}.qa.dn{border-color:#d1e7e2;border-right-color:#137a70}
+.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:800}.qa>summary::-webkit-details-marker{display:none}
+.qt{font-size:16px;color:#881337}.qa.dn .qt{color:#0f5e57}.qt small{font-weight:600;color:#5f706e;font-size:12px;margin-inline-start:6px}
+.qs{font-size:12px;border-radius:20px;padding:3px 10px}.qs.nw{background:#9f1239;color:#fff}.qs.sn{background:#fef3c7;color:#92400e}.qs.ok{background:#dcfce7;color:#166534}
+.qbd{padding:0 14px 14px}.qm{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#5f706e;margin-bottom:6px}.qsj{font-weight:800;margin:6px 0}.qtx{white-space:pre-wrap;line-height:1.9;background:#fafafa;border:1px solid #eee;border-radius:10px;padding:10px 12px}
+.qrp{margin-top:10px}.qrp b{color:#0f5e57}.qsg{display:flex;align-items:center;gap:10px;margin-top:6px}.qsg img{height:70px;background:#fff;border-bottom:1.5px solid #333}
+.qsgw{margin-top:10px;min-height:76px;border:1.5px dashed #cbd5d3;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8a9a98;font-size:13px;background:#fbfdfc}.qsgw img{max-height:90px}
+.qbt{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.qbt .btn{margin-top:10px}
+.sgm{position:fixed;inset:0;background:rgba(10,25,24,.6);z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px}.sgm.hide{display:none}
+.sgp{background:#fff;border-radius:18px;padding:14px;width:100%;max-width:600px;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:fu .3s ease both}
+.sgh b{display:block;font-size:17px}.sgh small{color:#5f706e}
+#sgC{display:block;margin:10px auto;background:#fff;border:2px solid #0f5e57;border-radius:12px;touch-action:none;cursor:crosshair;background-image:linear-gradient(transparent calc(100% - 38px),#e2e8e7 calc(100% - 38px),#e2e8e7 calc(100% - 36px),transparent calc(100% - 36px))}
+.sgb{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}.sgb .btn{margin-top:0;font-size:15px;padding:12px 6px}
+.qbn b{background:none!important;padding:0!important;color:#881337!important;border-radius:0!important}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -395,7 +412,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <h2>الدخول برقم الهوية أو الإقامة</h2>
     <p class="m">أدخل رقم الهوية الوطنية أو الإقامة للتحقق، ثم يمكنك رفع ملفاتك. تُحفظ الملفات مباشرة في مجلدك الخاص لدى إدارة المدرسة.</p>
     <input id="idIn" type="tel" inputmode="numeric" maxlength="14" placeholder="1xxxxxxxxx" autocomplete="off">
-    <div id="gCodeB" class="hide"><label style="margin-top:10px">رمز التحقق <small>(آخر 4 أرقام من جوالك المسجّل لدى المدرسة)</small></label><input id="gCode" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" style="text-align:center;letter-spacing:6px"></div>
+    <div id="gCodeB" class="hide"><label style="margin-top:10px">الرمز السري</label><input id="gCode" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" style="text-align:center;letter-spacing:6px;font-size:20px;font-weight:700" dir="ltr"></div>
     <div id="tCodeB" class="hide"><label style="margin-top:10px">رمز الدخول <small>(الرمز الذي تسلّمته من إدارة المدرسة)</small></label><input id="tCode" type="password" maxlength="20" placeholder="••••••" autocomplete="off" autocapitalize="off" dir="ltr" style="text-align:center;letter-spacing:5px;font-size:20px;font-weight:700"></div>
     <button class="btn" id="bIn" onclick="login()">دخول</button>
     <div class="err" id="eIn"></div>
@@ -409,6 +426,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
       <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" id="bOut" onclick="logout()">خروج</button></div>
     </div>
     <div id="nb" class="nb hide" onclick="openNotes()"></div>
+    <div id="qb" class="nb hide qbn" onclick="qaOpen()"></div>
     <div id="pb" class="nb hide" style="background:#fff8e1;border-color:#c8a24a;color:#7a5a12;display:block" onclick="prOpen()"></div>
     <div id="rb" class="nb hide" style="background:#eef7f3;border-color:#137a70;color:#0f5e57" onclick="openReq(1)"></div>
     <div class="tiles" id="tiles"></div>
@@ -567,8 +585,16 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div class="card"><div class="hi"><div><b id="gName"></b><small>اختر الابن لعرض متابعته</small></div><button class="out" onclick="gOut()">خروج</button></div></div>
     <div id="gmB" class="nb hide" style="background:#eef7f3;border-color:#137a70;color:#0f5e57" onclick="gmOpen(1)"></div>
     <div id="kidL"></div>
-    <button class="kid km" onclick="gmOpen()"><span class="kav">✉️</span><span class="ktx"><b>مراسلة إدارة المدرسة</b><small>الأعذار الطبية والأوراق الرسمية • استفسار • ملاحظة • طلب — واطّلع على ردود الإدارة</small></span><span class="kgo">‹</span></button>
   </section>
+
+  <!-- المساءلات والتنبيهات (المعلم) -->
+  <section id="vQa" class="card hide">
+    <button class="back" onclick="go('vHome');qaChk()">→ رجوع</button>
+    <div><span class="kd" style="background:#fde4ea;color:#9f1239">⚖️ المساءلات والتنبيهات</span></div>
+    <p class="m" style="margin-top:6px">ما يصلك من إدارة المدرسة من مساءلات وتنبيهات. اطّلع على المحتوى، ثم اكتب إفادتك ووقّع في لوحة التوقيع وأرسل — تصل للإدارة في ورقة رسمية تتضمن المحتوى والرد وتوقيعك.</p>
+    <div id="qaL"><p class="m">⏳ جارٍ التحميل…</p></div>
+  </section>
+  <div id="sgM" class="sgm hide"><div class="sgp"><div class="sgh"><b>✍️ وقّع داخل اللوحة</b><small>استخدم إصبعك أو القلم أو الفأرة</small></div><canvas id="sgC"></canvas><div class="sgb"><button class="btn l" onclick="sgClear()">🧽 مسح</button><button class="btn l" onclick="sgClose()">إلغاء</button><button class="btn" onclick="sgOk()">✓ اعتماد التوقيع</button></div></div></div>
 
   <!-- ٧ب) مراسلة الإدارة (ولي الأمر) -->
   <section id="vGMsg" class="card hide">
@@ -628,7 +654,7 @@ var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
 var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
  t:{ttl:'بوابة <span>المعلم</span>',doc:'بوابة المعلم',hi:'مرحباً أ. ',who:'معلم',
-    tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['hw','📌','الواجبات','تحديد واجب بالتاريخ وموعد التسليم — يصل للطالب وولي الأمر','t10 w'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5 x'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6 x']]},
+    tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['hw','📌','الواجبات','تحديد واجب بالتاريخ وموعد التسليم — يصل للطالب وولي الأمر','t10 w'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9 w'],['qa','⚖️','المساءلات والتنبيهات','ما يصلك من إدارة المدرسة — الاطلاع والرد والتوقيع','t11 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5 x'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6 x']]},
  s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك يا ',who:'طالب',open:1,
     tiles:[['my','📈','متابعتي ودرجاتي','متابعة المعلمين اليومية ودرجاتك في كل المواد','t8 w'],['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي','t5']]},
  g:{ttl:'بوابة <span>ولي الأمر</span>',doc:'بوابة ولي الأمر',hi:'مرحباً ',who:'ولي أمر',tiles:[]}
@@ -640,7 +666,7 @@ document.getElementById('ttl').innerHTML=CF.ttl;document.title=CF.doc;
 document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<button class="tile '+x[4]+'" onclick="openForm(\''+x[0]+'\')"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy','vGMsg','vAbs','vLev','vHw'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
+function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy','vGMsg','vAbs','vLev','vHw','vQa'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
 function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null,a)})}
 function emsg(e){var m=(e&&e.message)||String(e||'');return m.replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')||'حدث خطأ، حاول مرة أخرى.'}
 function nId(s){return String(s||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/\D/g,'')}
@@ -660,7 +686,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk()}
+function showHome(n,s,rec){$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();qaChk()}}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var nn=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}).length,b=$('rb');if(!b)return;
   if(nn){b.innerHTML='💬 <span>وصلك رد من الإدارة على طلباتك</span> <b>'+nn+'</b>';b.classList.remove('hide')}else b.classList.add('hide')}).catch(function(){})}
@@ -704,7 +730,7 @@ function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){STOK='';SU=null;try{localStorage.removeItem('stk')}catch(e){}TOK='';$('stuMe').classList.add('hide');go('vLogin');return}TOK='';try{localStorage.removeItem('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
-function openForm(k){if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
+function openForm(k){if(k==='qa'){qaOpen();return}if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
@@ -807,7 +833,7 @@ function loadLB(){if(CF.open||ROLE==='g')return;run('leaderboard').then(function
  }).catch(function(){})}
 loadLB();setInterval(function(){if(!$('vLogin').classList.contains('hide'))loadLB()},120000);
 if(ROLE==='t'){$('tCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول المعلم';document.querySelector('#vLogin .m').textContent='أدخل رقم الهوية أو الإقامة ورمز الدخول الذي تسلّمته من إدارة المدرسة، ثم يمكنك رفع ملفاتك ومتابعة طلابك.';$('lockT').textContent='لا يُسمح بالدخول إلا بعد التحقق من رقم الهوية أو الإقامة ورمز الدخول المحدَّد من إدارة المدرسة.';$('tCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()})}
-if(ROLE==='g'){$('gCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول ولي الأمر';document.querySelector('#vLogin .m').textContent='أدخل رقم هويتك المسجّل لدى المدرسة ورمز التحقق (آخر 4 أرقام من جوالك) لمتابعة أبنائك.';document.querySelector('#vLogin .lock span').textContent='يمكنك فقط الاطلاع على متابعة أبنائك ودرجاتهم كما يسجلها المعلمون.';$('gCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+if(ROLE==='g'){$('gCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول ولي الأمر';document.querySelector('#vLogin .m').textContent='أدخل رقم هويتك المسجّل لدى المدرسة والرمز السري لمتابعة أبنائك.';document.querySelector('#vLogin .lock span').textContent='يمكنك فقط الاطلاع على متابعة أبنائك ودرجاتهم كما يسجلها المعلمون.';$('gCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
   try{var gs=JSON.parse(localStorage.getItem('gtk')||'null');if(gs&&gs.t){STOK=gs.t;GKIDS=gs.k||[];gHome(gs.n)}}catch(e){}}
 else (function(){try{var s=JSON.parse(localStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();
 /* ===== سجل متابعة الطلاب ===== */
@@ -934,10 +960,45 @@ function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var 
 function dshGo(id){if(id==='@gm'){gmOpen();return}var el=$(id);if(!el)return;
   if(el.tagName==='DETAILS'){document.querySelectorAll('#myL>details').forEach(function(d){d.open=d===el})}
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ===== المساءلات والتنبيهات — المعلم ===== */
+var QAL=[],QSIG={},QTX={};
+var QIC={'مساءلة':'⚖️','تنبيه':'⚠️','لفت نظر':'👁️'};
+function qaChk(){if(ROLE!=='t'||!TOK)return;run('myQ',TOK).then(function(r){QAL=(r&&r.list)||[];var nn=QAL.filter(function(x){return !x.rep}).length,nw=QAL.filter(function(x){return !x.seen}).length,b=$('qb');if(!b)return;
+  if(!nn){b.classList.add('hide');return}var ty=QAL.filter(function(x){return !x.rep}).map(function(x){return x.type});var t1=ty.indexOf('مساءلة')>=0?'مساءلة':ty[0]||'تنبيه';
+  var same=ty.every(function(z){return z===t1}),PL={'مساءلة':'مساءلات','تنبيه':'تنبيهات','لفت نظر':'لفت نظر'};b.innerHTML='<span class="qbi">'+(QIC[t1]||'⚠️')+'</span><span><b>لديك '+(nn===1?t1:nn+' '+(same?PL[t1]:'مساءلات وتنبيهات'))+' من إدارة المدرسة'+(nw?' 🔴 جديد':'')+'</b><small>اضغط للاطلاع على المحتوى والرد والتوقيع</small></span>';b.classList.remove('hide')}).catch(function(){})}
+function qaOpen(){go('vQa');$('qaL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';run('myQ',TOK).then(function(r){QAL=(r&&r.list)||[];qaR()}).catch(function(e){$('qaL').innerHTML='<div class="err">'+esc(emsg(e))+'</div>'})}
+function qaR(){if(!QAL.length){$('qaL').innerHTML='<p class="m">لا توجد مساءلات أو تنبيهات. 👍</p>';return}
+  $('qaL').innerHTML=QAL.map(function(x){var done=!!x.rep,ic=QIC[x.type]||'⚠️';
+    var h='<details class="qa'+(done?' dn':'')+'" data-r="'+x.r+'"'+(done?'':' open')+' ontoggle="if(this.open)qaSeen('+x.r+')"><summary><span class="qt">'+ic+' '+esc(x.type)+' <small>رقم '+esc(x.no)+'</small></span><span class="qs '+(done?'ok':x.seen?'sn':'nw')+'">'+(done?'✓ تم الرد':x.seen?'تم الاطلاع':'جديدة')+'</span></summary>'+
+     '<div class="qbd"><div class="qm"><span>📅 '+esc(x.d)+'</span><span>✉️ من: '+esc(x.from||'مدير المدرسة')+'</span></div><div class="qsj">الموضوع: '+esc(x.subj)+'</div><div class="qtx">'+esc(x.body)+'</div>';
+    if(done)h+='<div class="qrp"><b>✍️ ردّك</b><div class="qtx">'+esc(x.rep)+'</div>'+(x.sig?'<div class="qsg"><img src="'+esc(x.sig)+'" alt="التوقيع"><small>'+esc(x.repd)+'</small></div>':'')+'</div>';
+    else h+='<label>إفادتك / ردّك</label><textarea id="qx'+x.r+'" maxlength="3000" style="min-height:120px" placeholder="اكتب إفادتك على '+esc(x.type)+'" oninput="QTX['+x.r+']=this.value">'+esc(QTX[x.r]||'')+'</textarea>'+
+     '<div class="qsgw" id="qsw'+x.r+'">'+(QSIG[x.r]?'<img src="'+QSIG[x.r]+'" alt="التوقيع">':'<span>لم توقّع بعد</span>')+'</div>'+
+     '<div class="qbt"><button class="btn l" onclick="sgOpen('+x.r+')">✍️ '+(QSIG[x.r]?'إعادة التوقيع':'التوقيع')+'</button><button class="btn" style="background:#9f1239" onclick="qaSend('+x.r+',this)">📤 إرسال الرد</button></div><div class="err" id="qe'+x.r+'"></div>';
+    return h+'</div></details>'}).join('');
+  QAL.forEach(function(x){if(!x.rep&&!x.seen)qaSeen(x.r)})}
+function qaSeen(r){var x=QAL.filter(function(y){return y.r===r})[0];if(!x||x.seen)return;x.seen='1';run('qSeen',TOK,r).catch(function(){})}
+function qaSend(r,btn){var tx=String(($('qx'+r)||{}).value||'').trim(),e=$('qe'+r);e.textContent='';
+  if(tx.length<3){e.textContent='اكتب ردّك قبل الإرسال.';return}if(!QSIG[r]){e.textContent='اضغط «التوقيع» ووقّع قبل الإرسال.';return}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> جارٍ الإرسال';
+  run('qReply',TOK,r,tx,QSIG[r]).then(function(res){QAL=res.list||[];delete QSIG[r];delete QTX[r];qaR();qaChk()}).catch(function(x){btn.disabled=false;btn.textContent='📤 إرسال الرد';e.textContent=emsg(x)})}
+/* لوحة التوقيع */
+var SG={r:0,on:false,dirty:false,ctx:null};
+function sgOpen(r){SG.r=r;$('sgM').classList.remove('hide');var c=$('sgC'),w=Math.min(560,c.parentNode.clientWidth-24),dp=window.devicePixelRatio||1;c.style.width=w+'px';c.style.height=Math.round(w*0.42)+'px';c.width=Math.round(w*dp);c.height=Math.round(w*0.42*dp);
+  var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b2a6b';SG.ctx=x;SG.dirty=false;
+  if(!c.dataset.b){c.dataset.b=1;var pt=function(e){var b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+   c.addEventListener('pointerdown',function(e){e.preventDefault();c.setPointerCapture(e.pointerId);SG.on=true;var p=pt(e);SG.ctx.beginPath();SG.ctx.moveTo(p[0],p[1]);SG.ctx.lineTo(p[0]+.1,p[1]+.1);SG.ctx.stroke();SG.dirty=true});
+   c.addEventListener('pointermove',function(e){if(!SG.on)return;e.preventDefault();var p=pt(e);SG.ctx.lineTo(p[0],p[1]);SG.ctx.stroke()});
+   ['pointerup','pointercancel','pointerleave'].forEach(function(k){c.addEventListener(k,function(){SG.on=false})})}}
+function sgClear(){var c=$('sgC');SG.ctx.save();SG.ctx.setTransform(1,0,0,1,0,0);SG.ctx.clearRect(0,0,c.width,c.height);SG.ctx.restore();SG.dirty=false}
+function sgClose(){$('sgM').classList.add('hide')}
+function sgOk(){if(!SG.dirty){alert('وقّع داخل اللوحة أولاً.');return}var c=$('sgC'),o=document.createElement('canvas'),W=420,H=Math.round(W*c.height/c.width);o.width=W;o.height=H;o.getContext('2d').drawImage(c,0,0,W,H);
+  QSIG[SG.r]=o.toDataURL('image/png');var tx=$('qx'+SG.r);if(tx)QTX[SG.r]=tx.value;sgClose();qaR()}
 /* ولي الأمر */
 function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
-  if(!/^\d{4}$/.test(code)){$('eIn').textContent='رمز التحقق: آخر 4 أرقام من رقم جوالك المسجّل لدى المدرسة.';$('gCode').focus();return}
+  if(!/^\d{4,8}$/.test(code)){$('eIn').textContent='أدخل الرمز السري.';$('gCode').focus();return}
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
   run('gLogin',id,code).then(function(r){b.disabled=false;b.textContent='دخول';if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
     STOK=r.token;GKIDS=r.kids||[];try{localStorage.setItem('gtk',JSON.stringify({t:r.token,n:r.name,k:GKIDS}))}catch(e){}$('idIn').value='';$('gCode').value='';gHome(r.name)}).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}

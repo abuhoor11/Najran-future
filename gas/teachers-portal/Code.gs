@@ -139,7 +139,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g43';
+const GS_BUILD = 'g45';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -176,7 +176,7 @@ function rebuild_(tok) {
   if (!o || !o.id || Date.now() - (+o.t || 0) > DEV_DAYS_ * 864e5) return null;
   if (o.r === 't' || o.r === 's') { if (role_(o.r).open) return null; const t = findPerson_(o.r, o.id); if (!t || (o.r === 't' && (!t.code || o.c !== codeFp_(t.code)))) return null; return { id: o.id, name: t.name, sub: t.sub, r: o.r, c: o.c || '' }; }
   if (o.r === 'st') { const st = roster_().filter(x => x.sid === o.id)[0]; return st && st.son ? { id: o.id, name: st.n, r: 'st' } : null; }
-  if (o.r === 'g') { const kids = roster_().filter(x => x.gid === o.id && x.gon); return kids.length ? { id: o.id, name: kids[0].gn, r: 'g', kids: kids.map(k => k.sid) } : null; }
+  if (o.r === 'g') { const all = roster_().filter(x => x.gid === o.id), kids = all.filter(x => x.gon); if (!kids.length || o.c !== codeFp_('g|' + gCode_(all))) return null; return { id: o.id, name: kids[0].gn, r: 'g', kids: kids.map(k => k.sid), c: o.c }; }
   return null;
 }
 function sess_(tok, view) {
@@ -186,7 +186,7 @@ function sess_(tok, view) {
   if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
   C.put(key, raw, CFG.SESSION_MIN * 60);
   const s = JSON.parse(raw);
-  if (s.r === 't' && s.id) { const cf = C.get('tc_' + s.id); if (cf !== null && cf !== (s.c || '')) { C.remove(key); throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.'); } }
+  if ((s.r === 't' || s.r === 'g') && s.id) { const cf = C.get((s.r === 'g' ? 'gc_' : 'tc_') + s.id); if (cf !== null && cf !== (s.c || '')) { C.remove(key); throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.'); } }
   if (!view && (s.r === 'st' || s.r === 'g')) throw new Error('غير مسموح.');
   touch_(s);
   return s;
@@ -445,7 +445,21 @@ function doPost(e) {
     const ss = ss_(), T = ss.getSheetByName(role_('t').sheet);
     if (q.action === 'roster') {
       const PP = PropertiesService.getScriptProperties().getProperties();
-      return out({ ok: true, now: Date.now(), rows: roster_(true).map(x => ({ g: x.g, sec: x.sec, n: x.n, sid: x.sid, gid: x.gid, gn: x.gn, gp: x.gp ? '••••' + x.gp.slice(-4) : '', son: x.son, gon: x.gon, ls: +(PP['LST_' + x.sid] || 0), lg: +(PP['LSG_' + x.gid] || 0) })) });
+      return out({ ok: true, now: Date.now(), rows: roster_(true).map(x => ({ g: x.g, sec: x.sec, n: x.n, sid: x.sid, gid: x.gid, gn: x.gn, gp: x.gp ? '••••' + x.gp.slice(-4) : '', gc: x.gc || '', son: x.son, gon: x.gon, ls: +(PP['LST_' + x.sid] || 0), lg: +(PP['LSG_' + x.gid] || 0) })) });
+    }
+    if (q.action === 'guardianCode') {
+      const gid = normId_(q.gid), code = normId_(q.code);
+      if (!/^[12]\d{9}$/.test(gid)) return out({ ok: false, error: 'ولي الأمر غير موجود' });
+      if (code && !/^\d{4,8}$/.test(code)) return out({ ok: false, error: 'الرمز السري من 4 إلى 8 أرقام.' });
+      const L = roster_(true).filter(x => x.gid === gid);
+      if (!L.length) return out({ ok: false, error: 'ولي الأمر غير موجود، حدّث الصفحة' });
+      const sh = trkSh_(TRK.ROSTER, TRK.RHEAD, []);
+      sh.getRange('J:J').setNumberFormat('@');
+      L.forEach(x => sh.getRange(x.r, 10).setValue(code));
+      const NL = roster_(true).filter(x => x.gid === gid), eff = gCode_(NL);
+      // تغيير الرمز يُخرج ولي الأمر من أجهزته ويطلب الرمز الجديد
+      try { CacheService.getScriptCache().put('gc_' + gid, eff ? codeFp_('g|' + eff) : '#none', 21600); } catch (e) {}
+      return out({ ok: true, code: code });
     }
     if (q.action === 'rosterImport') {
       const rows = Array.isArray(q.rows) ? q.rows.slice(0, 3000) : [], bad = [], clean = [];
@@ -476,6 +490,31 @@ function doPost(e) {
       const r = +q.r, row = T && r >= 2 && r <= T.getLastRow() ? T.getRange(r, 1, 1, 2).getDisplayValues()[0] : null;
       if (!row || normId_(row[1]) !== normId_(q.id)) return out({ ok: false, error: 'المعلم غير موجود، حدّث الصفحة' });
       T.deleteRow(r);
+      return out({ ok: true });
+    }
+    if (q.action === 'qList') {
+      return out({ ok: true, list: qaRows_().reverse() });
+    }
+    if (q.action === 'qAdd') {
+      const tid = normId_(q.tid), type = QA_TYPES.indexOf(q.type) >= 0 ? q.type : 'تنبيه', subj = clean_(q.subj, 150), body = clean_(q.body, 4000), from = clean_(q.from, 120) || 'مدير المدرسة';
+      if (!/^[12]\d{9}$/.test(tid)) return out({ ok: false, error: 'اختر المعلم.' });
+      if (subj.length < 3) return out({ ok: false, error: 'اكتب موضوع ' + type + '.' });
+      if (body.length < 5) return out({ ok: false, error: 'اكتب نص ' + type + '.' });
+      const t = findPerson_('t', tid) || {};
+      const nmR = T.getLastRow() > 1 ? T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues().filter(x => normId_(x[1]) === tid)[0] : null;
+      const tn = t.name || (nmR ? String(nmR[0]).trim() : '');
+      if (!tn) return out({ ok: false, error: 'المعلم غير موجود.' });
+      const sh = qaSheet_(), lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const r = sh.getLastRow() + 1, no = String(r - 1);
+        sh.getRange(r, 1, 1, 9).setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), no, tid, tn, type, subj, body, from, 'جديدة']]);
+        return out({ ok: true, r: r, no: no });
+      } finally { lock.releaseLock(); }
+    }
+    if (q.action === 'qDelete') {
+      const sh = qaSheet_(), r = +q.r;
+      if (r < 2 || r > sh.getLastRow() || sh.getRange(r, 2).getDisplayValue() !== String(q.no)) return out({ ok: false, error: 'السجل تغيّر، حدّث الصفحة' });
+      sh.getRange(r, 1, 1, 13).clearContent();
       return out({ ok: true });
     }
     if (q.action === 'leaves') {
@@ -889,12 +928,15 @@ function roster_(force) {
   const sh = trkSh_(TRK.ROSTER, TRK.RHEAD, [110, 70, 220, 120, 120, 200, 120, 90, 90]);
   sh.getRange('D:E').setNumberFormat('@'); sh.getRange('G:G').setNumberFormat('@');
   const n = sh.getLastRow();
-  const L = n > 1 ? sh.getRange(2, 1, n - 1, 9).getDisplayValues().map((x, i) => ({
+  if (!String(sh.getRange(1, 10).getDisplayValue()).trim()) { sh.getRange(1, 10).setValue('الرمز السري لولي الأمر').setFontWeight('bold'); sh.getRange('J:J').setNumberFormat('@'); }
+  const L = n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => ({
     r: i + 2, g: x[0].trim(), sec: x[1].trim(), n: x[2].trim(), sid: normId_(x[3]), gid: normId_(x[4]), gn: x[5].trim(), gp: normId_(x[6]),
-    son: !/^\s*لا\s*$/.test(x[7]), gon: !/^\s*لا\s*$/.test(x[8]) })).filter(x => x.sid) : [];
+    son: !/^\s*لا\s*$/.test(x[7]), gon: !/^\s*لا\s*$/.test(x[8]), gc: normId_(x[9]) })).filter(x => x.sid) : [];
   try { C.put('roster', JSON.stringify(L), 120); } catch (e) {}
   return L;
 }
+// الرمز السري لولي الأمر: ما تحدده الإدارة، وإلا فالافتراضي آخر 4 أرقام من جواله
+function gCode_(kids) { const k = kids.filter(x => x.gc)[0]; return k ? k.gc : String((kids[0] || {}).gp || '').slice(-4); }
 function trkTeacher_(tok) {
   const s = sess_(tok);
   if (s.r !== 't') throw new Error('هذه الخدمة للمعلمين فقط.');
@@ -1072,17 +1114,19 @@ function stuLogin(idRaw) {
 function gLogin(idRaw, codeRaw) {
   const id = normId_(idRaw), code = normId_(codeRaw);
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
-  if (!/^\d{4}$/.test(code)) return { ok: false, msg: 'رمز التحقق: آخر 4 أرقام من رقم جوالك المسجّل لدى المدرسة.' };
+  if (!/^\d{4,8}$/.test(code)) return { ok: false, msg: 'أدخل الرمز السري (من 4 إلى 8 أرقام).' };
   const C = CacheService.getScriptCache(), fk = 'gf_' + id, fails = +(C.get(fk) || 0), all = +(C.get('gfails') || 0);
   if (fails >= 5 || all >= 60) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 15 دقيقة.' };
   const kids = roster_().filter(x => x.gid === id);
-  if (!kids.length || kids[0].gp.slice(-4) !== code) {
+  const want = kids.length ? gCode_(kids) : '';
+  if (!kids.length || !want || want !== code) {
     C.put(fk, String(fails + 1), 900); C.put('gfails', String(all + 1), 600);
-    return { ok: false, msg: 'رقم الهوية أو رمز التحقق غير صحيح. تواصل مع إدارة المدرسة إذا لم يكن رقمك مسجلاً.' };
+    return { ok: false, msg: 'رقم الهوية أو الرمز السري غير صحيح. تواصل مع إدارة المدرسة إذا لم يكن رقمك مسجلاً.' };
   }
   if (!kids.some(k => k.gon)) return { ok: false, msg: 'تم إيقاف الحساب مؤقتاً. تواصل مع إدارة المدرسة.' };
-  const tok = mkTok_('g', id);
-  putSess_(tok, { id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid) });
+  C.remove(fk);
+  const cf = codeFp_('g|' + want), tok = mkTok_('g', id, cf);
+  putSess_(tok, { id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid), c: cf });
   try { PropertiesService.getScriptProperties().setProperty('LSG_' + id, String(Date.now())); } catch (e) {}
   return { ok: true, token: tok, name: kids[0].gn, kids: kids.filter(k => k.gon).map(k => ({ sid: k.sid, n: k.n, g: k.g, sec: k.sec })) };
 }
@@ -1285,4 +1329,44 @@ function hwDel(tok, r, c) {
 function hwOf_(g, sec) {
   try { const cut = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     return hwRows_().filter(x => x.g === g && x.sec === sec && x.due >= cut).map(x => ({ a: x.a, subj: x.subj, t: x.t, due: x.due })).sort((a, b) => a.due < b.due ? -1 : 1); } catch (e) { return []; }
+}
+
+
+/* ---------- المساءلات والتنبيهات: من إدارة المدرسة إلى المعلم — الاطلاع والرد والتوقيع ---------- */
+const QA_SH = 'المساءلات والتنبيهات', QA_HEAD = ['التاريخ', 'الرقم', 'هوية المعلم', 'اسم المعلم', 'النوع', 'الموضوع', 'النص', 'المرسل', 'الحالة', 'تاريخ الاطلاع', 'الرد', 'تاريخ الرد', 'التوقيع'];
+const QA_TYPES = ['مساءلة', 'تنبيه', 'لفت نظر'];
+function qaSheet_() { const sh = trkSh_(QA_SH, QA_HEAD, [130, 70, 110, 180, 90, 220, 420, 160, 90, 130, 380, 130, 160]); sh.getRange('B:C').setNumberFormat('@'); return sh; }
+function qaRows_() {
+  const sh = qaSheet_(), n = sh.getLastRow();
+  return n > 1 ? sh.getRange(2, 1, n - 1, 13).getDisplayValues().map((x, i) => ({ r: i + 2, d: x[0], no: x[1], tid: normId_(x[2]), tn: x[3], type: x[4], subj: x[5], body: x[6], from: x[7], st: x[8] || 'جديدة', seen: x[9], rep: x[10], repd: x[11], sig: x[12] })).filter(x => x.tid && x.body) : [];
+}
+function myQ(tok) {
+  const s = trkTeacher_(tok);
+  return { ok: true, list: qaRows_().filter(x => x.tid === s.id).reverse().map(x => { delete x.tid; return x; }) };
+}
+function qSeen(tok, r) {
+  const s = trkTeacher_(tok), sh = qaSheet_(); r = +r;
+  if (r < 2 || r > sh.getLastRow()) return { ok: false };
+  const x = sh.getRange(r, 1, 1, 13).getDisplayValues()[0];
+  if (normId_(x[2]) !== s.id) return { ok: false };
+  if (!x[9]) sh.getRange(r, 9, 1, 2).setValues([[x[8] === 'تم الرد' ? x[8] : 'تم الاطلاع', Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
+  return { ok: true };
+}
+function qReply(tok, r, textRaw, sig) {
+  const s = trkTeacher_(tok), sh = qaSheet_(); r = +r;
+  const text = clean_(textRaw, 3000);
+  if (text.length < 3) throw new Error('اكتب ردّك قبل الإرسال.');
+  sig = String(sig || '');
+  if (!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(sig) || sig.length < 400) throw new Error('وقّع في لوحة التوقيع قبل الإرسال.');
+  if (sig.length > 48000) throw new Error('التوقيع كبير جداً، امسحه ووقّع مرة أخرى.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (r < 2 || r > sh.getLastRow()) throw new Error('المساءلة غير موجودة.');
+    const x = sh.getRange(r, 1, 1, 13).getDisplayValues()[0];
+    if (normId_(x[2]) !== s.id) throw new Error('غير مسموح.');
+    if (x[10]) throw new Error('تم إرسال الرد مسبقاً.');
+    const now = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm');
+    sh.getRange(r, 9, 1, 5).setValues([['تم الرد', x[9] || now, text, now, sig]]);
+  } finally { lock.releaseLock(); }
+  return myQ(tok);
 }
