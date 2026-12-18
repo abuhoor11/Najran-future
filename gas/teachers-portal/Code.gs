@@ -451,7 +451,7 @@ function doPost(e) {
     if (q.action === 'attSet') {
       const T = attToday_(), sid = normId_(q.sid), st = ATT_ST[q.st] ? q.st : '', z = roster_().filter(x => x.sid === sid)[0];
       if (!z) return out({ ok: false, error: 'الطالب غير موجود' });
-      if (['الجمعة'].indexOf(T.dow) >= 0 && st) return out({ ok: false, error: 'اليوم إجازة نهاية الأسبوع.' });
+      if (['الجمعة', 'السبت'].indexOf(T.dow) >= 0 && st) return out({ ok: false, error: 'اليوم إجازة نهاية الأسبوع.' });
       const t = st === 'late' ? (/^(0?[6-9]|1[01]):[0-5]\d$/.test(String(q.t || '')) ? String(q.t) : '') : '';
       if (st === 'late' && !t) return out({ ok: false, error: 'أدخل وقت الحضور — لا يُحسب التأخر بدون وقت (من 6:00 إلى 11:59).' });
       const lock = LockService.getScriptLock(); lock.waitLock(20000);

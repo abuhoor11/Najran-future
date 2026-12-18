@@ -340,6 +340,40 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 #tkL{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}#tkL .cl{margin:0}
 }
 @media(min-width:600px) and (max-width:899px){.wrap{max-width:820px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.w{grid-column:span 3}#vLogin,#vForm,#vReq,#vOk,#vStu{max-width:620px;margin-left:auto;margin-right:auto}}
+
+/* ===== لمسات احترافية ===== */
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
+.card,.tile,.kid{animation:fu .45s ease both}
+.tile{position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);transform:translateX(-120%);transition:transform .7s}
+.tile:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(0,0,0,.18)}.tile:hover:after{transform:translateX(120%)}
+.tile i{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+.keep{margin:10px 0 4px;background:linear-gradient(135deg,#ecfdf5,#e0f2f1);border:1.5px solid #99d5c9;color:#0f5e57;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.8}
+.kid{display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;padding:16px 14px;transition:transform .18s,box-shadow .18s}
+.kid:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(0,0,0,.18)}.kid:active{transform:scale(.98)}
+.kid:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08);left:-50px;top:-80px}
+.kc0{background:linear-gradient(135deg,#14877b,#0b4742)}.kc1{background:linear-gradient(135deg,#3f6f9e,#22406a)}.kc2{background:linear-gradient(135deg,#7c5aa6,#4b3170)}.kc3{background:linear-gradient(135deg,#b07d22,#7a5310)}.km{background:linear-gradient(135deg,#c2643a,#7e3618)}
+.kav{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.ktx{flex:1;min-width:0}.ktx small{display:block;margin-top:2px}.ktx em{display:block;font-style:normal;font-size:12px;opacity:.85;margin-top:6px;background:rgba(0,0,0,.14);border-radius:20px;padding:3px 10px;width:fit-content;max-width:100%}
+.kgo{flex:none;font-size:30px;font-weight:800;opacity:.75;line-height:1}
+.shero{display:flex;align-items:center;gap:12px;margin:8px 0 12px;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#137a70 0%,#0b4742 70%);box-shadow:0 10px 26px rgba(15,94,87,.25);position:relative;overflow:hidden}
+.shero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;border:1px solid rgba(200,162,74,.45);left:-70px;bottom:-120px}
+.shero .av{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#e3b94f,#c8a24a);color:#3b2a06;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.shero .sn{flex:1;min-width:0}.shero b{font-size:19px;display:block}.shero small{display:block;opacity:.9;font-size:13px;margin-top:3px}
+.shero .out{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff;position:relative;z-index:1}
+.dsh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dt{border:0;border-radius:16px;padding:12px 10px;color:#fff;font:inherit;cursor:pointer;text-align:right;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;box-shadow:0 8px 18px rgba(0,0,0,.12);animation:fu .45s ease both;transition:transform .16s,box-shadow .16s;position:relative;overflow:hidden}
+.dt:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(0,0,0,.2)}.dt:active{transform:scale(.97)}
+.dt i{grid-row:1/3;font-style:normal;font-size:24px;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2)}
+.dt .dv{display:flex;align-items:baseline;gap:6px}.dt .dv b{font-size:26px;line-height:1.1}.dt .dv em{font-style:normal;font-weight:800;font-size:14.5px}
+.dt small{font-size:12px;opacity:.92}
+.dsh .dt:last-child:nth-child(odd){grid-column:1/-1}
+.dh{background:linear-gradient(135deg,#f08a24,#c2410c)}.da{background:linear-gradient(135deg,#e5484d,#9b1c13)}.dl{background:linear-gradient(135deg,#eab308,#a16207)}.ds{background:linear-gradient(135deg,#14877b,#0b4742)}.db{background:linear-gradient(135deg,#d4a637,#8f6a17)}.dm{background:linear-gradient(135deg,#3f6f9e,#22406a)}
+.grp{transition:box-shadow .2s}.grp.pulse{animation:pl .9s ease}
+.hwg{border-right:5px solid #f08a24}.atg{border-right:5px solid #e5484d}.sbg{border-right:5px solid #14877b}
+@media(min-width:900px){.dsh{grid-template-columns:repeat(6,minmax(0,1fr))}.dsh .dt:last-child:nth-child(odd){grid-column:auto}.dt{grid-template-columns:1fr;grid-template-rows:auto;text-align:center;justify-items:center;padding:16px 8px;row-gap:4px}.dt i{grid-row:auto}.dt .dv{flex-direction:column;align-items:center;gap:0}.shero{padding:18px 20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -431,6 +465,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div class="card" style="padding:16px 14px">
       <button class="back" onclick="trkBack()">→ رجوع</button>
       <div><span class="kd" style="background:#e1f1e7;color:#1c5434">📒 سجل متابعة الطلاب</span></div>
+      <div class="keep">💾 جميع أسابيع السجل وملاحظاته ودرجاته <b>محفوظة لديك دائماً</b> ولا تُحذف — قصر العرض على آخر ٣ أسابيع يخص بوابتي الطالب وولي الأمر فقط.</div>
       <div id="tkSet" class="hide">
         <p class="m" style="margin-top:6px">حدّد العام الدراسي والفصل الدراسي والفترة، ثم أضف الصفوف والشعب واكتب اسم كل مادة تدرّسها ونوع تقويمها. يُحفظ الإعداد في حسابك ويمكنك تعديله في أي وقت.</p>
         <label>العام الدراسي</label><select class="tsel" id="tkYear" onchange="TKSET.year=this.value"></select>
@@ -524,7 +559,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div class="card"><div class="hi"><div><b id="gName"></b><small>اختر الابن لعرض متابعته</small></div><button class="out" onclick="gOut()">خروج</button></div></div>
     <div id="gmB" class="nb hide" style="background:#eef7f3;border-color:#137a70;color:#0f5e57" onclick="gmOpen(1)"></div>
     <div id="kidL"></div>
-    <button class="kid" style="background:linear-gradient(150deg,#b4582f,#843c1d)" onclick="gmOpen()"><b>✉️ مراسلة إدارة المدرسة</b><small>الأعذار الطبية والأوراق الرسمية • استفسار • ملاحظة • طلب — واطّلع على ردود الإدارة</small></button>
+    <button class="kid km" onclick="gmOpen()"><span class="kav">✉️</span><span class="ktx"><b>مراسلة إدارة المدرسة</b><small>الأعذار الطبية والأوراق الرسمية • استفسار • ملاحظة • طلب — واطّلع على ردود الإدارة</small></span><span class="kgo">‹</span></button>
   </section>
 
   <!-- ٧ب) مراسلة الإدارة (ولي الأمر) -->
@@ -859,9 +894,16 @@ function bdg(b){if(!b)return '';var G=ROLE==='g';if(b.st==='on')return '<div cla
   if(b.st==='warn')return '<div class="bdg warn">⚠️ <b>'+(G?'الطالب قد يفقد وسام التميز':'ستفقد وسام التميز')+'</b><small>'+(G?'لم تُسجَّل للطالب إيجابيات منذ أسبوع، نأمل حثّه على المشاركة وحل الواجبات.':'لم تُسجَّل لك إيجابيات منذ أسبوع. ابذل جهداً أكبر في حصصك لتحافظ عليه.')+'</small></div>';
   if(b.st==='lost')return '<div class="bdg lost">🏅 <b>'+(G?'فقد الطالب وسام التميز':'فقدت وسام التميز')+'</b><small>'+(G?'يمكنه استعادته بالمشاركة وحل الواجبات في حصصه.':'يمكنك استعادته بالمشاركة وحل الواجبات في حصصك.')+'</small></div>';
   return '<div class="bdg pr">🏅 <b>'+(G?'طريق الطالب إلى وسام التميز':'طريقك إلى وسام التميز')+'</b><small>مشارك '+b.p+' / '+b.need+' • حلّ الواجب '+b.h+' / '+b.need+'</small><div class="bb"><i style="width:'+Math.round(50*(b.p+b.h)/b.need)+'%"></i></div></div>'}
-function myR(r){var s=r.student,bb=r.badge||{};$('myH').innerHTML='<div class="hi" style="margin:6px 0 8px"><div><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>'+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>'+bdg(bb);
+function myR(r){var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOString().slice(0,10),hw=(r.hw||[]).filter(function(x){return x.due>=td}).length,a=r.att||{abs:0,absx:0,late:0,lim:{abs:15,late:40}},ab=(a.abs||0)+(a.absx||0),ns=(r.subjects||[]).length;
+  var BS={on:['وسام متميز','حاصل عليه 🎉'],warn:['الوسام','مهدد بالفقد'],lost:['الوسام','يمكن استعادته'],none:['وسام التميز','في الطريق إليه']}[bb.st]||['وسام التميز','في الطريق إليه'];
+  var T=[['hwG','dh','📌','الواجبات',hw,hw?(hw===1?'واجب قائم':'واجبات قائمة'):'لا يوجد قائم'],['atG','da','📅','الغياب',ab,ab>a.lim.abs?'⚠️ متكرر':'يوم غياب'],['atG','dl','⏰','التأخر',a.late||0,(a.late||0)>a.lim.late?'⚠️ متكرر':'مرة تأخر'],['sbG','ds','📚','المواد',ns,'مادة متابَعة'],['bgG','db','🏅',BS[0],'',BS[1]]];
+  if(G)T.push(['@gm','dm','✉️','مراسلة الإدارة','','عذر • استفسار • طلب']);
+  var av=esc(String(s.n||'؟').trim().charAt(0));
+  $('myH').innerHTML='<div class="shero"><div class="av">'+av+'</div><div class="sn"><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>🎓 '+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>'+
+   '<div class="dsh">'+T.map(function(x,i){return '<button class="dt '+x[1]+'" style="animation-delay:'+(i*60)+'ms" onclick="dshGo(\''+x[0]+'\')"><i>'+x[2]+'</i><span class="dv">'+(x[4]===''?'':'<b>'+x[4]+'</b>')+'<em>'+x[3]+'</em></span><small>'+x[5]+'</small></button>'}).join('')+'</div>'+
+   '<div id="bgG">'+bdg(bb)+'</div>';
   var SUBJ=!r.subjects.length?'<p class="m">لم يسجّل المعلمون متابعة بعد. تابع لاحقاً.</p>':r.subjects.map(subjCard).join('');
-  $('myL').innerHTML=hwHtml(r.hw)+attHtml(r.att)+'<details class="grp" open><summary><span>📚 متابعة المواد <small>'+r.subjects.length+' مادة</small></span><span class="chev2">▾</span></summary><div class="gbd">'+SUBJ+'</div></details>'}
+  $('myL').innerHTML=hwHtml(r.hw)+attHtml(r.att)+'<details id="sbG" class="grp sbg" open><summary><span>📚 متابعة المواد <small>'+r.subjects.length+' مادة</small></span><span class="chev2">▾</span></summary><div class="gbd">'+SUBJ+'</div></details>'}
 function fmtT(t){var p=String(t||'').split(':');if(p.length<2)return t||'—';var h=+p[0];return h+':'+p[1]}
 function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var G=ROLE==='g',ab=a.abs+a.absx,L=a.list||[];
   var al='';if(ab>a.lim.abs)al+='<div class="atw">⚠️ '+(G?'ابنكم غيابه متكرر ويلزم متابعته':'غيابك متكرر ويلزم الانتباه')+'.</div>';
@@ -869,9 +911,12 @@ function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var 
   var row=function(x){var d=esc(x.dow||'')+' '+esc(hij(x.d))+' <small>('+esc(x.d)+')</small>';
     if(x.st==='late')return '<li class="lt">⏰ '+(G?'ابنكم متأخر وحضر':'تأخرت وحضرت')+' الساعة <b>'+esc(fmtT(x.t))+'</b> — يوم '+d+'</li>';
     return '<li class="'+(x.st==='abs'?'ab':'ax')+'">'+(x.st==='abs'?'🚫':'📝')+' '+(G?'ابنكم غائب':'غائب')+' <b>('+(x.st==='abs'?'بدون عذر':'بعذر')+')</b> يوم '+d+'</li>'};
-  return '<details class="grp"'+(al?' open':'')+'><summary><span>📅 الغياب والتأخر <small>غياب '+ab+' • تأخر '+a.late+'</small></span><span class="chev2">▾</span></summary><div class="gbd">'+al+
+  return '<details id="atG" class="grp atg"'+(al?' open':'')+'><summary><span>📅 الغياب والتأخر <small>غياب '+ab+' • تأخر '+a.late+'</small></span><span class="chev2">▾</span></summary><div class="gbd">'+al+
    '<div class="ats"><div class="a1"><small>مجموع أيام الغياب</small><b>'+ab+'</b><small>بدون عذر '+a.abs+' • بعذر '+a.absx+'</small></div><div class="a2"><small>مجموع أيام التأخر</small><b>'+a.late+'</b></div></div>'+
    (L.length?'<ul class="atl">'+L.map(row).join('')+'</ul>':'<p class="m">لا يوجد غياب أو تأخر مسجّل. 👏</p>')+'</div></details>'}
+function dshGo(id){if(id==='@gm'){gmOpen();return}var el=$(id);if(!el)return;
+  if(el.tagName==='DETAILS'){document.querySelectorAll('#myL>details').forEach(function(d){d.open=d===el})}
+  el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.scrollIntoView({behavior:'smooth',block:'start'})}
 /* ولي الأمر */
 function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
@@ -880,7 +925,7 @@ function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn
   run('gLogin',id,code).then(function(r){b.disabled=false;b.textContent='دخول';if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
     STOK=r.token;GKIDS=r.kids||[];try{sessionStorage.setItem('gtk',JSON.stringify({t:r.token,n:r.name,k:GKIDS}))}catch(e){}$('idIn').value='';$('gCode').value='';gHome(r.name)}).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}
 function gHome(n){$('gName').textContent='مرحباً '+(n||'ولي الأمر');
-  $('kidL').innerHTML=GKIDS.map(function(k){return '<button class="kid" onclick="myLoad(\''+k.sid+'\')"><b>👦 '+esc(k.n)+'</b><small>'+esc(k.g)+' — شعبة '+esc(k.sec)+' • اضغط لعرض المتابعة والدرجات</small></button>'}).join('')||'<p class="m">لا يوجد أبناء مرتبطون.</p>';
+  $('kidL').innerHTML=GKIDS.map(function(k,i){return '<button class="kid kc'+(i%4)+'" onclick="myLoad(\''+k.sid+'\')"><span class="kav">'+esc(String(k.n||'؟').trim().charAt(0))+'</span><span class="ktx"><b>'+esc(k.n)+'</b><small>🎓 '+esc(k.g)+' — شعبة '+esc(k.sec)+'</small><em>📌 📅 ⏰ 📚 🏅 اضغط لعرض متابعته</em></span><span class="kgo">‹</span></button>'}).join('')||'<p class="m">لا يوجد أبناء مرتبطون.</p>';
   go('vKids');gmChk()}
 function gOut(){STOK='';GKIDS=[];try{sessionStorage.removeItem('gtk')}catch(e){}go('vLogin')}
 
@@ -1012,7 +1057,7 @@ function hwDelF(r,c,btn){if(btn.dataset.ok!=='1'){btn.dataset.ok='1';btn.textCon
 function hwHtml(L){L=L||[];var t=new Date().toISOString().slice(0,10),up=L.filter(function(x){return x.due>=t}),G=ROLE==='g';
   var it=function(x){var dl=Math.round((new Date(x.due+'T12:00:00')-new Date(t+'T12:00:00'))/864e5),late=x.due<t;
     return '<li class="'+(late?'old':dl<=1?'soon':'')+'"><div class="hwt"><b>📚 '+esc(x.subj)+'</b><span>'+(late?'انتهى موعده':dl===0?'⏰ التسليم اليوم':dl===1?'⏰ التسليم غداً':'باقي '+dl+' أيام')+'</span></div><div class="hwx">'+esc(x.t)+'</div><small>📅 الإسناد: '+esc(DAYS2(x.a))+' '+esc(hij(x.a))+' • 📌 موعد التسليم: <b>'+esc(DAYS2(x.due))+' '+esc(hij(x.due))+'</b></small></li>'};
-  return '<details class="grp hwg"'+(up.length?' open':'')+'><summary><span>📌 الواجبات '+(up.length?'<em class="hwb">'+up.length+'</em>':'')+'<small>'+(up.length?(G?'على ابنكم ':'عليك ')+up.length+' واجب مطلوب تسليمه':'لا توجد واجبات قائمة')+'</small></span><span class="chev2">▾</span></summary><div class="gbd">'+(L.length?'<ul class="hwl">'+L.map(it).join('')+'</ul>':'<p class="m">لا توجد واجبات حالياً.</p>')+'</div></details>'}
+  return '<details id="hwG" class="grp hwg"'+(up.length?' open':'')+'><summary><span>📌 الواجبات '+(up.length?'<em class="hwb">'+up.length+'</em>':'')+'<small>'+(up.length?(G?'على ابنكم ':'عليك ')+up.length+' واجب مطلوب تسليمه':'لا توجد واجبات قائمة')+'</small></span><span class="chev2">▾</span></summary><div class="gbd">'+(L.length?'<ul class="hwl">'+L.map(it).join('')+'</ul>':'<p class="m">لا توجد واجبات حالياً.</p>')+'</div></details>'}
 </script>
 </body>
 </html>

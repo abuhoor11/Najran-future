@@ -3274,7 +3274,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 }
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
-const BUILD="b361";
+const BUILD="b362";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
@@ -3499,7 +3499,7 @@ const GMX={
  async attDay(){const iso=gxNow("iso"),A=await gxV(GX_SH.att,"A2:J"),ST={"متأخر":"late","غائب بدون عذر":"abs","غائب بعذر":"absx"},rec={},cum={};
   A.forEach(x=>{const k=ST[x[6]],sid=tpNid(x[2]);if(!k||!sid)return;const c=cum[sid]=cum[sid]||[0,0];if(k=="late")c[1]++;else c[0]++;if(x[0]==iso)rec[sid]={st:k,t:x[7]||"",by:x[8]||""}});
   return{ok:true,date:iso,dow:gxNow("dow"),roster:(await gxRos()).map(z=>({sid:z.sid,n:z.n,g:z.g,sec:z.sec})),rec,cum}},
- async attSet(q){const iso=gxNow("iso"),dw=gxNow("dow"),L={late:"متأخر",abs:"غائب بدون عذر",absx:"غائب بعذر"},sid=tpNid(q.sid),st=L[q.st]?q.st:"";if(["الجمعة"].includes(dw)&&st)return{ok:false,error:"اليوم إجازة نهاية الأسبوع."};
+ async attSet(q){const iso=gxNow("iso"),dw=gxNow("dow"),L={late:"متأخر",abs:"غائب بدون عذر",absx:"غائب بعذر"},sid=tpNid(q.sid),st=L[q.st]?q.st:"";if(["الجمعة","السبت"].includes(dw)&&st)return{ok:false,error:"اليوم إجازة نهاية الأسبوع."};
   const z=(await gxRos()).find(x=>x.sid==sid);if(!z)return{ok:false,error:"الطالب غير موجود"};const A=await gxV(GX_SH.att,"A2:C"),i=A.findIndex(x=>x[0]==iso&&tpNid(x[2])==sid),t=st=="late"?(/^\d{1,2}:\d{2}$/.test(q.t||"")?q.t:""):"";if(st=="late"&&!t)return{ok:false,error:"أدخل وقت الحضور — لا يُحسب التأخر بدون وقت."};
   const vals=[["'"+iso,dw,"'"+sid,z.n,z.g,"'"+z.sec,st?L[st]:"","'"+t,q.by||"",gxNow()]];
   if(i>=0)await gxU(GX_SH.att,"A"+(i+2)+":J"+(i+2),st?vals:[["","","","","","","","","",""]]);else if(st){const r=A.length+2;await gxU(GX_SH.att,"A"+r+":J"+r,vals)}return{ok:true,date:iso,t}},
@@ -3521,7 +3521,7 @@ function atBody(){try{tpLoad()}catch(e){}
  if(!tpOK())return`<div class="card"><p style="color:#b45309;margin:0">🔑 يلزم «مفتاح الإدارة» لتفعيل رصد الغياب والتأخر. أدخله من: بوابة المعلم وولي الأمر والطالب ← إدارة المستخدمين ← إعدادات البوابة.</p></div>`;
  if(!AX&&AX_M)return`<div class="card"><p style="color:#b91c1c">${E(AX_M)}</p><button class="g" onclick="AX_TRY=0;AX_M='';atR();atLoad()">🔄 إعادة المحاولة</button></div>`;
  if(!AX)return`<div class="card"><p style="color:#666;margin:0">⏳ جارٍ تحميل قوائم الطلاب…</p></div>`;
- const ar=n=>(+n||0).toLocaleString("ar-EG"),R0=AX.roster||[],REC=AX.rec||{},CUM=AX.cum||{},wk=["الجمعة"].includes(AX.dow);
+ const ar=n=>(+n||0).toLocaleString("ar-EG"),R0=AX.roster||[],REC=AX.rec||{},CUM=AX.cum||{},wk=["الجمعة","السبت"].includes(AX.dow);
  const tot={abs:0,absx:0,late:0};Object.values(REC).forEach(x=>{if(tot[x.st]!=null)tot[x.st]++});
  const G=[...new Set(R0.map(x=>x.g))].sort((a,b)=>a.localeCompare(b,"ar")),S=[...new Set(R0.filter(x=>!AX_G||x.g==AX_G).map(x=>x.sec))].sort((a,b)=>a.localeCompare(b,"ar",{numeric:true}));
  let h=`<div class="card" style="border-top:4px solid #8a5a2b"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><b style="font-size:17px;color:#8a5a2b">📋 رصد الغياب والتأخر</b><div style="margin-top:4px;font-weight:700">📅 اليوم: ${E(AX.dow)} • ${E(atHij(AX.date))} • ${E(AX.date)} <small style="color:#666">(تلقائي — غير قابل للتغيير)</small></div></div><button class="g" style="margin:0" onclick="AX=null;AX_TRY=0;atR();atLoad()">🔄 تحديث</button></div>
