@@ -3272,7 +3272,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 }
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
-const BUILD="b350";
+const BUILD="b351";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
@@ -3343,6 +3343,7 @@ ${TPAPP[u]&&u!='g'?`<div style="margin-top:10px;padding:10px 12px;border-radius:
 ${q?`<div style="text-align:center;flex:0 0 auto"><img id="tpqr_${u}" alt="رمز QR" style="width:200px;height:200px;border-radius:12px;background:#f6faf9"><br><button class="g" style="margin:6px 0 0;font-size:13px" onclick="tpQRSave('${u}')">⬇️ تحميل رمز QR</button></div>`:""}</div>`,C)}
  return `<div class="card" style="--c:${C};background:#fffbeb;border:1px solid #f3d27a">⏳ لم يُضف رابط ${U.n} بعد.${u=="s"?" يظهر تلقائياً بعد إضافة رابط بوابة المعلمين.":""}</div>`;};
  if(!VIEW&&u!='g')h+=tpRecent(u);
+ if(TP_ED&&u=='g'){const nw=TPG_M?TPG_M.filter(x=>x[8]=='جديدة'||!x[8]).length:0;h+=tpAcc("gms","✉️","رسائل أولياء الأمور",(TPG_M?TPG_M.length.toLocaleString("ar-EG")+" رسالة • ":"")+"استفسار • ملاحظة • طلب • شكر — الرد يصل لولي الأمر في بوابته",nw?nw.toLocaleString("ar-EG")+" جديدة":"",`<div id="tpgm">${tpGMBody()}</div>`,C);setTimeout(()=>{if(!TPG_M&&!TPG_MTRY)tpGMLoad()},0)}
  if(!VIEW&&u=='t'&&(tpKey()||GM))h+=tpReqs();
  if(TP_ED&&u=='t'){h+=tpAcc("tch","👥","إدارة المعلمين",(TPT?TPT.length.toLocaleString("ar-EG")+" معلم • ":"")+"إضافة وإيقاف وتفعيل • آخر دخول","",`<div id="tpt">${tpTBody()}</div>`,C);setTimeout(()=>{if(!TPT&&!TPT_TRY)tpTLoad()},0)}
  if(TP_ED&&u=='s'){h+=tpAcc("ros","👨‍👩‍👦","الطلاب وأولياء الأمور",(TPS?TPS.length.toLocaleString("ar-EG")+" طالب • ":"")+"استيراد بالنسخ واللصق • آخر دخول • إيقاف وتفعيل — لسجل متابعة الطلاب","",`<div id="tps">${tpSBody()}</div>`,C);setTimeout(()=>{if(!TPS&&!TPS_TRY)tpSLoad()},0)}
@@ -3449,6 +3450,31 @@ async function tkaFix(btn,sid,day,f,all){if(!tpSure(btn))return;const R=TKA_R;bt
 function tkaMan(btn,sid,k){return tkaFix(btn,sid,"",k)}
 async function tkaPraise(tid,btn){const m=($("tkaPM").value||"").trim(),st=$("tkaPS");if(m.length<3){st.style.color="#b91c1c";st.textContent="اكتب رسالة التعزيز";return}btn.disabled=true;
  try{const q=await tpApi("trkPraise",{tid,msg:m});TKA_PR[tid]=q.n;st.style.color="#137a70";st.textContent="✓ أُرسل التعزيز للمعلم";$("tkaPM").value="";btn.disabled=false}catch(e){btn.disabled=false;st.style.color="#b91c1c";st.textContent="تعذّر الإرسال: "+((e&&e.message)||e)}}
+/* رسائل أولياء الأمور لإدارة المدرسة */
+let TPG_M=null,TPG_ML=0,TPG_MM="",TPG_MTRY=0;const TPG_MSH="رسائل أولياء الأمور";
+async function tpGMLoad(){if((!GM&&!tpKey())||TPG_ML)return;TPG_ML=1;TPG_MTRY=1;try{let kd=false;if(tpKey()){try{TPG_M=(await tpApi("gmsgs")).list||[];kd=true}catch(e){if(!GM)throw e}}
+ if(!kd){const v=gmPay(await gmCall("get_values",{spreadsheetId:TP_SS,range:"'"+TPG_MSH+"'!A2:J"})).values||[];TPG_M=v.map((x,i)=>{x=x.slice();while(x.length<10)x.push("");return[i+2].concat(x)}).filter(x=>x[1]).reverse()}TPG_MM=""}
+ catch(e){TPG_MM="تعذّرت قراءة الرسائل: "+((e&&e.message)||e)}TPG_ML=0;tpGMR()}
+function tpGMR(){const b=$("tpgm");if(b)b.innerHTML=tpGMBody();else if(TP_U=="g")tpRender()}
+function tpGMBody(){if(!GM&&!tpKey())return`<p style="color:#b45309;margin:8px 0 0">🔑 أدخل «مفتاح الإدارة» في إعدادات البوابة لعرض رسائل أولياء الأمور.</p>`;
+ if(!TPG_M&&TPG_MM)return`<p style="color:#b91c1c">${E(TPG_MM)}</p><button class="g" style="margin:0" onclick="TPG_MM='';TPG_MTRY=0;tpGMR();tpGMLoad()">🔄 إعادة المحاولة</button>`;
+ if(!TPG_M)return`<p style="color:#666;margin:8px 0 0">⏳ جارٍ تحميل الرسائل…</p>`;
+ if(!TPG_M.length)return`<p style="color:#666">لا توجد رسائل من أولياء الأمور بعد.</p><button class="g" style="margin:0" onclick="TPG_M=null;tpGMR();tpGMLoad()">🔄 تحديث</button>`;
+ const SC={"جديدة":"#b45309","تم الاطلاع":"#1e4f7a","تم الرد":"#15803d"};
+ return`<div style="display:flex;gap:8px;align-items:center;margin:4px 0 8px"><button class="g" style="margin:0" onclick="TPG_M=null;tpGMR();tpGMLoad()">🔄 تحديث</button><span style="font-weight:700;color:#137a70">${E(TPG_MM)}</span></div>`+TPG_M.map(x=>{const[r,d,gid,gn,st,cls,t,msg,s,a,ad]=x;return`<div style="border:1px solid #dbe4e2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:${s=="جديدة"?"#fffbeb":"#fff"}">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${E(t||"رسالة")} — ولي الأمر: ${E(gn)}${st?` • الطالب: ${E(st)} (${E(cls)})`:""}</b><span style="font-size:12px;font-weight:700;color:${SC[s]||"#555"}">${E(s||"جديدة")}</span></div>
+<div style="white-space:pre-wrap;margin:6px 0;line-height:1.8">${E(msg)}</div><small style="color:#666">${E(d)}</small>
+${a?`<div style="margin-top:6px;background:#eef7f3;border-inline-start:4px solid #137a70;border-radius:8px;padding:6px 10px">💬 <b>رد الإدارة:</b> ${E(a)} <small style="color:#666">${E(ad)}</small></div>`:""}
+<div id="gmr_${r}" style="margin-top:6px"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="g" style="margin:0;padding:3px 10px;font-size:12px" onclick="tpGMRep(${r})">💬 ${a?"تعديل الرد":"رد"}</button>${s=="جديدة"?`<button class="g" style="margin:0;padding:3px 10px;font-size:12px" onclick="tpGMSt(${r},this)">👁 تم الاطلاع</button>`:""}<button class="g" style="margin:0;padding:3px 10px;font-size:12px;color:#b91c1c" onclick="tpGMDel(${r},this)">🗑 حذف</button></div></div>`}).join("")}
+function tpGMx(r){return(TPG_M||[]).find(x=>x[0]==r)}
+function tpGMRep(r){const x=tpGMx(r),b=$("gmr_"+r);if(!x||!b)return;b.innerHTML=`<textarea id="gmra_${r}" rows="3" maxlength="1000" style="width:100%" placeholder="اكتب رد الإدارة">${E(x[9]||"")}</textarea><button style="margin:6px 0 0;background:#137a70" onclick="tpGMSave(${r},this)">💾 إرسال الرد</button>`}
+async function tpGMSave(r,btn){const x=tpGMx(r),a=($("gmra_"+r).value||"").trim();if(!x)return;btn.disabled=true;
+ try{const now=new Date(),ad=a?new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(now).replace(",",""):"";
+  if(tpKey()){const q=await tpApi("gmsgReply",{r,d:x[1],a});if(!q.ok)throw new Error(q.error)}else await gmCall("update_values",{spreadsheetId:TP_SS,range:"'"+TPG_MSH+"'!H"+r+":J"+r,values:[["تم الرد",a,ad]]});
+  x[8]="تم الرد";x[9]=a;x[10]=ad;TPG_MM="✓ أُرسل الرد لولي الأمر";tpGMR()}catch(e){btn.disabled=false;alert0("تعذّر إرسال الرد: "+((e&&e.message)||e))}}
+async function tpGMSt(r,btn){const x=tpGMx(r);if(!x)return;btn.disabled=true;try{if(tpKey()){const q=await tpApi("gmsgStatus",{r,d:x[1],s:"تم الاطلاع"});if(!q.ok)throw new Error(q.error)}else await gmCall("update_values",{spreadsheetId:TP_SS,range:"'"+TPG_MSH+"'!H"+r,values:[["تم الاطلاع"]]});x[8]="تم الاطلاع";tpGMR()}catch(e){btn.disabled=false;alert0("تعذّر التعديل: "+((e&&e.message)||e))}}
+async function tpGMDel(r,btn){const x=tpGMx(r);if(!x||!tpSure(btn))return;btn.disabled=true;try{if(tpKey()){const q=await tpApi("gmsgDelete",{r,d:x[1]});if(!q.ok)throw new Error(q.error)}else await gmCall("update_values",{spreadsheetId:TP_SS,range:"'"+TPG_MSH+"'!A"+r+":J"+r,values:[["","","","","","","","","",""]]});TPG_M=TPG_M.filter(y=>y!==x);TPG_MM="🗑 حُذفت الرسالة";tpGMR()}catch(e){btn.disabled=false;alert0("تعذّر الحذف: "+((e&&e.message)||e))}}
 /* حذف بتأكيد من ضغطتين */
 function tpSure(btn){if(btn.dataset.ok==="1")return true;const o=btn.innerHTML;btn.dataset.ok="1";btn.innerHTML="⚠️ تأكيد الحذف؟";btn.style.background="#fee2e2";setTimeout(()=>{if(btn.isConnected&&btn.dataset.ok==="1"){btn.dataset.ok="";btn.innerHTML=o;btn.style.background=""}},4000);return false}
 async function tpTDel(r,btn){const x=(TPT||[]).find(y=>y.r==r);if(!x||!tpSure(btn))return;btn.disabled=true;btn.textContent="⏳";

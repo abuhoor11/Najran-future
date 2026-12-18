@@ -406,6 +406,18 @@ function doPost(e) {
       T.deleteRow(r);
       return out({ ok: true });
     }
+    if (q.action === 'gmsgs') {
+      const sh = gmSheet_(), n = sh.getLastRow();
+      return out({ ok: true, list: n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[2]).reverse() : [] });
+    }
+    if (q.action === 'gmsgReply' || q.action === 'gmsgDelete' || q.action === 'gmsgStatus') {
+      const sh = gmSheet_(), r = +q.r;
+      if (r < 2 || r > sh.getLastRow() || sh.getRange(r, 1).getDisplayValue() !== String(q.d || '')) return out({ ok: false, error: 'الرسالة تغيّرت، حدّث الصفحة' });
+      if (q.action === 'gmsgDelete') sh.getRange(r, 1, 1, 10).clearContent();
+      else if (q.action === 'gmsgStatus') sh.getRange(r, 8).setValue(clean_(q.s, 20));
+      else { const a = clean_(q.a, 1000); sh.getRange(r, 8, 1, 3).setValues([['تم الرد', a, a ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') : '']]); }
+      return out({ ok: true });
+    }
     if (q.action === 'trkSummary') {
       const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow();
       const TN = {}; if (T && T.getLastRow() > 1) T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues().forEach(x => TN[normId_(x[1])] = x[0]);
@@ -994,3 +1006,28 @@ function myPraise(tok, seen) {
 }
 
 function termKey_(c) { return c.year ? c.term + ' — ' + c.year : c.term; }
+
+/* ---------- مراسلة ولي الأمر لإدارة المدرسة ---------- */
+const GM_SHEET = 'رسائل أولياء الأمور', GM_HEAD = ['التاريخ', 'هوية ولي الأمر', 'اسم ولي الأمر', 'الطالب', 'الصف / الشعبة', 'نوع الرسالة', 'الرسالة', 'الحالة', 'رد الإدارة', 'تاريخ الرد'];
+const GM_TYPES = ['استفسار', 'ملاحظة', 'طلب', 'شكر', 'أخرى'];
+function gmSheet_() { const sh = trkSh_(GM_SHEET, GM_HEAD, [140, 120, 180, 200, 140, 90, 420, 90, 300, 140]); sh.getRange('B:B').setNumberFormat('@'); return sh; }
+function gSend(tok, sidRaw, type, textRaw) {
+  const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
+  const text = clean_(textRaw, 1000), t = GM_TYPES.indexOf(type) >= 0 ? type : 'أخرى';
+  if (text.length < 5) throw new Error('اكتب نص الرسالة.');
+  const C = CacheService.getScriptCache(), k = 'gm_' + s.id, n = +(C.get(k) || 0);
+  if (n >= 10) throw new Error('وصلت للحد اليومي للرسائل (10). حاول غداً أو تواصل عبر واتساب إدارة المدرسة.');
+  const sid = normId_(sidRaw), st = sid && (s.kids || []).indexOf(sid) >= 0 ? roster_().filter(x => x.sid === sid)[0] : null;
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const sh = gmSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 2).setNumberFormat('@');
+    sh.getRange(r, 1, 1, 8).setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s.id, s.name, st ? st.n : '', st ? st.g + ' / ' + st.sec : '', t, text, 'جديدة']]); }
+  finally { lock.releaseLock(); }
+  C.put(k, String(n + 1), 86400);
+  return gMine(tok);
+}
+function gMine(tok) {
+  const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
+  const sh = gmSheet_(), n = sh.getLastRow(); if (n < 2) return { ok: true, list: [] };
+  const L = sh.getRange(2, 1, n - 1, 10).getDisplayValues().filter(x => normId_(x[1]) === s.id).map(x => ({ d: x[0], st: x[3], t: x[5], x: x[6], s: x[7], a: x[8], ad: x[9] })).reverse();
+  return { ok: true, list: L.slice(0, 50) };
+}
