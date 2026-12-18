@@ -96,6 +96,8 @@ function doGet(e) {
   const t = HtmlService.createTemplateFromFile('Index');
   t.ROLE = r;
   t.APP = e && e.parameter && e.parameter.app === '1' ? '1' : '';
+  t.VER = appVer();
+  try { t.URL = ScriptApp.getService().getUrl() || ''; } catch (x) { t.URL = ''; }
   return t.evaluate()
     .setTitle(r === 'g' ? 'بوابة ولي الأمر' : role_(r).title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
@@ -129,11 +131,53 @@ function findPerson_(r, id) {
   }
   return null;
 }
+/* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
+const GS_BUILD = 'g41';
+let VER_CACHE_ = '';
+function appVer() {
+  if (VER_CACHE_) return VER_CACHE_;
+  let h = '';
+  try { h = HtmlService.createHtmlOutputFromFile('Index').getContent(); } catch (e) {}
+  const d = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, GS_BUILD + '|' + h, Utilities.Charset.UTF_8);
+  VER_CACHE_ = d.map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 12);
+  return VER_CACHE_;
+}
+/* ===== جلسة دائمة على نفس الجهاز: رمز موقّع لا يتطلب إعادة الدخول ===== */
+const DEV_DAYS_ = 365;
+function tkKey_() {
+  const P = PropertiesService.getScriptProperties();
+  let k = P.getProperty('TOK_KEY');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); P.setProperty('TOK_KEY', k); }
+  return k;
+}
+function b64u_(b) { return Utilities.base64EncodeWebSafe(b).replace(/=+$/, ''); }
+function mkTok_(r, id) {
+  const p = b64u_(Utilities.newBlob(JSON.stringify({ r: r, id: id, t: Date.now() })).getBytes());
+  return 'd.' + p + '.' + b64u_(Utilities.computeHmacSha256Signature(p, tkKey_()));
+}
+function sKey_(tok) {
+  tok = String(tok || '');
+  if (tok.length <= 60) return 's_' + tok;
+  return 'sd_' + b64u_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, tok, Utilities.Charset.UTF_8));
+}
+function putSess_(tok, o) { CacheService.getScriptCache().put(sKey_(tok), JSON.stringify(o), CFG.SESSION_MIN * 60); }
+// إعادة بناء الجلسة من الرمز الموقّع بعد انتهاء الذاكرة المؤقتة — مع التحقق من أن الحساب ما زال قائماً ومفعّلاً
+function rebuild_(tok) {
+  const m = /^d\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(tok || ''));
+  if (!m || b64u_(Utilities.computeHmacSha256Signature(m[1], tkKey_())) !== m[2]) return null;
+  let o; try { o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(m[1] + '==='.slice(0, (4 - m[1].length % 4) % 4))).getDataAsString()); } catch (e) { return null; }
+  if (!o || !o.id || Date.now() - (+o.t || 0) > DEV_DAYS_ * 864e5) return null;
+  if (o.r === 't' || o.r === 's') { if (role_(o.r).open) return null; const t = findPerson_(o.r, o.id); return t ? { id: o.id, name: t.name, sub: t.sub, r: o.r } : null; }
+  if (o.r === 'st') { const st = roster_().filter(x => x.sid === o.id)[0]; return st && st.son ? { id: o.id, name: st.n, r: 'st' } : null; }
+  if (o.r === 'g') { const kids = roster_().filter(x => x.gid === o.id && x.gon); return kids.length ? { id: o.id, name: kids[0].gn, r: 'g', kids: kids.map(k => k.sid) } : null; }
+  return null;
+}
 function sess_(tok, view) {
-  const C = CacheService.getScriptCache();
-  const raw = tok && C.get('s_' + tok);
+  const C = CacheService.getScriptCache(), key = tok ? sKey_(tok) : '';
+  let raw = key && C.get(key);
+  if (!raw && /^d\./.test(String(tok || ''))) { const o = rebuild_(tok); if (o) raw = JSON.stringify(o); }
   if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
-  C.put('s_' + tok, raw, CFG.SESSION_MIN * 60);
+  C.put(key, raw, CFG.SESSION_MIN * 60);
   const s = JSON.parse(raw);
   if (!view && (s.r === 'st' || s.r === 'g')) throw new Error('غير مسموح.');
   touch_(s);
@@ -196,8 +240,8 @@ function verify(idRaw, r) {
     C.put('fails', String(fails + 1), 600);
     return { ok: false, msg: 'رقم الهوية أو الإقامة غير مسجّل في ' + role_(r).title + '. تواصل مع إدارة المدرسة.' };
   }
-  const tok = Utilities.getUuid();
-  C.put('s_' + tok, JSON.stringify({ id: id, name: t.name, sub: t.sub, r: r }), CFG.SESSION_MIN * 60);
+  const tok = mkTok_(r, id);
+  putSess_(tok, { id: id, name: t.name, sub: t.sub, r: r });
   touch_({ id: id, r: r });
   return { ok: true, token: tok, name: t.name, sub: t.sub, recent: recent_(r, id) };
 }
@@ -992,8 +1036,8 @@ function stuLogin(idRaw) {
   const st = roster_().filter(x => x.sid === id)[0];
   if (!st) { C.put('sfails', String(fails + 1), 600); return { ok: false, msg: 'رقم الهوية غير مسجّل لدى المدرسة. تواصل مع إدارة المدرسة.' }; }
   if (!st.son) return { ok: false, msg: 'تم إيقاف حسابك مؤقتاً. تواصل مع إدارة المدرسة.' };
-  const tok = Utilities.getUuid();
-  C.put('s_' + tok, JSON.stringify({ id: id, name: st.n, r: 'st' }), CFG.SESSION_MIN * 60);
+  const tok = mkTok_('st', id);
+  putSess_(tok, { id: id, name: st.n, r: 'st' });
   try { PropertiesService.getScriptProperties().setProperty('LST_' + id, String(Date.now())); } catch (e) {}
   return { ok: true, token: tok, name: st.n, g: st.g, sec: st.sec };
 }
@@ -1009,8 +1053,8 @@ function gLogin(idRaw, codeRaw) {
     return { ok: false, msg: 'رقم الهوية أو رمز التحقق غير صحيح. تواصل مع إدارة المدرسة إذا لم يكن رقمك مسجلاً.' };
   }
   if (!kids.some(k => k.gon)) return { ok: false, msg: 'تم إيقاف الحساب مؤقتاً. تواصل مع إدارة المدرسة.' };
-  const tok = Utilities.getUuid();
-  C.put('s_' + tok, JSON.stringify({ id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid) }), CFG.SESSION_MIN * 60);
+  const tok = mkTok_('g', id);
+  putSess_(tok, { id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid) });
   try { PropertiesService.getScriptProperties().setProperty('LSG_' + id, String(Date.now())); } catch (e) {}
   return { ok: true, token: tok, name: kids[0].gn, kids: kids.filter(k => k.gon).map(k => ({ sid: k.sid, n: k.n, g: k.g, sec: k.sec })) };
 }
