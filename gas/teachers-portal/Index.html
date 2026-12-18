@@ -420,7 +420,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div class="card"><div class="hi"><div><b id="gName"></b><small>اختر الابن لعرض متابعته</small></div><button class="out" onclick="gOut()">خروج</button></div></div>
     <div id="gmB" class="nb hide" style="background:#eef7f3;border-color:#137a70;color:#0f5e57" onclick="gmOpen(1)"></div>
     <div id="kidL"></div>
-    <button class="kid" style="background:linear-gradient(150deg,#b4582f,#843c1d)" onclick="gmOpen()"><b>✉️ مراسلة إدارة المدرسة</b><small>استفسار • ملاحظة • طلب • شكر — واطّلع على ردود الإدارة</small></button>
+    <button class="kid" style="background:linear-gradient(150deg,#b4582f,#843c1d)" onclick="gmOpen()"><b>✉️ مراسلة إدارة المدرسة</b><small>الأعذار الطبية والأوراق الرسمية • استفسار • ملاحظة • طلب — واطّلع على ردود الإدارة</small></button>
   </section>
 
   <!-- ٧ب) مراسلة الإدارة (ولي الأمر) -->
@@ -433,6 +433,9 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <label>نص الرسالة <small>(حتى 1000 حرف)</small></label>
     <textarea id="gmX" maxlength="1000" style="min-height:130px" placeholder="اكتب رسالتك لإدارة المدرسة بوضوح" oninput="$('gmC').textContent=this.value.length+' / 1000'"></textarea>
     <div class="cnt" id="gmC">0 / 1000</div>
+    <label>📎 إرفاق عذر طبي أو أوراق رسمية <small id="gmFH">(اختياري — PDF أو صور، حتى 3 ملفات و10 ميجابايت للملف)</small></label>
+    <div class="pick" style="grid-template-columns:1fr 1fr"><div class="drop"><span>📄</span>اختيار ملفات<small>PDF أو صور</small><input id="gmF" type="file" multiple accept="application/pdf,image/*" onchange="gmPick(this.files);this.value=''"></div><div class="drop"><span>📷</span>تصوير بالكاميرا<small>صورة مباشرة</small><input type="file" accept="image/*" capture="environment" onchange="gmPick(this.files);this.value=''"></div></div>
+    <ul class="files" id="gmFL"></ul>
     <button class="btn" id="gmS" style="background:#b4582f" onclick="gmSend()">إرسال الرسالة</button>
     <div class="err" id="gmE"></div>
     <div id="gmOk" class="hide" style="margin-top:12px;background:#e3f3ef;color:#0f5e57;border-radius:12px;padding:10px 12px;font-weight:700">✓ وصلت رسالتك إلى إدارة المدرسة.</div>
@@ -796,21 +799,29 @@ function prChk(){run('myPraise',TOK,0).then(function(r){PRL=(r&&r.list)||[];var 
 function prOpen(){var b=$('pb');b.innerHTML='🌟 <b>رسائل التعزيز من الإدارة</b>'+PRL.map(function(x){return '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #e2c98a;font-weight:600;line-height:1.7">'+esc(x.m)+'<br><small style="opacity:.8">'+esc(x.d)+'</small></div>'}).join('');run('myPraise',TOK,1).catch(function(){})}
 
 /* مراسلة ولي الأمر */
-var GMT='',GMTS=[['استفسار','❓'],['ملاحظة','📝'],['طلب','📨'],['شكر','🌟'],['أخرى','💬']];
-function gmTR(){$('gmT').innerHTML=GMTS.map(function(x){return '<button type="button" class="'+(x[0]===GMT?'on':'')+'" onclick="GMT=\''+x[0]+'\';gmTR()">'+x[1]+' '+x[0]+'</button>'}).join('')}
+var GMT='',GMF=[],GMTS=[['عذر طبي / رسمي','🩺'],['استفسار','❓'],['ملاحظة','📝'],['طلب','📨'],['شكر','🌟'],['أخرى','💬']];
+function gmTR(){$('gmT').innerHTML=GMTS.map(function(x){return '<button type="button" class="'+(x[0]===GMT?'on':'')+'" onclick="GMT=\''+x[0]+'\';gmTR()"'+(x[0].length>8?' style="flex-basis:100%"':'')+'>'+x[1]+' '+x[0]+'</button>'}).join('')}
 function gmChk(){run('gMine',STOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('gmsn')||''}catch(e){}var nn=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}).length,b=$('gmB');
   if(nn){b.innerHTML='💬 <span>وصلك رد من إدارة المدرسة على رسائلك</span> <b>'+nn+'</b>';b.classList.remove('hide')}else b.classList.add('hide')}).catch(function(){})}
-function gmOpen(sh){GMT='';gmTR();$('gmK').innerHTML='<option value="">عام (لا يخص ابناً بعينه)</option>'+GKIDS.map(function(k){return '<option value="'+k.sid+'"'+(GKIDS.length===1?' selected':'')+'>'+esc(k.n)+'</option>'}).join('');
+function gmOpen(sh){GMT='';GMF=[];gmFR();gmTR();$('gmK').innerHTML='<option value="">عام (لا يخص ابناً بعينه)</option>'+GKIDS.map(function(k){return '<option value="'+k.sid+'"'+(GKIDS.length===1?' selected':'')+'>'+esc(k.n)+'</option>'}).join('');
   $('gmX').value='';$('gmC').textContent='0 / 1000';$('gmE').textContent='';$('gmOk').classList.add('hide');var b=$('gmS');b.disabled=false;b.textContent='إرسال الرسالة';go('vGMsg');
   run('gMine',STOK).then(function(r){gmList(r.list);var mx='';(r.list||[]).forEach(function(x){if(x.ad&&x.ad>mx)mx=x.ad});if(mx){try{if(mx>(localStorage.getItem('gmsn')||''))localStorage.setItem('gmsn',mx)}catch(e){}}$('gmB').classList.add('hide');if(sh){$('gmH').open=true;setTimeout(function(){$('gmH').scrollIntoView({behavior:'smooth',block:'start'})},80)}}).catch(function(e){if(/انتهت الجلسة/.test(emsg(e)))gOut()})}
 function gmList(a){a=a||[];$('gmN').textContent=a.length;
   $('gmL').innerHTML=a.length?a.map(function(x){var c=x.s==='تم الرد'?' ok':x.s==='تم الاطلاع'?' sn':'';
-    return '<li><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.t)+(x.st?' — '+esc(x.st):'')+'</b><span class="st'+c+'">'+esc(x.s||'جديدة')+'</span></div><div style="white-space:pre-wrap">'+esc(x.x)+'</div>'+(x.a?'<div class="rp">💬 <b>رد الإدارة:</b> '+esc(x.a)+(x.ad?'<br><small style="color:#5f706e">'+esc(x.ad)+'</small>':'')+'</div>':'')+'<small style="color:#5f706e">'+esc(x.d)+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترسل رسائل بعد.</li>'}
-function gmSend(){var d=$('gmX').value.trim(),b=$('gmS');$('gmE').textContent='';$('gmOk').classList.add('hide');
+    return '<li><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.t)+(x.st?' — '+esc(x.st):'')+'</b><span class="st'+c+'">'+esc(x.s||'جديدة')+'</span></div><div style="white-space:pre-wrap">'+esc(x.x)+'</div>'+(x.f?'<small style="color:#0f5e57;font-weight:700">📎 '+x.f+' مرفق</small>':'')+(x.a?'<div class="rp">💬 <b>رد الإدارة:</b> '+esc(x.a)+(x.ad?'<br><small style="color:#5f706e">'+esc(x.ad)+'</small>':'')+'</div>':'')+'<small style="color:#5f706e">'+esc(x.d)+'</small></li>'}).join(''):'<li style="color:#5f706e">لم ترسل رسائل بعد.</li>'}
+function gmPick(fl){var e=$('gmE');e.textContent='';[].forEach.call(fl||[],function(f){if(GMF.length>=3){e.textContent='الحد الأقصى 3 ملفات.';return}
+  if(!/^(application\/pdf|image\/)/.test(f.type)){e.textContent='المسموح: PDF أو صور فقط.';return}if(f.size>10*1048576){e.textContent='حجم «'+f.name+'» أكبر من 10 ميجابايت.';return}GMF.push(f)});gmFR()}
+function gmFR(){$('gmFL').innerHTML=GMF.map(function(f,i){return '<li><span>'+(f.type==='application/pdf'?'📄':'🖼')+' '+esc(f.name)+' <small>'+kb(f.size)+'</small></span><button type="button" onclick="GMF.splice('+i+',1);gmFR()" style="border:0;background:none;color:var(--red);font:inherit;cursor:pointer">✕</button></li>'}).join('')}
+function gmB64(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=function(){rej(new Error('تعذرت قراءة الملف'))};r.readAsDataURL(f)})}
+function gmSend(){var d=$('gmX').value.trim(),b=$('gmS'),sid=$('gmK').value;$('gmE').textContent='';$('gmOk').classList.add('hide');
   if(!GMT){$('gmE').textContent='اختر نوع الرسالة.';return}
   if(d.length<5){$('gmE').textContent='اكتب نص الرسالة.';$('gmX').focus();return}
-  b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الإرسال';
-  run('gSend',STOK,$('gmK').value,GMT,d).then(function(r){b.disabled=false;b.textContent='إرسال رسالة أخرى';$('gmX').value='';$('gmC').textContent='0 / 1000';GMT='';gmTR();$('gmOk').classList.remove('hide');gmList(r.list)})
+  if(GMT==='عذر طبي / رسمي'&&!GMF.length){$('gmE').textContent='أرفق العذر الطبي أو الورقة الرسمية.';return}
+  if(GMF.length&&!sid){$('gmE').textContent='اختر الابن الذي يخصه المرفق من خانة «بخصوص».';return}
+  b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الإرسال';var urls=[],i=0;
+  var up=function(){if(i>=GMF.length)return Promise.resolve();var f=GMF[i++];b.innerHTML='<span class="spin"></span> جارٍ رفع المرفق '+i+' من '+GMF.length;
+    return gmB64(f).then(function(x){return run('gUpload',STOK,sid,GMT==='عذر طبي / رسمي'?d.slice(0,60):GMT,{mime:f.type||'application/pdf',data:x})}).then(function(r){urls.push(r.url);return up()})};
+  up().then(function(){b.innerHTML='<span class="spin"></span> جارٍ الإرسال';return run('gSend',STOK,sid,GMT,d,urls)}).then(function(r){b.disabled=false;b.textContent='إرسال رسالة أخرى';$('gmX').value='';$('gmC').textContent='0 / 1000';GMT='';GMF=[];gmFR();gmTR();$('gmOk').classList.remove('hide');gmList(r.list)})
    .catch(function(e){b.disabled=false;b.textContent='إرسال الرسالة';$('gmE').textContent=emsg(e);if(/انتهت الجلسة/.test(emsg(e)))setTimeout(gOut,2500)})}
 </script>
 </body>

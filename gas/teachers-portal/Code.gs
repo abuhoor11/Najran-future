@@ -408,12 +408,12 @@ function doPost(e) {
     }
     if (q.action === 'gmsgs') {
       const sh = gmSheet_(), n = sh.getLastRow();
-      return out({ ok: true, list: n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[2]).reverse() : [] });
+      return out({ ok: true, list: n > 1 ? sh.getRange(2, 1, n - 1, 11).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[2]).reverse() : [] });
     }
     if (q.action === 'gmsgReply' || q.action === 'gmsgDelete' || q.action === 'gmsgStatus') {
       const sh = gmSheet_(), r = +q.r;
       if (r < 2 || r > sh.getLastRow() || sh.getRange(r, 1).getDisplayValue() !== String(q.d || '')) return out({ ok: false, error: 'الرسالة تغيّرت، حدّث الصفحة' });
-      if (q.action === 'gmsgDelete') sh.getRange(r, 1, 1, 10).clearContent();
+      if (q.action === 'gmsgDelete') sh.getRange(r, 1, 1, 11).clearContent();
       else if (q.action === 'gmsgStatus') sh.getRange(r, 8).setValue(clean_(q.s, 20));
       else { const a = clean_(q.a, 1000); sh.getRange(r, 8, 1, 3).setValues([['تم الرد', a, a ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') : '']]); }
       return out({ ok: true });
@@ -1009,18 +1009,19 @@ function termKey_(c) { return c.year ? c.term + ' — ' + c.year : c.term; }
 
 /* ---------- مراسلة ولي الأمر لإدارة المدرسة ---------- */
 const GM_SHEET = 'رسائل أولياء الأمور', GM_HEAD = ['التاريخ', 'هوية ولي الأمر', 'اسم ولي الأمر', 'الطالب', 'الصف / الشعبة', 'نوع الرسالة', 'الرسالة', 'الحالة', 'رد الإدارة', 'تاريخ الرد'];
-const GM_TYPES = ['استفسار', 'ملاحظة', 'طلب', 'شكر', 'أخرى'];
-function gmSheet_() { const sh = trkSh_(GM_SHEET, GM_HEAD, [140, 120, 180, 200, 140, 90, 420, 90, 300, 140]); sh.getRange('B:B').setNumberFormat('@'); return sh; }
-function gSend(tok, sidRaw, type, textRaw) {
+const GM_TYPES = ['عذر طبي / رسمي', 'استفسار', 'ملاحظة', 'طلب', 'شكر', 'أخرى'];
+function gmSheet_() { const sh = trkSh_(GM_SHEET, GM_HEAD.concat(['المرفقات']), [140, 120, 180, 200, 140, 90, 420, 90, 300, 140, 300]); sh.getRange('B:B').setNumberFormat('@'); if (!sh.getRange(1, 11).getDisplayValue()) sh.getRange(1, 11).setValue('المرفقات').setFontWeight('bold'); return sh; }
+function gSend(tok, sidRaw, type, textRaw, files) {
   const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
   const text = clean_(textRaw, 1000), t = GM_TYPES.indexOf(type) >= 0 ? type : 'أخرى';
   if (text.length < 5) throw new Error('اكتب نص الرسالة.');
+  const att = (Array.isArray(files) ? files : []).slice(0, 5).map(x => String(x || '').trim()).filter(u => /^https:\/\/(drive|docs)\.google\.com\//.test(u)).join('\n');
   const C = CacheService.getScriptCache(), k = 'gm_' + s.id, n = +(C.get(k) || 0);
   if (n >= 10) throw new Error('وصلت للحد اليومي للرسائل (10). حاول غداً أو تواصل عبر واتساب إدارة المدرسة.');
   const sid = normId_(sidRaw), st = sid && (s.kids || []).indexOf(sid) >= 0 ? roster_().filter(x => x.sid === sid)[0] : null;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { const sh = gmSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 2).setNumberFormat('@');
-    sh.getRange(r, 1, 1, 8).setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s.id, s.name, st ? st.n : '', st ? st.g + ' / ' + st.sec : '', t, text, 'جديدة']]); }
+    sh.getRange(r, 1, 1, 11).setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s.id, s.name, st ? st.n : '', st ? st.g + ' / ' + st.sec : '', t, text, 'جديدة', '', '', att]]); }
   finally { lock.releaseLock(); }
   C.put(k, String(n + 1), 86400);
   return gMine(tok);
@@ -1028,6 +1029,31 @@ function gSend(tok, sidRaw, type, textRaw) {
 function gMine(tok) {
   const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
   const sh = gmSheet_(), n = sh.getLastRow(); if (n < 2) return { ok: true, list: [] };
-  const L = sh.getRange(2, 1, n - 1, 10).getDisplayValues().filter(x => normId_(x[1]) === s.id).map(x => ({ d: x[0], st: x[3], t: x[5], x: x[6], s: x[7], a: x[8], ad: x[9] })).reverse();
+  const L = sh.getRange(2, 1, n - 1, 11).getDisplayValues().filter(x => normId_(x[1]) === s.id).map(x => ({ d: x[0], st: x[3], t: x[5], x: x[6], s: x[7], a: x[8], ad: x[9], f: x[10] ? x[10].split('\n').length : 0 })).reverse();
   return { ok: true, list: L.slice(0, 50) };
+}
+
+/** رفع عذر طبي أو ورقة رسمية من ولي الأمر — يُحفظ في مجلد الطالب ويظهر في سجل رفع الطلاب */
+function gUpload(tok, sidRaw, titleRaw, f) {
+  const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
+  const sid = normId_(sidRaw); if ((s.kids || []).indexOf(sid) < 0) throw new Error('اختر الابن الذي يخصه المرفق.');
+  const st = roster_().filter(x => x.sid === sid)[0]; if (!st) throw new Error('الطالب غير مسجّل.');
+  const C = CacheService.getScriptCache(), k = 'gu_' + s.id, n = +(C.get(k) || 0);
+  if (n >= 15) throw new Error('وصلت للحد اليومي للمرفقات. حاول غداً.');
+  if (!f || !f.data) throw new Error('لم يصل الملف.');
+  const mime = String(f.mime || '').toLowerCase();
+  if (CFG.TYPES.indexOf(mime) < 0) throw new Error('نوع الملف غير مسموح. المسموح: PDF أو صورة.');
+  const bytes = Utilities.base64Decode(String(f.data));
+  if (!bytes.length) throw new Error('الملف فارغ.');
+  if (bytes.length > CFG.MAX_MB * 1048576) throw new Error('حجم الملف أكبر من ' + CFG.MAX_MB + ' ميجابايت.');
+  if (!sniff_(bytes, mime)) throw new Error('محتوى الملف لا يطابق نوعه.');
+  const kind = role_('s').kinds.exc, title = (clean_(titleRaw, 100) || 'عذر / ورقة رسمية') + ' (من ولي الأمر)';
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  let folder; try { folder = sub_(sub_(sub_(sub_(root_(), role_('s').folder), st.g), safeName_(st.n)), kind); } finally { lock.releaseLock(); }
+  const now = new Date(), nm = Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HHmm') + ' - ' + safeName_(title) + '.' + EXT_[mime];
+  const file = folder.createFile(Utilities.newBlob(bytes, mime, nm));
+  file.setDescription(title + '\nولي الأمر: ' + s.name);
+  try { ss_().getSheetByName(role_('s').log).appendRow([Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), st.n + ' — ' + st.g, sid, kind, title, 'مرفوع من ولي الأمر: ' + s.name, nm, Math.round(bytes.length / 1024), file.getUrl()]); } catch (e) {}
+  C.put(k, String(n + 1), 86400);
+  return { ok: true, url: file.getUrl(), name: nm };
 }
