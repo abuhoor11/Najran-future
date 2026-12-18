@@ -629,7 +629,7 @@ var GRADES=['الأول الثانوي','الثاني الثانوي','الثا�
 var CF={
  t:{ttl:'بوابة <span>المعلم</span>',doc:'بوابة المعلم',hi:'مرحباً أ. ',who:'معلم',
     tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['hw','📌','الواجبات','تحديد واجب بالتاريخ وموعد التسليم — يصل للطالب وولي الأمر','t10 w'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5 x'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6 x']]},
- s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك',who:'طالب',open:1,
+ s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك يا ',who:'طالب',open:1,
     tiles:[['my','📈','متابعتي ودرجاتي','متابعة المعلمين اليومية ودرجاتك في كل المواد','t8 w'],['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي','t5']]},
  g:{ttl:'بوابة <span>ولي الأمر</span>',doc:'بوابة ولي الأمر',hi:'مرحباً ',who:'ولي أمر',tiles:[]}
 }[ROLE];
@@ -660,7 +660,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk()}
+function showHome(n,s,rec){$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk()}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var nn=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}).length,b=$('rb');if(!b)return;
   if(nn){b.innerHTML='💬 <span>وصلك رد من الإدارة على طلباتك</span> <b>'+nn+'</b>';b.classList.remove('hide')}else b.classList.add('hide')}).catch(function(){})}
