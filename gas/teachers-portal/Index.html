@@ -28,7 +28,7 @@ h2{font-size:18px;margin:0 0 6px}
 p.m{color:var(--mut);font-size:14px;margin:0 0 14px;line-height:1.7}
 label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 label small{font-weight:400;color:var(--mut)}
-input[type=text],input[type=tel],textarea{width:100%;border:1.5px solid var(--ln);border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;background:#fbfdfc;outline:none;transition:border .15s}
+input[type=text],input[type=tel],input[type=password],textarea{width:100%;border:1.5px solid var(--ln);border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;background:#fbfdfc;outline:none;transition:border .15s}
 input:focus,textarea:focus{border-color:var(--g2);background:#fff}
 #idIn{text-align:center;letter-spacing:4px;font-size:22px;font-weight:700;direction:ltr}
 textarea{min-height:96px;resize:vertical;line-height:1.7}
@@ -396,9 +396,10 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <p class="m">أدخل رقم الهوية الوطنية أو الإقامة للتحقق، ثم يمكنك رفع ملفاتك. تُحفظ الملفات مباشرة في مجلدك الخاص لدى إدارة المدرسة.</p>
     <input id="idIn" type="tel" inputmode="numeric" maxlength="14" placeholder="1xxxxxxxxx" autocomplete="off">
     <div id="gCodeB" class="hide"><label style="margin-top:10px">رمز التحقق <small>(آخر 4 أرقام من جوالك المسجّل لدى المدرسة)</small></label><input id="gCode" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" style="text-align:center;letter-spacing:6px"></div>
+    <div id="tCodeB" class="hide"><label style="margin-top:10px">رمز الدخول <small>(الرمز الذي تسلّمته من إدارة المدرسة)</small></label><input id="tCode" type="password" maxlength="20" placeholder="••••••" autocomplete="off" autocapitalize="off" dir="ltr" style="text-align:center;letter-spacing:5px;font-size:20px;font-weight:700"></div>
     <button class="btn" id="bIn" onclick="login()">دخول</button>
     <div class="err" id="eIn"></div>
-    <div class="lock">🔒 <span>لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية أو الإقامة.</span></div>
+    <div class="lock">🔒 <span id="lockT">لا يُسمح بالرفع إلا بعد التحقق من رقم الهوية أو الإقامة.</span></div>
     <div id="lb" class="lb hide"></div>
   </section>
 
@@ -649,12 +650,14 @@ $('idIn').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return}
   var id=nId($('idIn').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}
+  var tc=CF.open?'':String($('tCode').value||'').trim();
+  if(!CF.open&&!tc){$('eIn').textContent='أدخل رمز الدخول الذي تسلّمته من إدارة المدرسة.';$('tCode').focus();return}
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
-  run('verify',id,ROLE).then(function(r){
+  run('verify',id,ROLE,tc).then(function(r){
     b.disabled=false;b.textContent='دخول';
     if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
     TOK=r.token;try{localStorage.setItem('tp'+ROLE,JSON.stringify({t:r.token,n:r.name,s:r.sub}))}catch(e){}
-    showHome(r.name,r.sub,r.recent);$('idIn').value='';
+    showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
 function showHome(n,s,rec){$('hName').textContent=CF.hi+n;$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk()}
@@ -803,6 +806,7 @@ function loadLB(){if(CF.open||ROLE==='g')return;run('leaderboard').then(function
   setTimeout(function(){[].forEach.call(el.querySelectorAll('.br,.sb i'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},60);
  }).catch(function(){})}
 loadLB();setInterval(function(){if(!$('vLogin').classList.contains('hide'))loadLB()},120000);
+if(ROLE==='t'){$('tCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول المعلم';document.querySelector('#vLogin .m').textContent='أدخل رقم الهوية أو الإقامة ورمز الدخول الذي تسلّمته من إدارة المدرسة، ثم يمكنك رفع ملفاتك ومتابعة طلابك.';$('lockT').textContent='لا يُسمح بالدخول إلا بعد التحقق من رقم الهوية أو الإقامة ورمز الدخول المحدَّد من إدارة المدرسة.';$('tCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()})}
 if(ROLE==='g'){$('gCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول ولي الأمر';document.querySelector('#vLogin .m').textContent='أدخل رقم هويتك المسجّل لدى المدرسة ورمز التحقق (آخر 4 أرقام من جوالك) لمتابعة أبنائك.';document.querySelector('#vLogin .lock span').textContent='يمكنك فقط الاطلاع على متابعة أبنائك ودرجاتهم كما يسجلها المعلمون.';$('gCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
   try{var gs=JSON.parse(localStorage.getItem('gtk')||'null');if(gs&&gs.t){STOK=gs.t;GKIDS=gs.k||[];gHome(gs.n)}}catch(e){}}
 else (function(){try{var s=JSON.parse(localStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;run('myUploads',TOK).then(function(r){showHome(s.n,s.s,r.recent)}).catch(function(){logout()})}}catch(e){}})();
@@ -909,7 +913,7 @@ function bdg(b){if(!b)return '';var G=ROLE==='g';if(b.st==='on')return '<div cla
   return '<div class="bdg pr">🏅 <b>'+(G?'طريق الطالب إلى وسام التميز':'طريقك إلى وسام التميز')+'</b><small>مشارك '+b.p+' / '+b.need+' • حلّ الواجب '+b.h+' / '+b.need+'</small><div class="bb"><i style="width:'+Math.round(50*(b.p+b.h)/b.need)+'%"></i></div></div>'}
 function myR(r){var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOString().slice(0,10),hw=(r.hw||[]).filter(function(x){return x.due>=td}).length,a=r.att||{abs:0,absx:0,late:0,lim:{abs:15,late:40}},ab=(a.abs||0)+(a.absx||0),ns=(r.subjects||[]).length;
   var BS={on:['وسام متميز','حاصل عليه 🎉'],warn:['الوسام','مهدد بالفقد'],lost:['الوسام','يمكن استعادته'],none:['وسام التميز','في الطريق إليه']}[bb.st]||['وسام التميز','في الطريق إليه'];
-  var T=[['hwG','dh','📌','الواجبات',hw,hw?(hw===1?'واجب قائم':'واجبات قائمة'):'لا يوجد قائم'],['atG','da','📅','الغياب',ab,ab>a.lim.abs?'⚠️ متكرر':'يوم غياب'],['atG','dl','⏰','التأخر',a.late||0,(a.late||0)>a.lim.late?'⚠️ متكرر':'مرة تأخر'],['sbG','ds','📚','المواد',ns,'مادة متابَعة'],['bgG','db','🏅',BS[0],'',BS[1]]];
+  var T=[['atG','da','📅','الغياب',ab,ab>a.lim.abs?'⚠️ متكرر':'يوم غياب'],['atG','dl','⏰','التأخر',a.late||0,(a.late||0)>a.lim.late?'⚠️ متكرر':'مرة تأخر'],['hwG','dh','📌','الواجبات',hw,hw?(hw===1?'واجب قائم':'واجبات قائمة'):'لا يوجد قائم'],['sbG','ds','📚','المواد',ns,'مادة متابَعة'],['bgG','db','🏅',BS[0],'',BS[1]]];
   if(G)T.push(['@gm','dm','✉️','مراسلة الإدارة','','عذر • استفسار • طلب']);
   var av=esc(String(s.n||'؟').trim().charAt(0));
   $('myH').innerHTML='<div class="shero"><div class="av">'+av+'</div><div class="sn"><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>🎓 '+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>'+

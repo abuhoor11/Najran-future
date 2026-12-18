@@ -122,17 +122,24 @@ function findPerson_(r, id) {
   if (!sh) return null;
   const n = sh.getLastRow();
   if (n < 2) return null;
-  const v = sh.getRange(2, 1, n - 1, 4).getDisplayValues();
+  const v = sh.getRange(2, 1, n - 1, 5).getDisplayValues();
   for (const r of v) {
     if (normId_(r[1]) === id && String(r[0]).trim()) {
       if (/^\s*لا\s*$/.test(r[3])) return null;
-      return { name: String(r[0]).trim(), sub: String(r[2] || '').trim() };
+      return { name: String(r[0]).trim(), sub: String(r[2] || '').trim(), code: normCode_(r[4]) };
     }
   }
   return null;
 }
+/* ===== رمز دخول المعلم (تحدده الإدارة من الموقع — عمود «رمز الدخول» في ورقة المعلمين) ===== */
+function normCode_(x) {
+  return String(x == null ? '' : x).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776)).replace(/\s+/g, '').toLowerCase().slice(0, 20);
+}
+function codeFp_(code) {
+  return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
+}
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g41';
+const GS_BUILD = 'g42';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -151,8 +158,8 @@ function tkKey_() {
   return k;
 }
 function b64u_(b) { return Utilities.base64EncodeWebSafe(b).replace(/=+$/, ''); }
-function mkTok_(r, id) {
-  const p = b64u_(Utilities.newBlob(JSON.stringify({ r: r, id: id, t: Date.now() })).getBytes());
+function mkTok_(r, id, c) {
+  const p = b64u_(Utilities.newBlob(JSON.stringify({ r: r, id: id, t: Date.now(), c: c || '' })).getBytes());
   return 'd.' + p + '.' + b64u_(Utilities.computeHmacSha256Signature(p, tkKey_()));
 }
 function sKey_(tok) {
@@ -167,7 +174,7 @@ function rebuild_(tok) {
   if (!m || b64u_(Utilities.computeHmacSha256Signature(m[1], tkKey_())) !== m[2]) return null;
   let o; try { o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(m[1] + '==='.slice(0, (4 - m[1].length % 4) % 4))).getDataAsString()); } catch (e) { return null; }
   if (!o || !o.id || Date.now() - (+o.t || 0) > DEV_DAYS_ * 864e5) return null;
-  if (o.r === 't' || o.r === 's') { if (role_(o.r).open) return null; const t = findPerson_(o.r, o.id); return t ? { id: o.id, name: t.name, sub: t.sub, r: o.r } : null; }
+  if (o.r === 't' || o.r === 's') { if (role_(o.r).open) return null; const t = findPerson_(o.r, o.id); if (!t || (o.r === 't' && (!t.code || o.c !== codeFp_(t.code)))) return null; return { id: o.id, name: t.name, sub: t.sub, r: o.r, c: o.c || '' }; }
   if (o.r === 'st') { const st = roster_().filter(x => x.sid === o.id)[0]; return st && st.son ? { id: o.id, name: st.n, r: 'st' } : null; }
   if (o.r === 'g') { const kids = roster_().filter(x => x.gid === o.id && x.gon); return kids.length ? { id: o.id, name: kids[0].gn, r: 'g', kids: kids.map(k => k.sid) } : null; }
   return null;
@@ -179,6 +186,7 @@ function sess_(tok, view) {
   if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
   C.put(key, raw, CFG.SESSION_MIN * 60);
   const s = JSON.parse(raw);
+  if (s.r === 't' && s.id) { const cf = C.get('tc_' + s.id); if (cf !== null && cf !== (s.c || '')) { C.remove(key); throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.'); } }
   if (!view && (s.r === 'st' || s.r === 'g')) throw new Error('غير مسموح.');
   touch_(s);
   return s;
@@ -227,7 +235,7 @@ function guest() {
   return { ok: true, token: tok };
 }
 
-function verify(idRaw, r) {
+function verify(idRaw, r, codeRaw) {
   r = r === 's' ? 's' : 't';
   if (role_(r).open) return guest();
   const id = normId_(idRaw);
@@ -240,8 +248,16 @@ function verify(idRaw, r) {
     C.put('fails', String(fails + 1), 600);
     return { ok: false, msg: 'رقم الهوية أو الإقامة غير مسجّل في ' + role_(r).title + '. تواصل مع إدارة المدرسة.' };
   }
-  const tok = mkTok_(r, id);
-  putSess_(tok, { id: id, name: t.name, sub: t.sub, r: r });
+  let cf = '';
+  if (r === 't') {
+    if (!t.code) return { ok: false, msg: 'لم تُحدِّد إدارة المدرسة رمز دخول لحسابك بعد. تواصل مع الإدارة لاستلام رمز الدخول.' };
+    const fk = 'tf_' + id, tf = +(C.get(fk) || 0);
+    if (tf >= 5) return { ok: false, msg: 'محاولات كثيرة غير صحيحة لرمز الدخول. حاول بعد 15 دقيقة.' };
+    if (normCode_(codeRaw) !== t.code) { C.put(fk, String(tf + 1), 900); C.put('fails', String(fails + 1), 600); return { ok: false, msg: normCode_(codeRaw) ? 'رمز الدخول غير صحيح. تأكد منه أو تواصل مع إدارة المدرسة.' : 'أدخل رمز الدخول الذي تسلّمته من إدارة المدرسة.' }; }
+    C.remove(fk); cf = codeFp_(t.code);
+  }
+  const tok = mkTok_(r, id, cf);
+  putSess_(tok, { id: id, name: t.name, sub: t.sub, r: r, c: cf });
   touch_({ id: id, r: r });
   return { ok: true, token: tok, name: t.name, sub: t.sub, recent: recent_(r, id) };
 }
@@ -603,9 +619,21 @@ function doPost(e) {
     }
     if (q.action === 'teachers') {
       const n = T.getLastRow();
-      const v = n > 1 ? T.getRange(2, 1, n - 1, 4).getDisplayValues() : [];
+      if (!String(T.getRange(1, 5).getDisplayValue()).trim()) T.getRange(1, 5).setValue('رمز الدخول').setFontWeight('bold');
+      const v = n > 1 ? T.getRange(2, 1, n - 1, 5).getDisplayValues() : [];
       const PP = PropertiesService.getScriptProperties().getProperties();
-      return out({ ok: true, now: Date.now(), rows: v.map((x, i) => { const id = normId_(x[1]); return { r: i + 2, n: x[0], id: id, sb: x[2], on: !/^\s*لا\s*$/.test(x[3]), ls: +(PP['LS_' + id] || 0) }; }).filter(x => x.n || x.id) });
+      return out({ ok: true, now: Date.now(), rows: v.map((x, i) => { const id = normId_(x[1]); return { r: i + 2, n: x[0], id: id, sb: x[2], on: !/^\s*لا\s*$/.test(x[3]), code: String(x[4] || '').trim(), ls: +(PP['LS_' + id] || 0) }; }).filter(x => x.n || x.id) });
+    }
+    if (q.action === 'setTeacherCode') {
+      const r = +q.r, row = T && r >= 2 && r <= T.getLastRow() ? T.getRange(r, 1, 1, 2).getDisplayValues()[0] : null;
+      if (!row || normId_(row[1]) !== normId_(q.id)) return out({ ok: false, error: 'المعلم غير موجود، حدّث الصفحة' });
+      const code = normCode_(q.code);
+      if (code && !/^[0-9a-z]{4,12}$/.test(code)) return out({ ok: false, error: 'رمز الدخول من 4 إلى 12 حرفاً أو رقماً إنجليزياً (بدون مسافات).' });
+      if (!String(T.getRange(1, 5).getDisplayValue()).trim()) T.getRange(1, 5).setValue('رمز الدخول').setFontWeight('bold');
+      T.getRange(r, 5).setNumberFormat('@').setValue(code);
+      // تغيير الرمز أو مسحه يُخرج المعلم من أجهزته فوراً (الجلسات القديمة لا تُقبل)
+      try { CacheService.getScriptCache().put('tc_' + normId_(row[1]), code ? codeFp_(code) : '#none', 21600); } catch (e) {}
+      return out({ ok: true, code: code });
     }
     if (q.action === 'addTeacher') {
       const name = clean_(q.name, 120).replace(/\s+/g, ' '), id = normId_(q.id), sb = clean_(q.sb, 80);
