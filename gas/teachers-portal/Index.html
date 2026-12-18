@@ -864,8 +864,8 @@ function myR(r){var s=r.student,bb=r.badge||{};$('myH').innerHTML='<div class="h
   $('myL').innerHTML=hwHtml(r.hw)+attHtml(r.att)+'<details class="grp" open><summary><span>📚 متابعة المواد <small>'+r.subjects.length+' مادة</small></span><span class="chev2">▾</span></summary><div class="gbd">'+SUBJ+'</div></details>'}
 function fmtT(t){var p=String(t||'').split(':');if(p.length<2)return t||'—';var h=+p[0];return h+':'+p[1]}
 function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var G=ROLE==='g',ab=a.abs+a.absx,L=a.list||[];
-  var al='';if(ab>a.lim.abs)al+='<div class="atw">⚠️ '+(G?'ابنكم غيابه متكرر ويلزم متابعته':'غيابك متكرر ويلزم الانتباه')+' — تجاوز '+a.lim.abs+' يوم غياب.</div>';
-  if(a.late>a.lim.late)al+='<div class="atw">⚠️ '+(G?'ابنكم تأخره متكرر ويجب متابعته':'تأخرك متكرر ويجب الانتباه')+' — تجاوز '+a.lim.late+' يوم تأخر.</div>';
+  var al='';if(ab>a.lim.abs)al+='<div class="atw">⚠️ '+(G?'ابنكم غيابه متكرر ويلزم متابعته':'غيابك متكرر ويلزم الانتباه')+'.</div>';
+  if(a.late>a.lim.late)al+='<div class="atw">⚠️ '+(G?'ابنكم تأخره متكرر ويجب متابعته':'تأخرك متكرر ويجب الانتباه')+'.</div>';
   var row=function(x){var d=esc(x.dow||'')+' '+esc(hij(x.d))+' <small>('+esc(x.d)+')</small>';
     if(x.st==='late')return '<li class="lt">⏰ '+(G?'ابنكم متأخر وحضر':'تأخرت وحضرت')+' الساعة <b>'+esc(fmtT(x.t))+'</b> — يوم '+d+'</li>';
     return '<li class="'+(x.st==='abs'?'ab':'ax')+'">'+(x.st==='abs'?'🚫':'📝')+' '+(G?'ابنكم غائب':'غائب')+' <b>('+(x.st==='abs'?'بدون عذر':'بعذر')+')</b> يوم '+d+'</li>'};
