@@ -18,7 +18,7 @@ const CFG = {
   ROLES: {
     t: { title: 'بوابة المعلم', sheet: 'المعلمون', log: 'سجل رفع المعلمين', folder: 'المعلمون',
          head: ['اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'مفعّل (نعم / لا)'],
-         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية', crt: 'شهادات الدورات التدريبية والتطويرية', lic: 'الرخصة المهنية وشواهد التسجيل' },
+         kinds: { ach: 'ملف الإنجاز', wrk: 'أوراق العمل والاختبارات', stw: 'أعمال الطلاب التحريرية والعملية', crt: 'شهادات الدورات التدريبية والتطويرية', lic: 'الرخصة المهنية وشواهد التسجيل', tex: 'الأعذار الطبية والرسمية' },
          reqSheet: 'طلبات المعلمين', reqTypes: ['صيانة', 'احتياج', 'طلب خاص'], reqMax: 1500 },
     s: { title: 'بوابة الطالب', open: true, log: 'سجل رفع الطلاب', folder: 'الطلاب',
          head: ['اسم الطالب'],
@@ -217,7 +217,19 @@ function upload(tok, meta, f) {
   if (!title && !R.open) throw new Error('اكتب العنوان.');
   if (!title) title = clean_(String(f && f.name || 'ملف').replace(/\.[^.]+$/, ''), 80) || 'ملف';
   let sname = '', grade = '', sid = '';
-  if (R.open) {
+  let me = null;
+  if (R.open && meta.stok) { try { const ss = sess_(meta.stok, 1); if (ss.r === 'st') me = roster_().filter(x => x.sid === ss.id)[0] || null; } catch (e) {} }
+  if (R.open && me) {
+    sname = me.n; grade = me.g; sid = me.sid;
+    if (meta.kind === 'qdr') {
+      const tt = clean_(meta.test, 40);
+      if ((R.tests || []).indexOf(tt) < 0) throw new Error('اختر نوع الاختبار: القدرات العامة أو التحصيل الدراسي.');
+      const sc = +normId_(meta.score);
+      if (!(sc >= 1 && sc <= 100)) throw new Error('اختر الدرجة من 1 إلى 100.');
+      title = 'نتيجة ' + tt + ' — الدرجة ' + sc; meta.desc = 'الدرجة: ' + sc;
+    }
+    if (meta.kind === 'exc') { title = clean_(meta.title, 120); if (title.length < 3) throw new Error('اكتب نوع العذر.'); }
+  } else if (R.open) {
     sname = clean_(meta.sname, 80).replace(/\s+/g, ' ');
     grade = clean_(meta.grade, 40);
     if (sname.split(' ').filter(Boolean).length < 2) throw new Error('اكتب اسم الطالب (الاسم الأول واسم الأب على الأقل).');
@@ -406,6 +418,18 @@ function doPost(e) {
       T.deleteRow(r);
       return out({ ok: true });
     }
+    if (q.action === 'leaves') {
+      const sh = lvSheet_(), n = sh.getLastRow();
+      return out({ ok: true, list: n > 1 ? sh.getRange(2, 1, n - 1, 12).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[1]).reverse() : [] });
+    }
+    if (q.action === 'leaveSet' || q.action === 'leaveDelete') {
+      const sh = lvSheet_(), r = +q.r;
+      if (r < 2 || r > sh.getLastRow() || sh.getRange(r, 1).getDisplayValue() !== String(q.d || '')) return out({ ok: false, error: 'الطلب تغيّر، حدّث الصفحة' });
+      if (q.action === 'leaveDelete') sh.getRange(r, 1, 1, 12).clearContent();
+      else { const st = ['بانتظار الموافقة', 'معتمد', 'مرفوض', 'تم الاطلاع'].indexOf(q.s) >= 0 ? q.s : 'تم الاطلاع', a = clean_(q.a, 500);
+        sh.getRange(r, 10, 1, 3).setValues([[st, a, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]); }
+      return out({ ok: true });
+    }
     if (q.action === 'gmsgs') {
       const sh = gmSheet_(), n = sh.getLastRow();
       return out({ ok: true, list: n > 1 ? sh.getRange(2, 1, n - 1, 11).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[2]).reverse() : [] });
@@ -418,10 +442,30 @@ function doPost(e) {
       else { const a = clean_(q.a, 1000); sh.getRange(r, 8, 1, 3).setValues([['تم الرد', a, a ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') : '']]); }
       return out({ ok: true });
     }
+    if (q.action === 'attDay') {
+      const T = attToday_(), A = attRows_(), rec = {}, cum = {};
+      A.forEach(x => { const k = attKey_(x.st); if (!k) return; const c = cum[x.sid] = cum[x.sid] || [0, 0]; if (k === 'late') c[1]++; else c[0]++; if (x.d === T.iso) rec[x.sid] = { st: k, t: x.t, by: x.by }; });
+      const R0 = roster_(true).map(z => ({ sid: z.sid, n: z.n, g: z.g, sec: z.sec }));
+      return out({ ok: true, date: T.iso, dow: T.dow, roster: R0, rec: rec, cum: cum });
+    }
+    if (q.action === 'attSet') {
+      const T = attToday_(), sid = normId_(q.sid), st = ATT_ST[q.st] ? q.st : '', z = roster_().filter(x => x.sid === sid)[0];
+      if (!z) return out({ ok: false, error: 'الطالب غير موجود' });
+      if (['الجمعة', 'السبت'].indexOf(T.dow) >= 0 && st) return out({ ok: false, error: 'اليوم إجازة نهاية الأسبوع.' });
+      const t = st === 'late' ? (/^\d{1,2}:\d{2}$/.test(String(q.t || '')) ? String(q.t) : Utilities.formatDate(new Date(), CFG.TZ, 'HH:mm')) : '';
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const sh = attSheet_(), ex = attRows_().filter(x => x.sid === sid && x.d === T.iso)[0];
+        const vals = [T.iso, T.dow, sid, z.n, z.g, z.sec, st ? ATT_ST[st] : '', t, clean_(q.by, 60), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
+        if (ex) { if (st) sh.getRange(ex.r, 1, 1, 10).setValues([vals]); else sh.deleteRow(ex.r); }
+        else if (st) { const r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 10).setNumberFormat('@').setValues([vals]); }
+      } finally { lock.releaseLock(); }
+      return out({ ok: true, date: T.iso, t: t });
+    }
     if (q.action === 'trkSummary') {
       const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow();
       const TN = {}; if (T && T.getLastRow() > 1) T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues().forEach(x => TN[normId_(x[1])] = x[0]);
-      const PP = PropertiesService.getScriptProperties().getProperties(), rows = [];
+      const PP = PropertiesService.getScriptProperties().getProperties(), rows = [], AG = {}, EV = {};
       if (n > 1) sh.getRange(2, 1, n - 1, 10).getDisplayValues().forEach((x, i) => {
         let d = {}; try { d = JSON.parse(x[8] || '{}'); } catch (e) {}
         let c = 0, neg = 0, notes = 0; const D = d.d || {};
@@ -429,11 +473,21 @@ function doPost(e) {
           if (+x[7] === 0) { if (v !== '' && v != null) c++; return; }
           if (!v || typeof v !== 'object') return;
           ['p', 'h', 'w', 'b'].forEach(f => { if (v[f] !== '' && v[f] != null) { c++; if (f === 'b' ? v[f] !== 'ok' : v[f] === 0) neg++; } });
-          if (v.n) notes++; }));
+          if (v.n) notes++;
+          const a = AG[sid] = AG[sid] || { pos: 0, p0: 0, h0: 0, w0: 0, talk: 0, mess: 0, sleep: 0, nt: 0, subj: {} };
+          ['p', 'h', 'w'].forEach(f => { if (v[f] === 1) a.pos++; else if (v[f] === 0) a[f + '0']++; });
+          if (v.b === 'ok') a.pos++; else if (v.b) a[v.b] = (a[v.b] || 0) + 1;
+          if (v.n) a.nt++; a.subj[x[5]] = 1; }));
+        if (+x[7] > 0) { d.up = String(x[9] || '').slice(0, 10); Object.keys(D).forEach(sid => { (EV[sid] = EV[sid] || []).push.apply(EV[sid], trkEvents_(d, sid)); }); }
         rows.push({ r: i + 2, tid: normId_(x[0]), tn: TN[normId_(x[0])] || x[0], term: x[1], per: x[2], g: x[3], sec: x[4], subj: x[5], type: x[6], wk: +x[7], from: (d.m || {}).from || '', c: c, neg: neg, nt: notes, up: x[9] });
       });
-      const pr = {}; Object.keys(PP).filter(k => k.indexOf('PR_') === 0).forEach(k => { try { pr[k.slice(3)] = JSON.parse(PP[k]).length; } catch (e) {} });
-      return out({ ok: true, rows: rows, praise: pr });
+      const pr = {}; prRows_().forEach(x => pr[x.tid] = (pr[x.tid] || 0) + 1);
+      const RS = {}; roster_().forEach(z => RS[z.sid] = z);
+      const L = Object.keys(AG).filter(k => RS[k]).map(k => { const a = AG[k], z = RS[k], bn = a.talk + a.mess + a.sleep, b = trkBadge_(EV[k] || []);
+        return { sid: k, n: z.n, g: z.g, sec: z.sec, pos: a.pos, bn: bn, talk: a.talk, mess: a.mess, sleep: a.sleep, p0: a.p0, h0: a.h0, w0: a.w0, nt: a.nt, ns: Object.keys(a.subj).length, badge: b.st }; });
+      const top = (f, mn) => L.filter(x => f(x) >= mn).sort((a, b) => f(b) - f(a)).slice(0, 15);
+      const ins = { pos: top(x => x.pos, 5), beh: top(x => x.bn, 2), hw: top(x => x.h0, 2), part: top(x => x.p0, 2), badges: L.filter(x => x.badge === 'on' || x.badge === 'warn').map(x => ({ n: x.n, g: x.g, sec: x.sec, st: x.badge })), total: L.length };
+      return out({ ok: true, rows: rows, praise: pr, ins: ins });
     }
     if (q.action === 'trkRow') {
       const sh = ss.getSheetByName(TRK.DATA), r = +q.r;
@@ -473,9 +527,8 @@ function doPost(e) {
     if (q.action === 'trkPraise') {
       const tid = normId_(q.tid), msg = clean_(q.msg, 300);
       if (!tid || msg.length < 3) return out({ ok: false, error: 'اكتب رسالة التعزيز' });
-      const P = PropertiesService.getScriptProperties(); let L = []; try { L = JSON.parse(P.getProperty('PR_' + tid) || '[]'); } catch (e) {}
-      L.unshift({ m: msg, d: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s: 0 }); P.setProperty('PR_' + tid, JSON.stringify(L.slice(0, 20)));
-      return out({ ok: true, n: L.length });
+      const sh = prSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 4).setNumberFormat('@').setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), tid, msg, '']]);
+      return out({ ok: true, n: prRows_().filter(x => x.tid === tid).length });
     }
     if (q.action === 'guardianDelete') {
       const gid = normId_(q.gid), L = roster_(true).filter(z => z.gid === gid);
@@ -584,7 +637,7 @@ function lbCompute_() {
   const by = {}; people.forEach(p => by[p.id] = p);
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP') || 'null');
   const since = snap ? snap.at : '9999';
-  const ACH = role_('t').kinds.ach, NOLB = [role_('t').kinds.lic];
+  const ACH = role_('t').kinds.ach, NOLB = [role_('t').kinds.lic, role_('t').kinds.tex];
   if (nl > 1) L.getRange(2, 1, nl - 1, 4).getDisplayValues().forEach(r => {
     const p = by[normId_(r[2])]; if (!p || NOLB.indexOf(r[3]) >= 0) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++; p.k[r[3]] = (p.k[r[3]] || 0) + 1;
   });
@@ -747,8 +800,8 @@ const TRK = {
   TERMS: ['الأول', 'الثاني'], YEARS: Array.from({ length: 14 }, (_, i) => String(1447 + i).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) + ' هـ'), PERIODS: ['الأولى', 'الثانية'], TYPES: ['تكويني', 'ختامي'],
   // توزيع الدرجات
   SCHEME: {
-    'تكويني': [['p', 'المشاركة', 10, 1], ['w', 'أوراق العمل', 10, 1], ['h', 'الواجبات', 10, 1], ['b', 'السلوك', 10, 1], ['r', 'البحوث والمشاريع', 20, 0], ['q', 'الاختبارات القصيرة', 40, 0]],
-    'ختامي': [['p', 'المشاركة', 10, 1], ['h', 'الواجبات', 10, 1], ['w', 'أوراق العمل', 10, 1], ['b', 'السلوك', 10, 1], ['t', 'الاختبارات الفترية', 20, 0]]
+    'تكويني': [['p', 'المشاركة', 10, 0], ['w', 'أوراق العمل', 10, 0], ['h', 'الواجبات', 10, 0], ['b', 'السلوك', 10, 0], ['r', 'البحوث والمشاريع', 20, 0], ['q', 'الاختبارات القصيرة', 40, 0]],
+    'ختامي': [['p', 'المشاركة', 10, 0], ['h', 'الواجبات', 10, 0], ['w', 'أوراق العمل', 10, 0], ['b', 'السلوك', 10, 0], ['t', 'الاختبارات الفترية', 20, 0]]
   }
 };
 function trkSh_(name, head, widths) {
@@ -941,7 +994,7 @@ function stuLogin(idRaw) {
   const tok = Utilities.getUuid();
   C.put('s_' + tok, JSON.stringify({ id: id, name: st.n, r: 'st' }), CFG.SESSION_MIN * 60);
   try { PropertiesService.getScriptProperties().setProperty('LST_' + id, String(Date.now())); } catch (e) {}
-  return { ok: true, token: tok, name: st.n };
+  return { ok: true, token: tok, name: st.n, g: st.g, sec: st.sec };
 }
 function gLogin(idRaw, codeRaw) {
   const id = normId_(idRaw), code = normId_(codeRaw);
@@ -972,11 +1025,12 @@ function myTrack(tok, sidRaw) {
   const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow();
   const by = {};
   if (n > 1) {
-    const v = sh.getRange(2, 1, n - 1, 9).getValues();
+    const v = sh.getRange(2, 1, n - 1, 10).getDisplayValues();
     v.forEach(x => {
       if (String(x[3]) !== st.g || String(x[4]) !== st.sec) return;
       const k = [normId_(x[0]), x[1], x[2], x[5], x[6]].join('|');
       let d = {}; try { d = JSON.parse(x[8] || '{}'); } catch (e) {}
+      d.up = String(x[9] || '').slice(0, 10);
       (by[k] = by[k] || { tid: normId_(x[0]), term: x[1], period: x[2], subj: String(x[5]), type: String(x[6]), W: {} }).W[+x[7]] = d;
     });
   }
@@ -994,15 +1048,17 @@ function myTrack(tok, sidRaw) {
     return { subj: o.subj, type: o.type, term: o.term, period: o.period, cnt: cnt, tests: tests, weeks: weeks };
   }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
   if (s.r === 'g') try { PropertiesService.getScriptProperties().setProperty('LSG_' + s.id, String(Date.now())); } catch (e) {}
-  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, subjects: subjects };
+  const ev = []; Object.keys(by).forEach(k => Object.keys(by[k].W).forEach(w => { if (+w < 1) return; const W = by[k].W[w] || {}; ev.push.apply(ev, trkEvents_(W, sid)); }));
+  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, badge: trkBadge_(ev), subjects: subjects, att: attOf_(sid) };
 }
 
-/** رسائل التعزيز من الإدارة للمعلم */
+/** رسائل التعزيز من الإدارة للمعلم — ورقة «تعزيز المعلمين» */
+function prSheet_() { const sh = trkSh_('تعزيز المعلمين', ['التاريخ', 'هوية المعلم', 'الرسالة', 'مقروءة'], [140, 120, 420, 80]); sh.getRange('B:B').setNumberFormat('@'); return sh; }
+function prRows_() { const sh = prSheet_(), n = sh.getLastRow(); return n > 1 ? sh.getRange(2, 1, n - 1, 4).getDisplayValues().map((x, i) => ({ r: i + 2, d: x[0], tid: normId_(x[1]), m: x[2], s: x[3] ? 1 : 0 })).filter(x => x.tid && x.m) : []; }
 function myPraise(tok, seen) {
-  const s = trkTeacher_(tok), P = PropertiesService.getScriptProperties();
-  let L = []; try { L = JSON.parse(P.getProperty('PR_' + s.id) || '[]'); } catch (e) {}
-  if (seen && L.some(x => !x.s)) { L.forEach(x => x.s = 1); P.setProperty('PR_' + s.id, JSON.stringify(L)); }
-  return { ok: true, list: L };
+  const s = trkTeacher_(tok), L = prRows_().filter(x => x.tid === s.id).reverse();
+  if (seen) { const sh = prSheet_(); L.filter(x => !x.s).forEach(x => sh.getRange(x.r, 4).setValue('نعم')); }
+  return { ok: true, list: L.slice(0, 20).map(x => ({ m: x.m, d: x.d, s: x.s })) };
 }
 
 function termKey_(c) { return c.year ? c.term + ' — ' + c.year : c.term; }
@@ -1056,4 +1112,70 @@ function gUpload(tok, sidRaw, titleRaw, f) {
   try { ss_().getSheetByName(role_('s').log).appendRow([Utilities.formatDate(now, CFG.TZ, 'yyyy-MM-dd HH:mm'), st.n + ' — ' + st.g, sid, kind, title, 'مرفوع من ولي الأمر: ' + s.name, nm, Math.round(bytes.length / 1024), file.getUrl()]); } catch (e) {}
   C.put(k, String(n + 1), 86400);
   return { ok: true, url: file.getUrl(), name: nm };
+}
+
+/* ---------- وسام التميز ---------- */
+function trkEvents_(W, sid) {
+  const D = (W.d || {})[sid] || {}, m = W.m || {}, out = [];
+  Object.keys(D).forEach(day => {
+    const v = D[day] || {}; let dt = '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(m.gf || '')) { const t = new Date(m.gf + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + (+day || 0)); dt = t.toISOString().slice(0, 10); }
+    else dt = W.up || '';
+    out.push({ dt: dt, p: v.p === 1, h: v.h === 1, pos: v.p === 1 || v.h === 1 || v.w === 1 || v.b === 'ok' });
+  });
+  return out;
+}
+/** مشارك 5 مرات + حل الواجب 5 مرات = وسام متميز؛ أسبوع بلا إيجابيات = تنبيه، وبعده بيوم يُفقد */
+function trkBadge_(ev) {
+  const p = ev.filter(e => e.p).length, h = ev.filter(e => e.h).length;
+  const last = ev.filter(e => e.pos && e.dt).map(e => e.dt).sort().pop() || '';
+  const res = { p: Math.min(p, 5), h: Math.min(h, 5), need: 5, last: last, st: 'none' };
+  if (p >= 5 && h >= 5) {
+    const today = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd');
+    const days = last ? Math.floor((new Date(today + 'T12:00:00Z') - new Date(last + 'T12:00:00Z')) / 864e5) : 0;
+    res.days = days; res.st = days > 8 ? 'lost' : days > 7 ? 'warn' : 'on';
+  }
+  return res;
+}
+
+/* ---------- الغياب والتأخر (الرصد اليومي من الموقع) ---------- */
+const ATT_SH = 'الغياب والتأخر', ATT_HEAD = ['التاريخ', 'اليوم', 'هوية الطالب', 'اسم الطالب', 'الصف', 'الشعبة', 'الحالة', 'وقت الحضور', 'المسجِّل', 'آخر تحديث'];
+const ATT_ST = { late: 'متأخر', abs: 'غائب بدون عذر', absx: 'غائب بعذر' }, ATT_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function attSheet_() { const sh = trkSh_(ATT_SH, ATT_HEAD, [100, 80, 120, 220, 120, 70, 120, 90, 140, 140]); sh.getRange('A:A').setNumberFormat('@'); sh.getRange('C:C').setNumberFormat('@'); sh.getRange('H:H').setNumberFormat('@'); return sh; }
+function attToday_() { const d = new Date(); return { iso: Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd'), dow: ATT_DAYS[+Utilities.formatDate(d, CFG.TZ, 'u') % 7] }; }
+function attRows_() { const sh = attSheet_(), n = sh.getLastRow(); return n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => ({ r: i + 2, d: x[0], dow: x[1], sid: normId_(x[2]), st: x[6], t: x[7], by: x[8] })) : []; }
+function attKey_(lbl) { return Object.keys(ATT_ST).filter(k => ATT_ST[k] === lbl)[0] || ''; }
+function attOf_(sid) {
+  try {
+    const L = attRows_().filter(x => x.sid === sid && x.d).map(x => ({ d: x.d, dow: x.dow, st: attKey_(x.st), t: x.t })).filter(x => x.st).sort((a, b) => a.d < b.d ? 1 : -1);
+    return { list: L.slice(0, 200), abs: L.filter(x => x.st === 'abs').length, absx: L.filter(x => x.st === 'absx').length, late: L.filter(x => x.st === 'late').length, lim: { abs: 15, late: 40 } };
+  } catch (e) { return { list: [], abs: 0, absx: 0, late: 0, lim: { abs: 15, late: 40 } }; }
+}
+
+/* ---------- استئذان المعلمين ---------- */
+const LV_SH = 'استئذان المعلمين', LV_HEAD = ['تاريخ الطلب', 'هوية المعلم', 'اسم المعلم', 'يوم الاستئذان', 'وقت الاستئذان', 'وقت العودة', 'سبب الاستئذان', 'تأمين الحصص', 'تأمين الإشراف والمناوبة', 'الحالة', 'رد الإدارة', 'تاريخ الرد'];
+function lvSheet_() { const sh = trkSh_(LV_SH, LV_HEAD, [130, 110, 180, 150, 80, 80, 260, 300, 240, 110, 240, 130]); sh.getRange('B:B').setNumberFormat('@'); sh.getRange('E:F').setNumberFormat('@'); return sh; }
+function sendLeave(tok, q) {
+  const s = sess_(tok); if (s.r !== 't') throw new Error('هذه الخدمة للمعلمين فقط.');
+  q = q || {};
+  const tm = v => /^\d{1,2}:\d{2}$/.test(String(v || '')) ? String(v) : '';
+  const from = tm(q.from), to = tm(q.to), why = clean_(q.why, 500);
+  if (!from) throw new Error('حدّد وقت الاستئذان.');
+  if (!to) throw new Error('حدّد وقت العودة.');
+  if (why.length < 3) throw new Error('اكتب سبب الاستئذان.');
+  const cls = (Array.isArray(q.cls) ? q.cls : []).slice(0, 8).map(c => [clean_(c.g, 40), clean_(c.sec, 10), clean_(c.sub, 80)]).filter(c => c[0] && c[2]).map(c => c[0] + (c[1] ? ' / ' + c[1] : '') + ' ← ' + c[2]).join('\n');
+  const sup = (Array.isArray(q.sup) ? q.sup : []).slice(0, 4).map(c => [clean_(c.p, 60), clean_(c.sub, 80)]).filter(c => c[0] && c[1]).map(c => c[0] + ' ← ' + c[1]).join('\n');
+  const C = CacheService.getScriptCache(), k = 'lv_' + s.id, n = +(C.get(k) || 0);
+  if (n >= 5) throw new Error('وصلت للحد اليومي لطلبات الاستئذان.');
+  const d = new Date(), day = ATT_DAYS[+Utilities.formatDate(d, CFG.TZ, 'u') % 7] + ' ' + Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const sh = lvSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 12).setNumberFormat('@').setValues([[Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.id, s.name, day, from, to, why, cls, sup, 'بانتظار الموافقة', '', '']]); }
+  finally { lock.releaseLock(); }
+  C.put(k, String(n + 1), 86400);
+  return myLeaves(tok);
+}
+function myLeaves(tok) {
+  const s = sess_(tok); if (s.r !== 't') throw new Error('غير مسموح.');
+  const sh = lvSheet_(), n = sh.getLastRow(); if (n < 2) return { ok: true, list: [] };
+  return { ok: true, list: sh.getRange(2, 1, n - 1, 12).getDisplayValues().filter(x => normId_(x[1]) === s.id).map(x => ({ d: x[0], day: x[3], f: x[4], t: x[5], w: x[6], c: x[7], p: x[8], s: x[9], a: x[10], ad: x[11] })).reverse().slice(0, 30) };
 }
