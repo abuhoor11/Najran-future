@@ -862,11 +862,12 @@ function bdg(b){if(!b)return '';if(b.st==='on')return '<div class="bdg on">🏅 
 function myR(r){var s=r.student,bb=r.badge||{};$('myH').innerHTML='<div class="hi" style="margin:6px 0 8px"><div><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>'+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>'+bdg(bb);
   var SUBJ=!r.subjects.length?'<p class="m">لم يسجّل المعلمون متابعة بعد. تابع لاحقاً.</p>':r.subjects.map(subjCard).join('');
   $('myL').innerHTML=hwHtml(r.hw)+attHtml(r.att)+'<details class="grp" open><summary><span>📚 متابعة المواد <small>'+r.subjects.length+' مادة</small></span><span class="chev2">▾</span></summary><div class="gbd">'+SUBJ+'</div></details>'}
+function fmtT(t){var p=String(t||'').split(':');if(p.length<2)return t||'—';var h=+p[0];return (h>12?h-12:h)+':'+p[1]+(h<12?' صباحاً':' مساءً')}
 function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var G=ROLE==='g',ab=a.abs+a.absx,L=a.list||[];
   var al='';if(ab>a.lim.abs)al+='<div class="atw">⚠️ '+(G?'ابنكم غيابه متكرر ويلزم متابعته':'غيابك متكرر ويلزم الانتباه')+' — تجاوز '+a.lim.abs+' يوم غياب.</div>';
   if(a.late>a.lim.late)al+='<div class="atw">⚠️ '+(G?'ابنكم تأخره متكرر ويجب متابعته':'تأخرك متكرر ويجب الانتباه')+' — تجاوز '+a.lim.late+' يوم تأخر.</div>';
   var row=function(x){var d=esc(x.dow||'')+' '+esc(hij(x.d))+' <small>('+esc(x.d)+')</small>';
-    if(x.st==='late')return '<li class="lt">⏰ '+(G?'ابنكم متأخر وحضر':'تأخرت وحضرت')+' الساعة <b>'+esc(x.t||'—')+'</b> — يوم '+d+'</li>';
+    if(x.st==='late')return '<li class="lt">⏰ '+(G?'ابنكم متأخر وحضر':'تأخرت وحضرت')+' الساعة <b>'+esc(fmtT(x.t))+'</b> — يوم '+d+'</li>';
     return '<li class="'+(x.st==='abs'?'ab':'ax')+'">'+(x.st==='abs'?'🚫':'📝')+' '+(G?'ابنكم غائب':'غائب')+' <b>('+(x.st==='abs'?'بدون عذر':'بعذر')+')</b> يوم '+d+'</li>'};
   return '<details class="grp"'+(al?' open':'')+'><summary><span>📅 الغياب والتأخر <small>غياب '+ab+' • تأخر '+a.late+'</small></span><span class="chev2">▾</span></summary><div class="gbd">'+al+
    '<div class="ats"><div class="a1"><small>مجموع أيام الغياب</small><b>'+ab+'</b><small>بدون عذر '+a.abs+' • بعذر '+a.absx+'</small></div><div class="a2"><small>مجموع أيام التأخر</small><b>'+a.late+'</b></div></div>'+
