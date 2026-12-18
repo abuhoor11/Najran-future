@@ -732,7 +732,7 @@ const TRK = {
   CFGS: 'إعداد متابعة المعلمين',
   DATA: 'سجل المتابعة',
   DHEAD: ['هوية المعلم', 'الفصل', 'الفترة', 'الصف', 'الشعبة', 'المادة', 'النوع', 'الأسبوع', 'البيانات', 'آخر تحديث'],
-  TERMS: ['الأول', 'الثاني', 'الثالث'], PERIODS: ['الأولى', 'الثانية'], TYPES: ['تكويني', 'ختامي'],
+  TERMS: ['الأول', 'الثاني'], YEARS: Array.from({ length: 14 }, (_, i) => String(1447 + i).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) + ' هـ'), PERIODS: ['الأولى', 'الثانية'], TYPES: ['تكويني', 'ختامي'],
   // توزيع الدرجات
   SCHEME: {
     'تكويني': [['p', 'المشاركة', 10, 1], ['w', 'أوراق العمل', 10, 1], ['h', 'الواجبات', 10, 1], ['b', 'السلوك', 10, 1], ['r', 'البحوث والمشاريع', 20, 0], ['q', 'الاختبارات القصيرة', 40, 0]],
@@ -775,13 +775,14 @@ function trkInit(tok) {
   const R = roster_(), G = {};
   R.forEach(x => { if (!x.g) return; (G[x.g] = G[x.g] || {}); G[x.g][x.sec] = (G[x.g][x.sec] || 0) + 1; });
   const grades = Object.keys(G).sort().map(g => ({ g: g, secs: Object.keys(G[g]).sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })).map(sec => ({ sec: sec, n: G[g][sec] })) }));
-  return { ok: true, cfg: trkCfg_(s.id).cfg, grades: grades, terms: TRK.TERMS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '' };
+  return { ok: true, cfg: trkCfg_(s.id).cfg, grades: grades, terms: TRK.TERMS, years: TRK.YEARS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '' };
 }
 function trkSaveCfg(tok, cfg) {
   const s = trkTeacher_(tok);
   cfg = cfg || {};
   const term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
-  if (!term || !per) throw new Error('اختر الفصل الدراسي والفترة.');
+  const year = TRK.YEARS.indexOf(cfg.year) >= 0 ? cfg.year : '';
+  if (!year || !term || !per) throw new Error('اختر العام الدراسي والفصل الدراسي والفترة.');
   const seen = {}, cls = [];
   (cfg.classes || []).slice(0, 40).forEach(c => {
     const g = clean_(c.g, 40), sec = clean_(c.sec, 20), subj = clean_(c.subj, 60).replace(/\s+/g, ' '), type = TRK.TYPES.indexOf(c.type) >= 0 ? c.type : '';
@@ -791,7 +792,7 @@ function trkSaveCfg(tok, cfg) {
     cls.push({ g: g, sec: sec, subj: subj, type: type });
   });
   if (!cls.length) throw new Error('أضف صفاً وشعبة ومادة واحدة على الأقل.');
-  const out = { term: term, period: per, classes: cls };
+  const out = { year: year, term: term, period: per, classes: cls };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]);
@@ -813,7 +814,7 @@ function trkRows_(sh, tid, cfg, cl) {
   const v = sh.getRange(2, 1, n - 1, 8).getDisplayValues();
   for (let i = 0; i < v.length; i++) {
     const x = v[i];
-    if (normId_(x[0]) === tid && x[1] === cfg.term && x[2] === cfg.period && x[3] === cl.g && x[4] === cl.sec && x[5] === cl.subj) out[+x[7]] = i + 2;
+    if (normId_(x[0]) === tid && x[1] === termKey_(cfg) && x[2] === cfg.period && x[3] === cl.g && x[4] === cl.sec && x[5] === cl.subj) out[+x[7]] = i + 2;
   }
   return out;
 }
@@ -909,7 +910,7 @@ function trkSave(tok, ci, week, patch) {
         data.d[sid][day] = cur;
       }
     }
-    const vals = [s.id, o.cfg.term, o.cfg.period, o.cl.g, o.cl.sec, o.cl.subj, o.cl.type, week, JSON.stringify(data), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
+    const vals = [s.id, termKey_(o.cfg), o.cfg.period, o.cl.g, o.cl.sec, o.cl.subj, o.cl.type, week, JSON.stringify(data), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
     if (!row) { row = sh.getLastRow() + 1; sh.getRange(row, 1).setNumberFormat('@'); }
     sh.getRange(row, 1, 1, 10).setValues([vals]);
   } finally { lock.releaseLock(); }
@@ -991,3 +992,5 @@ function myPraise(tok, seen) {
   if (seen && L.some(x => !x.s)) { L.forEach(x => x.s = 1); P.setProperty('PR_' + s.id, JSON.stringify(L)); }
   return { ok: true, list: L };
 }
+
+function termKey_(c) { return c.year ? c.term + ' — ' + c.year : c.term; }
