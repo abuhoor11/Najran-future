@@ -400,6 +400,20 @@ function doPost(e) {
       roster_(true);
       return out({ ok: true, add: add, upd: upd, bad: bad });
     }
+    if (q.action === 'deleteTeacher') {
+      const r = +q.r, row = T && r >= 2 && r <= T.getLastRow() ? T.getRange(r, 1, 1, 2).getDisplayValues()[0] : null;
+      if (!row || normId_(row[1]) !== normId_(q.id)) return out({ ok: false, error: 'المعلم غير موجود، حدّث الصفحة' });
+      T.deleteRow(r);
+      return out({ ok: true });
+    }
+    if (q.action === 'guardianDelete') {
+      const gid = normId_(q.gid), L = roster_(true).filter(z => z.gid === gid);
+      if (!gid || !L.length) return out({ ok: false, error: 'ولي الأمر غير موجود، حدّث الصفحة' });
+      const sh = ss.getSheetByName(TRK.ROSTER);
+      L.forEach(x => sh.getRange(x.r, 5, 1, 3).setValues([['', '', '']]));
+      roster_(true);
+      return out({ ok: true, n: L.length });
+    }
     if (q.action === 'rosterActive' || q.action === 'rosterDelete') {
       const sid = normId_(q.sid), x = roster_(true).filter(z => z.sid === sid)[0];
       if (!x) return out({ ok: false, error: 'الطالب غير موجود، حدّث الصفحة' });
@@ -749,24 +763,26 @@ function trkStudents_(cl) {
     .sort((a, b) => a.n.localeCompare(b.n, 'ar'));
 }
 function trkScore_(weeks, sid, scheme) {
-  const cnt = {}, pos = {};
+  // المقام = عدد الحصص التي سجّل فيها المعلم هذا البند لأي طالب في الشعبة؛ ما لم يُسجَّل للطالب لا يُحسب له إيجاباً
+  const held = {}, pos = {};
   Object.keys(weeks).forEach(w => {
     if (+w < 1) return;
-    const d = (weeks[w].d || {})[sid] || {};
-    Object.keys(d).forEach(day => {
-      const v = d[day] || {};
+    const D = weeks[w].d || {}, mine = D[sid] || {};
+    for (let day = 0; day < 5; day++) {
       ['p', 'h', 'w', 'b'].forEach(c => {
-        if (v[c] == null || v[c] === '') return;
-        cnt[c] = (cnt[c] || 0) + 1;
-        if (c === 'b' ? v[c] === 'ok' : +v[c] === 1) pos[c] = (pos[c] || 0) + 1;
+        const any = Object.keys(D).some(k => { const v = (D[k] || {})[day]; return v && v[c] != null && v[c] !== ''; });
+        if (!any) return;
+        held[c] = (held[c] || 0) + 1;
+        const v = (mine[day] || {})[c];
+        if (c === 'b' ? v === 'ok' : v === 1 || v === '1') pos[c] = (pos[c] || 0) + 1;
       });
-    });
+    }
   });
   const man = ((weeks[0] || {}).d || {})[sid] || {}, res = {};
   let tot = 0, any = false;
   scheme.forEach(s => {
     let val = null;
-    if (s[3]) { if (cnt[s[0]]) val = Math.round(s[2] * (pos[s[0]] || 0) / cnt[s[0]] * 10) / 10; }
+    if (s[3]) { if (held[s[0]]) val = Math.round(s[2] * (pos[s[0]] || 0) / held[s[0]] * 10) / 10; }
     else if (man[s[0]] !== undefined && man[s[0]] !== '') val = Math.max(0, Math.min(s[2], +man[s[0]] || 0));
     res[s[0]] = val;
     if (val != null) { tot += val; any = true; }
@@ -785,6 +801,16 @@ function trkClass(tok, ci, week) {
   const scores = {}; studs.forEach(x => scores[x.sid] = trkScore_(W, x.sid, scheme));
   const weeks = {}; Object.keys(W).forEach(w => { if (+w > 0) weeks[w] = (W[w].m || {}); });
   return { ok: true, cfg: o.cfg, cl: o.cl, ci: +ci, week: week, students: studs, data: W[week] || { m: {}, d: {} }, manual: (W[0] || {}).d || {}, scores: scores, scheme: scheme, weeks: weeks };
+}
+/** السجل الكامل لكل الأسابيع — للمعاينة والطباعة والتحميل */
+function trkFull(tok, ci) {
+  const s = trkTeacher_(tok), o = trkClassOf_(s.id, +ci);
+  const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]);
+  const rows = trkRows_(sh, s.id, o.cfg, o.cl), W = {};
+  Object.keys(rows).forEach(w => { try { W[w] = JSON.parse(sh.getRange(rows[w], 9).getValue() || '{}'); } catch (e) { W[w] = {}; } });
+  const studs = trkStudents_(o.cl), scheme = TRK.SCHEME[o.cl.type], scores = {};
+  studs.forEach(x => scores[x.sid] = trkScore_(W, x.sid, scheme));
+  return { ok: true, teacher: s.name, cfg: o.cfg, cl: o.cl, students: studs, weeks: W, scores: scores, scheme: scheme, at: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') };
 }
 /** حفظ تلقائي: patch = {m:{from,to}} أو {sid,day,v:{p,h,w,b,n}} أو {sid,man:{r,q,t}} */
 function trkSave(tok, ci, week, patch) {

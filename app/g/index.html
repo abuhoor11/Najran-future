@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوابة ولي الأمر — ثانوية مستقبل نجران</title>
+<meta name="description" content="متابعة الأبناء: المشاركة والواجبات والسلوك والدرجات — ثانوية مستقبل نجران التعليمية">
+<meta name="theme-color" content="#124a5e">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بوابة ولي الأمر">
+<meta name="application-name" content="بوابة ولي الأمر">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c1:#1f6f8b;--c2:#124a5e;--bg:#f3f6f5;--ink:#1d2b2a;--mut:#5f706e;--ln:#dbe4e2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+.hide{display:none!important}
+#home{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 18px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(180deg,var(--c1) 0,var(--c2) 250px,var(--bg) 250px)}
+.ic{width:124px;height:124px;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.25);background:#fff}
+h1{color:#fff;font-size:25px;margin:16px 0 2px;font-weight:800;text-align:center}
+.sub{color:rgba(255,255,255,.88);font-size:15px;margin-bottom:26px;font-weight:700}
+.card{width:100%;max-width:460px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(15,60,55,.10);padding:20px 18px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 4px;color:var(--c2)}
+.card p{margin:0 0 14px;color:var(--mut);font-size:14px;line-height:1.8}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ob{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid var(--ln);background:#fbfdfc;border-radius:18px;padding:18px 8px 14px;font:inherit;color:var(--ink);cursor:pointer;transition:.15s}
+.ob svg{width:42px;height:42px}
+.ob b{font-size:16px}.ob small{font-size:12.5px;color:var(--mut)}
+.ob.me{border-color:var(--c1);background:linear-gradient(160deg,#fff,#eef6f4);box-shadow:0 6px 18px rgba(15,94,87,.15)}
+.ob:active{transform:scale(.97)}
+.go{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));cursor:pointer;text-align:center;text-decoration:none}
+.lnk{display:block;text-align:center;margin-top:12px;color:var(--c2);font-weight:700;font-size:14px;text-decoration:none}
+.ok{background:#e3f3ef;color:#0f5e57;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin-top:12px;text-align:center}
+.cr{background:#fff7e6;border:1.5px solid #e2b04a;color:#6b4a06;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.8;margin-bottom:12px}
+.foot{color:var(--mut);font-size:12.5px;margin-top:auto;padding-top:12px;text-align:center}
+/* نافذة الخطوات */
+#sh{position:fixed;inset:0;background:rgba(10,25,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+#sh .in{width:100%;max-width:460px;background:#fff;border-radius:22px;padding:20px 18px calc(env(safe-area-inset-bottom) + 16px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#sh h3{margin:0 0 12px;font-size:18px;color:var(--c2);display:flex;align-items:center;gap:8px}
+.st{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:15px;line-height:1.8}
+.st i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--c2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-top:2px}
+.st b{color:var(--c2)}
+.kbd{display:inline-flex;align-items:center;gap:4px;background:#f1f5f4;border:1px solid var(--ln);border-radius:8px;padding:0 8px;font-weight:800;color:var(--ink)}
+.cls{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:6px;background:#eef2f1;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer}
+.alt{border-top:1px dashed var(--ln);margin-top:10px;padding-top:10px;font-size:13.5px;color:var(--mut);line-height:1.9}
+#view{position:fixed;inset:0;background:#fff}
+#arw.top{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);left:auto;right:14px;animation:bt 1s ease-in-out infinite}
+@keyframes bt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#arw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 4px);transform:translateX(-50%);z-index:10;font-size:38px;color:#0a84ff;text-shadow:0 2px 6px rgba(0,0,0,.25);animation:bn 1s ease-in-out infinite;pointer-events:none}
+@keyframes bn{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
+#fr{width:100%;height:100%;border:0;display:block}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;z-index:2;transition:opacity .3s}
+#ld img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.15)}
+#ld span{width:34px;height:34px;border:4px solid #e3ebe9;border-top-color:var(--c1);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="home">
+  <img class="ic" src="apple-touch-icon.png" alt="بوابة ولي الأمر">
+  <h1>ثانوية مستقبل نجران</h1>
+  <div class="sub">بوابة ولي الأمر</div>
+
+  <div class="card" id="instC">
+    <h2>📲 ثبّت التطبيق على جوالك</h2>
+    <p>يظهر على الشاشة الرئيسية بشعار المدرسة باسم «بوابة ولي الأمر»، ويفتح البوابة مباشرة.</p>
+    <div class="os">
+      <button class="ob" id="bA" onclick="instAndroid()"><svg viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18a.37.37 0 0 0-.13-.51.37.37 0 0 0-.51.13l-1.87 3.23A11.43 11.43 0 0 0 12 8.12c-1.77 0-3.43.39-4.93 1.03L5.2 5.92a.37.37 0 0 0-.51-.13.37.37 0 0 0-.13.51L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><b>أندرويد</b><small>من متصفح Chrome</small></button>
+      <button class="ob" id="bI" onclick="instIos()"><svg viewBox="0 0 24 24" fill="#1d1d1f"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.65-.39 6.58 1.1 8.73.73 1.05 1.6 2.23 2.74 2.19 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.12.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.29-.88-2.31-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg><b>آيفون</b><small>إضافة للشاشة الرئيسية</small></button>
+    </div>
+    <div class="ok hide" id="hDone">✓ تم تثبيت التطبيق — تجده على الشاشة الرئيسية باسم «بوابة ولي الأمر»</div>
+    <a class="lnk" href="#" onclick="openP();return false">أو افتح البوابة الآن بدون تثبيت ←</a>
+  </div>
+  <div class="card hide" id="gA">
+    <h2>🤖 طريقة التثبيت على أندرويد</h2>
+    <div class="cr hide" id="nC">⚠️ أنت تستخدم متصفحاً غير Chrome. التثبيت يعمل من <b>Google Chrome</b> فقط. <button class="go" style="margin-top:10px" onclick="toChrome()">فتح هذا الرابط في Chrome</button></div>
+    <div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Google Chrome</b> (وليس من داخل واتساب أو متصفح سامسونج).</div></div>
+    <div class="st"><i>٢</i><div>اضغط زر <b>أندرويد</b> أعلاه.</div></div>
+    <div class="st"><i>٣</i><div>انتظر حتى يظهر زر <b>«تثبيت الآن»</b> (قد يستغرق حتى ٣٠ ثانية)، ثم اضغطه.</div></div>
+    <div class="st"><i>٤</i><div>اضغط <b>«تثبيت»</b> في نافذة Chrome. يظهر التطبيق على الشاشة الرئيسية بشعار المدرسة باسم «بوابة ولي الأمر».</div></div>
+    <div class="alt"><b>طريقة بديلة:</b> في Chrome اضغط النقاط الثلاث <span class="kbd">⋮</span> أعلى المتصفح ← <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت التطبيق»</b> ← <b>«تثبيت»</b>.</div>
+  </div>
+  <div class="foot">ثانوية مستقبل نجران التعليمية • الملفات تصل لإدارة المدرسة فقط</div>
+</div>
+
+<div id="sh" class="hide" onclick="if(event.target===this)closeSh()"><div class="in" id="shIn"></div></div>
+
+<div id="view" class="hide">
+  <div id="ld"><img src="apple-touch-icon.png" alt=""><span></span></div>
+  <iframe id="fr" title="بوابة ولي الأمر" allow="camera; clipboard-write" referrerpolicy="no-referrer"></iframe>
+</div>
+
+<script>
+(function(){
+var SRC="https://script.google.com/macros/s/AKfycbzmgIB1D2Ur0MBri37vPB4Px3fEAhrBLMkttiEKHqGV5KnHEbI0lViPopLzvt0h5CqX/exec?p=g&app=1",APK="",K="g",LABEL="بوابة ولي الأمر",SHORT="https://tinyurl.com/najranf-app-parent";
+var $=function(i){return document.getElementById(i)},ua=navigator.userAgent;
+var standalone=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+var ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var android=/android/i.test(ua);
+var inApp=/FBAN|FBAV|Instagram|Line\/|Snapchat|Twitter|WhatsApp|; wv\)|TikTok|Telegram/i.test(ua);
+var iosSafari=ios&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(ua)&&!inApp;
+var dp=null;
+window.openP=function(){$("home").classList.add("hide");$("view").classList.remove("hide");var f=$("fr");f.onload=function(){var l=$("ld");l.style.opacity=0;setTimeout(function(){l.classList.add("hide")},300)};f.src=SRC;};
+function sheet(h){$("shIn").innerHTML=h+'<button class="cls" onclick="closeSh()">حسناً</button>';$("sh").classList.remove("hide")}
+window.closeSh=function(){clearInterval(waitT);$("sh").classList.add("hide")};window.manualA=function(){manualA()};
+function copyBtn(){var u=SHORT||location.href.split("?")[0];return '<button class="cls" style="background:var(--c2);color:#fff" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+u+'\').then(function(){this.textContent=\'✓ تم نسخ الرابط\'}.bind(this))">📋 نسخ الرابط</button>'}
+function promptNow(){if(!dp)return;var d=dp;d.prompt();d.userChoice.then(function(r){dp=null;closeSh();if(r&&r.outcome==="accepted")done()}).catch(function(){})}
+window.promptNow=promptNow;var waitT=null;
+function manualA(){sheet('<h3>📲 التثبيت من قائمة Chrome</h3><div class="st"><i>١</i><div>اضغط النقاط الثلاث <span class="kbd">⋮</span> في أعلى المتصفح (يشير إليها السهم).</div></div><div class="st"><i>٢</i><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div></div><div class="st"><i>٣</i><div>اضغط <b>«تثبيت»</b> — يظهر التطبيق بشعار المدرسة باسم «'+LABEL+'».</div></div><div class="alt">إذا لم تجد «تثبيت التطبيق» فقد يكون التطبيق مثبتاً من قبل؛ ابحث عنه في الشاشة الرئيسية أو قائمة التطبيقات.</div>');var ar=document.createElement("div");ar.id="arw";ar.className="top";if(/^ar/i.test(navigator.language||"")){ar.style.right="auto";ar.style.left="14px"}ar.innerHTML="⬆";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
+var isChrome=android&&/Chrome\/\d/.test(ua)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|DuckDuckGo/i.test(ua)&&!inApp;
+function toChrome(){location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome")+";end"}
+window.toChrome=toChrome;
+window.instAndroid=function(){
+  if(dp){promptNow();return}
+  if(!android){sheet('<h3>📱 افتح هذا الرابط من جوال أندرويد</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Chrome</b> على الجوال، ثم اضغط زر <b>أندرويد</b>.</div></div>'+copyBtn());return}
+  if(!isChrome){sheet('<h3>🌐 يلزم فتح الرابط في Chrome</h3><div class="st"><i>١</i><div>التثبيت على أندرويد يعمل من متصفح <b>Google Chrome</b> فقط.</div></div><div class="st"><i>٢</i><div>اضغط الزر بالأسفل ليُفتح الرابط في Chrome، ثم اضغط زر <b>أندرويد</b> مرة أخرى.</div></div><button class="go" onclick="toChrome()">فتح في Chrome</button><div class="alt">إذا لم يُفتح: انسخ الرابط والصقه في Chrome.</div>'+copyBtn());return}
+  var t0=Date.now(),LIM=40000;
+  $("shIn").innerHTML='<h3>⏳ جارٍ تجهيز التثبيت…</h3><p style="margin:0 0 10px;color:#5f706e;font-size:14px;line-height:1.8">يحتاج Chrome ثوانيَ قليلة (حتى ٣٠ ثانية) ثم يظهر زر <b>«تثبيت الآن»</b>. ابقَ في هذه الصفحة ولا تغلقها.</p><div style="height:10px;background:#eef2f1;border-radius:6px;overflow:hidden"><i id="pgb" style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .5s"></i></div><button class="cls" onclick="manualA()">التثبيت يدوياً من قائمة Chrome</button>';$("sh").classList.remove("hide");
+  clearInterval(waitT);waitT=setInterval(function(){var p=Math.min(100,(Date.now()-t0)/LIM*100);var b=$("pgb");if(b)b.style.width=p+"%";
+    if(dp){clearInterval(waitT);readyA();return}
+    if(Date.now()-t0>LIM){clearInterval(waitT);manualA()}},400);
+};
+function readyA(){$("shIn").innerHTML='<h3>✅ جاهز للتثبيت</h3><button class="go" style="font-size:18px;padding:18px" onclick="promptNow()">⬇️ تثبيت الآن</button><p style="margin:10px 0 0;color:#5f706e;font-size:14px;text-align:center">ثم اضغط <b>«تثبيت»</b> في النافذة التي تظهر.</p><button class="cls" onclick="closeSh()">لاحقاً</button>';$("sh").classList.remove("hide")}
+window.instIos=function(){
+  if(!ios){sheet('<h3>📱 افتح هذا الرابط من الآيفون</h3><div class="st"><i>١</i><div>افتح الرابط في متصفح <b>Safari</b> على الآيفون، ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
+  if(!iosSafari){sheet('<h3>🧭 افتح الرابط في Safari</h3><div class="st"><i>١</i><div>التثبيت على الآيفون يعمل من متصفح <b>Safari</b> فقط. انسخ الرابط والصقه في Safari، أو اضغط <span class="kbd">⋯</span> واختر <b>«فتح في Safari»</b>.</div></div><div class="st"><i>٢</i><div>ثم اضغط زر <b>آيفون</b>.</div></div>'+copyBtn());return}
+  var ipad=/ipad/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  sheet('<h3>📲 التثبيت على الآيفون — ٣ خطوات</h3><div class="st"><i>١</i><div>اضغط زر المشاركة <span class="kbd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> '+(ipad?'أعلى الشاشة.':'أسفل الشاشة.')+'</div></div><div class="st"><i>٢</i><div>مرّر للأسفل واختر <b>«إضافة إلى الشاشة الرئيسية»</b> <span class="kbd">⊞</span></div></div><div class="st"><i>٣</i><div>اضغط <b>«إضافة»</b> — يظهر التطبيق بشعار المدرسة باسم «'+LABEL+'».</div></div>');
+  if(!ipad){var ar=document.createElement("div");ar.id="arw";ar.innerHTML="⬇";document.body.appendChild(ar);setTimeout(function(){ar.remove()},9000)}
+};
+function done(){$("hDone").classList.remove("hide")}
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;window.__nfReady=1;var s=$("bA").querySelector("small");if(s)s.textContent="✓ جاهز — اضغط للتثبيت"});
+addEventListener("appinstalled",done);
+var me=ios?"bI":android?"bA":"";if(me)$(me).classList.add("me");if(android||!ios){$("gA").classList.remove("hide")}if(android&&!isChrome)$("nC").classList.remove("hide");
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})}
+if(standalone)openP();
+})();
+</script>
+</body>
+</html>

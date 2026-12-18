@@ -224,6 +224,37 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 .kid{display:block;width:100%;text-align:right;border:0;border-radius:16px;padding:16px;margin-bottom:10px;font:inherit;color:#fff;cursor:pointer;background:linear-gradient(150deg,#137a70,#0b4742);box-shadow:0 8px 20px rgba(0,0,0,.1)}
 .kid b{display:block;font-size:17px}
 .kid small{opacity:.9}
+
+.rpb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.rpb button{flex:1;min-width:96px;border:1px solid var(--ln);background:#fff;color:var(--g);border-radius:10px;padding:8px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.rep{padding:14px;overflow:auto}
+.rep h2{margin:0;font-size:18px;color:var(--g);text-align:center}
+.rep .rh{text-align:center;font-size:12.5px;color:#444;line-height:1.8;margin-bottom:8px}
+.rep h3{font-size:14.5px;color:var(--g);margin:14px 0 6px;border-bottom:2px solid var(--g);padding-bottom:3px}
+.rep table{border-collapse:collapse;width:100%;font-size:11.5px;margin-bottom:6px}
+.rep th,.rep td{border:1px solid #9fb3af;padding:3px 4px;text-align:center}
+.rep th{background:#e6f0ee}
+.rep td.n{text-align:right;white-space:nowrap}
+.rep .k{font-size:11px;color:#555;margin:4px 0 10px}
+.rep .sg{display:flex;justify-content:space-around;margin-top:24px;font-size:12.5px}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff}.top,.foot,.apb,.noprint,#vLogin{display:none!important}.wrap{max-width:none!important;margin:0!important;padding:0!important}.card{box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}.rep h3{break-after:avoid}.rep table{break-inside:auto}.rep tr{break-inside:avoid}.wk-pg{break-before:page}}
+/* شاشات الكمبيوتر */
+@media(min-width:900px){
+.top{padding:28px 20px 84px}.lgs{max-width:1140px}.lg{height:90px}.hd{font-size:16px}
+.wrap{max-width:1200px;padding:0 28px}
+#vLogin,#vForm,#vReq,#vOk,#vStu,.apb{max-width:640px;margin-left:auto;margin-right:auto}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile.w,.tile.x{grid-column:span 2}.tiles .tile.w:last-child:nth-child(odd){grid-column:1/-1}
+.tile{padding:30px 14px 24px}.tile i{width:72px;height:72px;font-size:34px}.tile b{font-size:18px}
+.tw{max-height:74vh}.ce{width:70px}.ce i{font-size:14px;line-height:22px}
+.tk{font-size:14px}.tk .nm{min-width:210px;max-width:280px}
+.sh{align-items:center}.sh .pn{border-radius:20px;max-width:640px}
+#kidL{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+#myL{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:12px;align-items:start}
+.cr{display:inline-block;width:calc(50% - 6px);vertical-align:top;margin-left:6px}
+#tkL{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}#tkL .cl{margin:0}
+}
+@media(min-width:600px) and (max-width:899px){.wrap{max-width:820px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.w{grid-column:span 3}#vLogin,#vForm,#vReq,#vOk,#vStu{max-width:620px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
@@ -329,11 +360,12 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
       </div>
       <div id="tkC" class="hide">
         <div id="tkH" style="margin:6px 0"></div>
+        <div class="rpb"><button onclick="tkRep(0)">👁 معاينة السجل</button><button onclick="tkRep(1)">🖨 طباعة / PDF</button><button onclick="tkRep(2)">⬇️ تحميل Excel</button></div>
         <div class="tabs"><button id="tbW" class="on" onclick="tkTab('w')">📅 المتابعة</button><button id="tbG" onclick="tkTab('g')">🧮 الدرجات</button></div>
         <div id="tkW">
           <div class="wk"><button onclick="tkWeek(WK+1)" aria-label="الأسبوع التالي">›</button><select class="tsel" id="tkWs" onchange="tkWeek(+this.value)"></select><button onclick="tkWeek(WK-1)" aria-label="الأسبوع السابق">‹</button></div>
           <div class="dts"><div><label>من (تاريخ بداية الأسبوع)</label><input type="date" id="tkF" onchange="tkDates()"><span class="hj" id="tkFh"></span></div><div><label>إلى</label><input type="date" id="tkT" onchange="tkDates(1)"><span class="hj" id="tkTh"></span></div></div>
-          <div class="lgd2"><span>✋ المشاركة</span><span>📘 الواجب</span><span>📄 أوراق العمل</span><span>🙂 السلوك</span><span>🟡 ملاحظة</span><span>— اضغط الخانة للتعديل</span></div>
+          <div class="lgd2"><span>✋ المشاركة</span><span>📘 الواجب</span><span>📄 أوراق العمل</span><span>🙂 السلوك</span><span>🟡 ملاحظة</span><span>— اضغط الخانة للتسجيل • الخانة الفارغة لا تُحتسب للطالب</span></div>
           <div class="tw"><table class="tk" id="tkTb"></table></div>
         </div>
         <div id="tkG" class="hide"><p class="m" style="margin:4px 0 8px">درجات المشاركة والواجبات وأوراق العمل والسلوك تُحسب تلقائياً من المتابعة اليومية. أدخل باقي الدرجات وتُحفظ تلقائياً.</p><div class="tw"><table class="tk gtb" id="tkGt"></table></div></div>
@@ -341,6 +373,12 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
       </div>
       <div class="err" id="tkE2"></div>
     </div>
+  </section>
+
+  <!-- ٥ب) معاينة السجل الكامل -->
+  <section id="vRep" class="hide">
+    <div class="card noprint" style="padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="back" style="margin:0" onclick="go('vTrk')">→ رجوع</button><span style="flex:1"></span><button class="btn s" style="width:auto;padding:10px 16px" onclick="window.print()">🖨 طباعة / حفظ PDF</button><button class="btn l s" style="width:auto;padding:10px 16px" onclick="tkXls()">⬇️ تحميل Excel</button></div>
+    <div class="card rep" id="repB"></div>
   </section>
 
   <!-- ٦) متابعتي (الطالب) -->
@@ -384,12 +422,12 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 
 <script>
 var ROLE=({s:'s',g:'g'})['<?= ROLE ?>']||'t';var APP='<?= APP ?>'==='1';
-(function(){var b=document.getElementById('apb');if(APP||ROLE==='g'){b.classList.add('hide');return}var u=ROLE==='s'?'https://tinyurl.com/najranf-app-student':'https://tinyurl.com/najranf-app-teacher';document.getElementById('apI').href=u;document.getElementById('apA').href=u})();
+(function(){var b=document.getElementById('apb');if(APP){b.classList.add('hide');return}var u=ROLE==='s'?'https://tinyurl.com/najranf-app-student':ROLE==='g'?'https://tinyurl.com/najranf-app-parent':'https://tinyurl.com/najranf-app-teacher';document.getElementById('apI').href=u;document.getElementById('apA').href=u})();
 var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
 var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
  t:{ttl:'بوابة <span>المعلم</span>',doc:'بوابة المعلم',hi:'مرحباً أ. ',who:'معلم',
-    tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6']]},
+    tiles:[['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1 w'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5 x'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6 x']]},
  s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك',who:'طالب',open:1,
     tiles:[['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي','t5'],['my','📈','متابعتي ودرجاتي','متابعة المعلمين اليومية ودرجاتك في كل المواد','t8 w']]},
  g:{ttl:'بوابة <span>ولي الأمر</span>',doc:'بوابة ولي الأمر',hi:'مرحباً ',who:'ولي أمر',tiles:[]}
@@ -401,7 +439,7 @@ document.getElementById('ttl').innerHTML=CF.ttl;document.title=CF.doc;
 document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<button class="tile '+x[4]+'" onclick="openForm(\''+x[0]+'\')"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vStu','vKids','vMy'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
+function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});window.scrollTo(0,0)}
 function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null,a)})}
 function emsg(e){var m=(e&&e.message)||String(e||'');return m.replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')||'حدث خطأ، حاول مرة أخرى.'}
 function nId(s){return String(s||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/\D/g,'')}
@@ -616,14 +654,8 @@ function tkCell(sid,d){var v=((TKC.data.d||{})[sid]||{})[d]||{};
   return '<div class="ce'+(v.n?' nt':'')+'" onclick="tkEd(\''+sid+'\','+d+')">'+f('p','✋')+f('h','📘')+f('w','📄')+'<i class="'+(v.b?(v.b==='ok'?'y':'n'):'')+'">'+(v.b?BH[v.b][0]:'🙂')+'</i></div>'}
 function tkDayD(d){var f=(TKC.data.m||{}).gf;return f?hij(addD(f,d)).replace(/\s*\d{4}.*$/,'').replace(/\s*[٠-٩]{4}.*$/,''):''}
 function tkTable(){var S=TKC.students;if(!S.length){$('tkTb').innerHTML='<tr><td style="padding:16px">لا يوجد طلاب في هذه الشعبة. تواصل مع الإدارة.</td></tr>';return}
-  $('tkTb').innerHTML='<thead><tr><th class="nm">الطالب</th>'+DAYS.map(function(d,i){return '<th>'+d+'<small>'+esc(tkDayD(i))+'</small><button class="all" onclick="tkAll('+i+')">✓ الكل</button></th>'}).join('')+'</tr></thead><tbody>'+
+  $('tkTb').innerHTML='<thead><tr><th class="nm">الطالب</th>'+DAYS.map(function(d,i){return '<th>'+d+'<small>'+esc(tkDayD(i))+'</small></th>'}).join('')+'</tr></thead><tbody>'+
    S.map(function(s,k){return '<tr><td class="nm">'+(k+1)+'. '+esc(s.n)+'</td>'+DAYS.map(function(d,i){return '<td>'+tkCell(s.sid,i)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
-function tkAll(d){var S=TKC.students,B=[];TKC.data.d=TKC.data.d||{};
-  S.forEach(function(s){var cur=(TKC.data.d[s.sid]=TKC.data.d[s.sid]||{})[d]=TKC.data.d[s.sid][d]||{};var v={};
-    if(cur.p===''||cur.p==null)v.p=cur.p=1;if(cur.h===''||cur.h==null)v.h=cur.h=1;if(cur.w===''||cur.w==null)v.w=cur.w=1;if(!cur.b)v.b=cur.b='ok';
-    if(Object.keys(v).length)B.push({sid:s.sid,day:d,v:v})});
-  if(!B.length){$('tkS').textContent='كل الخانات معبأة لهذا اليوم.';return}
-  tkTable();tkPut({bulk:B})}
 var ED=null;
 function tkEd(sid,d){ED={sid:sid,d:d};tkEdR()}
 function tkEdR(){var sid=ED.sid,d=ED.d,S=TKC.students,k=S.findIndex(function(x){return x.sid===sid}),s=S[k];TKC.data.d=TKC.data.d||{};var v=((TKC.data.d[sid]=TKC.data.d[sid]||{})[d])||{};
@@ -632,7 +664,7 @@ function tkEdR(){var sid=ED.sid,d=ED.d,S=TKC.students,k=S.findIndex(function(x){
   h.innerHTML='<div class="pn"><h4>'+esc(s.n)+'</h4><small style="color:var(--mut)">'+DAYS[d]+' '+esc(tkDayD(d))+' • الأسبوع '+WK+'</small>'+
    o('p','✋ المشاركة',[[1,'مشارك'],[0,'غير مشارك',1]])+o('h','📘 الواجب',[[1,'حلّ'],[0,'لم يحل',1]])+o('w','📄 أوراق العمل',[[1,'حلّ'],[0,'لم يحل',1]])+
    o('b','🙂 السلوك',[['ok','🙂 منضبط'],['talk','💬 كثير الكلام',1],['mess','⚠️ سبب فوضى',1],['sleep','😴 نائم بالحصة',1]])+
-   '<div class="op"><b>📝 ملاحظة <small style="font-weight:400;color:var(--mut)">(اختياري — تظهر للطالب وولي أمره)</small></b><textarea id="tkN" maxlength="300" placeholder="اكتب ملاحظة إن وجدت">'+esc(v.n||'')+'</textarea></div>'+
+   '<div class="op"><b>📝 ملاحظة <small style="font-weight:400;color:var(--mut)">(اختياري — تظهر للطالب وولي أمره)</small></b><textarea id="tkN" maxlength="300" placeholder="اكتب ملاحظة إن وجدت" oninput="clearTimeout(window.__tkn);window.__tkn=setTimeout(tkNote,900)">'+esc(v.n||'')+'</textarea></div>'+
    '<div class="nv"><button class="btn l" onclick="tkEdX()">إغلاق</button>'+(k<S.length-1?'<button class="btn" onclick="tkNext()">الطالب التالي ⟵</button>':'')+'</div></div>';
   h.classList.remove('hide')}
 function tkSet(c,x){var v=TKC.data.d[ED.sid][ED.d]=TKC.data.d[ED.sid][ED.d]||{};var val=c==='b'?x:+x;if(v[c]===val)val='';v[c]=val;var p={};p[c]=val;tkNote(1);tkPut({sid:ED.sid,day:ED.d,v:p});tkEdR();tkTable()}
@@ -685,6 +717,28 @@ function gHome(n){$('gName').textContent='مرحباً '+(n||'ولي الأمر'
   $('kidL').innerHTML=GKIDS.map(function(k){return '<button class="kid" onclick="myLoad(\''+k.sid+'\')"><b>👦 '+esc(k.n)+'</b><small>'+esc(k.g)+' — شعبة '+esc(k.sec)+' • اضغط لعرض المتابعة والدرجات</small></button>'}).join('')||'<p class="m">لا يوجد أبناء مرتبطون.</p>';
   go('vKids')}
 function gOut(){STOK='';GKIDS=[];try{sessionStorage.removeItem('gtk')}catch(e){}go('vLogin')}
+
+/* ===== السجل الكامل: معاينة • طباعة • Excel ===== */
+var REP=null;
+function tkRep(m){var b=event&&event.target;var o=b?b.textContent:'';if(b){b.disabled=true;b.textContent='⏳'}
+  run('trkFull',TOK,CI).then(function(r){if(b){b.disabled=false;b.textContent=o}REP=r;if(m===2){tkXls();return}$('repB').innerHTML=repHtml(r);go('vRep');if(m===1)setTimeout(function(){window.print()},400)})
+  .catch(function(e){if(b){b.disabled=false;b.textContent=o}tkErr(emsg(e))})}
+function repV(v){if(!v)return '';var o=[];if(v.p===1)o.push('م');else if(v.p===0)o.push('غ');if(v.h===1)o.push('و✓');else if(v.h===0)o.push('و✗');if(v.w===1)o.push('ع✓');else if(v.w===0)o.push('ع✗');if(v.b)o.push(v.b==='ok'?'منضبط':BH[v.b][1]);return o.join(' ')}
+function repHtml(r,xl){var c=r.cl,S=r.students,sc=r.scheme,full=sc.reduce(function(a,x){return a+x[2]},0);
+  var h='<h2>سجل متابعة الطلاب — '+esc(c.subj)+' ('+esc(c.type)+')</h2><div class="rh">ثانوية مستقبل نجران التعليمية • المعلم: '+esc(r.teacher)+' • '+esc(c.g)+' — شعبة '+esc(c.sec)+' • الفصل الدراسي '+esc(r.cfg.term)+' • الفترة '+esc(r.cfg.period)+' • عدد الطلاب: '+S.length+'</div>';
+  h+='<h3>🧮 الدرجات</h3><table><tr><th>م</th><th>اسم الطالب</th>'+sc.map(function(x){return '<th>'+esc(x[1])+' ('+x[2]+')</th>'}).join('')+'<th>المجموع ('+full+')</th></tr>'+
+   S.map(function(s,k){var q=r.scores[s.sid]||{};return '<tr><td>'+(k+1)+'</td><td class="n">'+esc(s.n)+'</td>'+sc.map(function(x){return '<td>'+(q[x[0]]==null?'—':q[x[0]])+'</td>'}).join('')+'<td><b>'+(q.total==null?'—':q.total)+'</b></td></tr>'}).join('')+'</table>';
+  h+='<div class="k">رموز المتابعة اليومية: م = مشارك، غ = غير مشارك، و = الواجب، ع = أوراق العمل (✓ حلّ، ✗ لم يحل)، ثم السلوك. الخانة الفارغة = لم يُسجَّل.</div>';
+  var ws=Object.keys(r.weeks).map(Number).filter(function(w){return w>0}).sort(function(a,b){return a-b});
+  ws.forEach(function(w){var W=r.weeks[w]||{},m=W.m||{},D=W.d||{};if(!Object.keys(D).length)return;
+    h+='<div class="wk-pg"><h3>📅 الأسبوع '+w+(m.from?' — من '+esc(m.from)+' إلى '+esc(m.to||''):'')+'</h3><table><tr><th>م</th><th>اسم الطالب</th>'+DAYS.map(function(d,i){return '<th>'+d+(m.gf?'<br><small>'+esc(hij(addD(m.gf,i)).replace(/\s*[0-9٠-٩]{4}.*$/,''))+'</small>':'')+'</th>'}).join('')+'<th>ملاحظات</th></tr>'+
+     S.map(function(s,k){var x=D[s.sid]||{},nt=[];DAYS.forEach(function(d,i){if(x[i]&&x[i].n)nt.push(d+': '+x[i].n)});return '<tr><td>'+(k+1)+'</td><td class="n">'+esc(s.n)+'</td>'+DAYS.map(function(d,i){return '<td>'+esc(repV(x[i]))+'</td>'}).join('')+'<td style="text-align:right">'+esc(nt.join(' • '))+'</td></tr>'}).join('')+'</table></div>'});
+  if(!ws.length)h+='<p class="m">لا توجد متابعة يومية مسجلة بعد.</p>';
+  if(!xl)h+='<div class="sg"><span>معلم المادة: '+esc(r.teacher)+'</span><span>التوقيع: ..................</span><span>مدير المدرسة: عبدالله بن محمد الذويد</span></div><div class="k" style="text-align:center;margin-top:10px">طُبع في '+esc(r.at)+'</div>';
+  return h}
+function tkXls(){var r=REP;if(!r)return;var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center}th{background:#e6f0ee}h2,h3{color:#0f5e57}</style></head><body dir="rtl">'+repHtml(r,1)+'</body></html>';
+  var name='سجل متابعة '+r.cl.subj+' - '+r.cl.g+' شعبة '+r.cl.sec+'.xls';
+  try{var bl=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}catch(e){tkErr('تعذر التحميل على هذا الجهاز، استخدم الطباعة وحفظ PDF.')}}
 </script>
 </body>
 </html>
