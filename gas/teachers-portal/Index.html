@@ -238,6 +238,28 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 .rep .k{font-size:11px;color:#555;margin:4px 0 10px}
 .rep .sg{display:flex;justify-content:space-around;margin-top:24px;font-size:12.5px}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:#fff}.top,.foot,.apb,.noprint,#vLogin{display:none!important}.wrap{max-width:none!important;margin:0!important;padding:0!important}.card{box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}.rep h3{break-after:avoid}.rep table{break-inside:auto}.rep tr{break-inside:avoid}.wk-pg{break-before:page}}
+
+.lgd3{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#334;background:#f6faf9;border:1px solid var(--ln);border-radius:12px;padding:8px 10px;margin:4px 0 10px}
+.ar{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;color:#fff;margin-left:4px;vertical-align:middle}
+.ar.u{background:#16a34a}.ar.d{background:#dc2626}
+.chip.g{background:#e3f6ea;color:#166534}.chip.n{background:#fde7e4;color:#9b1c13}
+.dl2 .cs{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.dl2 em{min-width:92px;line-height:1.3}
+.tss{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.tsc{flex:1;min-width:140px;background:linear-gradient(150deg,#eef6ff,#e2efff);border:1px solid #c7dcf5;border-radius:12px;padding:8px 12px}
+.tsc small{display:block;color:#274b70;font-weight:700;font-size:12px}.tsc b{font-size:20px;color:#1e4f7a}
+.inds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.ind{border-radius:12px;padding:9px 10px;border:1px solid var(--ln);background:#fff;border-right:5px solid #9ca3af}
+.ind .it{font-size:13px;font-weight:800;color:var(--ink)}.ind .il{font-size:15px;font-weight:800;margin:2px 0}
+.ind .ib{height:7px;background:#edf2f1;border-radius:7px;overflow:hidden}.ind .ib i{display:block;height:100%;border-radius:7px}
+.ind .ic{display:flex;flex-direction:column;gap:2px;font-size:11.5px;margin-top:5px;font-weight:700}.ind .ic .u{color:#15803d}.ind .ic .d{color:#b91c1c}
+.ind.g{border-right-color:#16a34a}.ind.g .il{color:#15803d}.ind.g .ib i{background:#16a34a}
+.ind.g2{border-right-color:#0d9488}.ind.g2 .il{color:#0f766e}.ind.g2 .ib i{background:#14b8a6}
+.ind.a{border-right-color:#f59e0b}.ind.a .il{color:#b45309}.ind.a .ib i{background:#f59e0b}
+.ind.n{border-right-color:#dc2626}.ind.n .il{color:#b91c1c}.ind.n .ib i{background:#ef4444}
+.ind.z .il{color:var(--mut);font-size:13px}
+.chev2{color:var(--g);font-weight:800}
+@media(min-width:900px){.inds{grid-template-columns:repeat(4,1fr)}}
 /* شاشات الكمبيوتر */
 @media(min-width:900px){
 .top{padding:28px 20px 84px}.lgs{max-width:1140px}.lg{height:90px}.hd{font-size:16px}
@@ -402,7 +424,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div class="card" style="padding:16px 14px">
       <button class="back" onclick="myBack()">→ رجوع</button>
       <div id="myH"></div>
-      <div class="lgd2"><span>✋ المشاركة</span><span>📘 الواجبات</span><span>📄 أوراق العمل</span><span>🙂 السلوك</span><span>📝 ملاحظات المعلم</span></div>
+      <div class="lgd3"><span><b class="ar u">⬆</b> أخضر = إيجابي (مشارك، حلّ، منضبط)</span><span><b class="ar d">⬇</b> أحمر = يحتاج متابعة</span><span>📝 ملاحظة من المعلم</span><span>📊 تظهر درجات الاختبارات فقط، وباقي البنود مؤشرات</span></div>
       <div id="myL"></div>
     </div>
   </section>
@@ -695,17 +717,21 @@ function stOut(){STOK='';try{sessionStorage.removeItem('stk')}catch(e){}go('vHom
 function myBack(){if(ROLE==='g'){go(GKIDS.length>1?'vKids':'vKids');return}go('vHome')}
 function myLoad(sid){go('vMy');$('myH').innerHTML='';$('myL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';
   run('myTrack',STOK,sid).then(myR).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{sessionStorage.removeItem(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
-function chipV(c,v){if(c==='b')return v?'<span class="chip'+(v==='ok'?'':' n')+'">'+BH[v][0]+' '+BH[v][1]+'</span>':'';
-  if(v===''||v==null)return '';var L={p:['✋ مشارك','✋ غير مشارك'],h:['📘 حلّ الواجب','📘 لم يحل الواجب'],w:['📄 حلّ ورقة العمل','📄 لم يحل ورقة العمل']}[c];return '<span class="chip'+(+v?'':' n')+'">'+(+v?L[0]:L[1])+'</span>'}
+function chipV(c,v){var U='<b class="ar u">⬆</b>',D='<b class="ar d">⬇</b>';
+  if(c==='b')return v?'<span class="chip'+(v==='ok'?' g':' n')+'">'+(v==='ok'?U:D)+BH[v][0]+' '+BH[v][1]+'</span>':'';
+  if(v===''||v==null)return '';var L={p:['✋ مشارك','✋ غير مشارك'],h:['📘 حلّ الواجب','📘 لم يحل الواجب'],w:['📄 حلّ ورقة العمل','📄 لم يحل ورقة العمل']}[c];return '<span class="chip'+(+v?' g':' n')+'">'+(+v?U+L[0]:D+L[1])+'</span>'}
+function lvl(a,b){var t=a+b;if(!t)return ['لم يُسجَّل بعد','z',0];var r=a/t;return r>=.9?['ممتاز','g',r]:r>=.75?['جيد جداً','g2',r]:r>=.6?['جيد','a',r]:['يحتاج متابعة','n',r]}
+function indV(ic,t,c,pl,ng){var L=lvl(c[0],c[1]);return '<div class="ind '+L[1]+'"><div class="it">'+ic+' '+t+'</div><div class="il">'+L[0]+'</div><div class="ib"><i style="width:'+Math.round(L[2]*100)+'%"></i></div><div class="ic"><span class="u">⬆ '+pl+': '+c[0]+' مرة</span><span class="d">⬇ '+ng+': '+c[1]+' مرة</span></div></div>'}
 function myR(r){var s=r.student;$('myH').innerHTML='<div class="hi" style="margin:6px 0 8px"><div><b>'+esc(s.n)+'</b><small>'+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>';
   if(!r.subjects.length){$('myL').innerHTML='<p class="m">لم يسجّل المعلمون متابعة بعد. تابع لاحقاً.</p>';return}
-  $('myL').innerHTML=r.subjects.map(function(x,i){var sc=x.score||{},full=x.scheme.reduce(function(a,y){return a+y[2]},0);
-    var bars=x.scheme.map(function(y){var v=sc[y[0]];return '<div class="pb"><div>'+esc(y[1])+'</div><div class="tr2"><i style="width:'+(v==null?0:Math.round(100*v/y[2]))+'%"></i></div><span>'+(v==null?'—':v)+' / '+y[2]+'</span></div>'}).join('');
+  $('myL').innerHTML=r.subjects.map(function(x,i){var C=x.cnt||{p:[0,0],h:[0,0],w:[0,0],b:[0,0]};
+    var tst=(x.tests||[]).map(function(t){return '<div class="tsc"><small>'+esc(t.n)+'</small><b>'+(t.v==null?'<span style="font-size:13px;color:var(--mut)">لم تُرصد</span>':t.v+' <small>/ '+t.max+'</small>')+'</b></div>'}).join('');
+    var inds='<div class="inds">'+indV('✋','المشاركة',C.p,'مشارك','غير مشارك')+indV('📘','الواجبات',C.h,'حلّ','لم يحل')+indV('📄','أوراق العمل',C.w,'حلّ','لم يحل')+indV('🙂','السلوك',C.b,'منضبط','ملاحظة سلوكية')+'</div>';
     var ws=Object.keys(x.weeks).map(Number).sort(function(a,b){return b-a});
     var log=ws.map(function(w){var W=x.weeks[w],m=W.m||{},days=Object.keys(W.d||{}).map(Number).sort();
-      var rows=days.map(function(d){var v=W.d[d]||{};var c=chipV('p',v.p)+chipV('h',v.h)+chipV('w',v.w)+chipV('b',v.b)+(v.n?'<span class="chip w">📝 '+esc(v.n)+'</span>':'');return c?'<div class="dl2"><em>'+DAYS[d]+(m.gf?'<br><small style="font-weight:600">'+esc(hij(addD(m.gf,d)).replace(/\s*[0-9٠-٩]{4}.*$/,''))+'</small>':'')+'</em>'+c+'</div>':''}).join('');
-      return rows?'<h5>الأسبوع '+w+(m.from?' <small style="color:var(--mut);font-weight:600">('+esc(m.from)+' – '+esc(m.to||'')+')</small>':'')+'</h5>'+rows:''}).join('');
-    return '<details class="sc"'+(i===0?' open':'')+'><summary><div><b>'+esc(x.subj)+'</b><small>'+(x.teacher?'أ. '+esc(x.teacher)+' • ':'')+esc(x.type)+' • الفصل '+esc(x.term)+' • الفترة '+esc(x.period)+'</small></div><div class="tt">'+(sc.total==null?'—':sc.total)+' <small>/ '+full+'</small></div></summary><div class="bd">'+bars+(log?'<div class="wl">'+log+'</div>':'<p class="m">لا توجد متابعة يومية بعد.</p>')+'</div></details>'}).join('')}
+      var rows=days.map(function(d){var v=W.d[d]||{};var c=chipV('p',v.p)+chipV('h',v.h)+chipV('w',v.w)+chipV('b',v.b)+(v.n?'<span class="chip w">📝 ملاحظة المعلم: '+esc(v.n)+'</span>':'');return c?'<div class="dl2"><em>'+DAYS[d]+(m.gf?'<br><small style="font-weight:600">'+esc(hij(addD(m.gf,d)))+'</small>':'')+'</em><div class="cs">'+c+'</div></div>':''}).join('');
+      return rows?'<h5>📅 الأسبوع '+w+(m.from?' <small style="color:var(--mut);font-weight:600">(من '+esc(m.from)+' إلى '+esc(m.to||'')+')</small>':'')+'</h5>'+rows:''}).join('');
+    return '<details class="sc"'+(i===0?' open':'')+'><summary><div><b>'+esc(x.subj)+'</b><small>'+(x.teacher?'أ. '+esc(x.teacher)+' • ':'')+'الفصل '+esc(x.term)+' • الفترة '+esc(x.period)+'</small></div><span class="chev2">▾</span></summary><div class="bd">'+(tst?'<div class="tss">'+tst+'</div>':'')+inds+(log?'<div class="wl">'+log+'</div>':'<p class="m">لا توجد متابعة يومية بعد.</p>')+'</div></details>'}).join('')}
 /* ولي الأمر */
 function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn').textContent='';
   if(!/^[12]\d{9}$/.test(id)){$('eIn').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.';return}

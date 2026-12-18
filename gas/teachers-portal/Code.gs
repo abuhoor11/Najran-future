@@ -913,7 +913,13 @@ function myTrack(tok, sidRaw) {
   const subjects = Object.keys(by).map(k => {
     const o = by[k], scheme = TRK.SCHEME[o.type] || TRK.SCHEME['تكويني'], weeks = {};
     Object.keys(o.W).forEach(w => { if (+w < 1) return; const d = (o.W[w].d || {})[sid]; const m = o.W[w].m || {}; if (d || m.from) weeks[w] = { m: m, d: d || {} }; });
-    return { subj: o.subj, type: o.type, term: o.term, period: o.period, teacher: T[o.tid] || '', scheme: scheme, score: trkScore_(o.W, sid, scheme), weeks: weeks };
+    // لا تُرسل درجات المتابعة للطالب وولي الأمر — مؤشرات (عدد مرات الإيجاب والسلب) + درجات الاختبارات فقط
+    const cnt = { p: [0, 0], h: [0, 0], w: [0, 0], b: [0, 0] };
+    Object.keys(weeks).forEach(w => Object.keys(weeks[w].d || {}).forEach(day => { const v = weeks[w].d[day] || {};
+      ['p', 'h', 'w'].forEach(c => { if (v[c] === 1) cnt[c][0]++; else if (v[c] === 0) cnt[c][1]++; });
+      if (v.b) cnt.b[v.b === 'ok' ? 0 : 1]++; }));
+    const sc = trkScore_(o.W, sid, scheme), tests = scheme.filter(z => z[0] === 'q' || z[0] === 't').map(z => ({ n: z[1], max: z[2], v: sc[z[0]] }));
+    return { subj: o.subj, type: o.type, term: o.term, period: o.period, teacher: T[o.tid] || '', cnt: cnt, tests: tests, weeks: weeks };
   }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
   if (s.r === 'g') try { PropertiesService.getScriptProperties().setProperty('LSG_' + s.id, String(Date.now())); } catch (e) {}
   return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, subjects: subjects };
