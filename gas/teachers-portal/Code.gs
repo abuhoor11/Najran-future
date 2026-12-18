@@ -92,12 +92,12 @@ function root_() {
 
 /* ========== صفحة الويب ========== */
 function doGet(e) {
-  const r = e && e.parameter && e.parameter.p === 's' ? 's' : 't';
+  const pp = e && e.parameter && e.parameter.p, r = pp === 's' ? 's' : pp === 'g' ? 'g' : 't';
   const t = HtmlService.createTemplateFromFile('Index');
   t.ROLE = r;
   t.APP = e && e.parameter && e.parameter.app === '1' ? '1' : '';
   return t.evaluate()
-    .setTitle(role_(r).title)
+    .setTitle(r === 'g' ? 'بوابة ولي الأمر' : role_(r).title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -129,18 +129,19 @@ function findPerson_(r, id) {
   }
   return null;
 }
-function sess_(tok) {
+function sess_(tok, view) {
   const C = CacheService.getScriptCache();
   const raw = tok && C.get('s_' + tok);
   if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
   C.put('s_' + tok, raw, CFG.SESSION_MIN * 60);
   const s = JSON.parse(raw);
+  if (!view && (s.r === 'st' || s.r === 'g')) throw new Error('غير مسموح.');
   touch_(s);
   return s;
 }
 // آخر نشاط للمعلم (لعمود «آخر دخول» في الموقع)
 function touch_(s) {
-  if (!s || !s.id || s.r === 's') return;
+  if (!s || !s.id || s.r !== 't') return;
   const C = CacheService.getScriptCache(), k = 'ts_' + s.id;
   if (C.get(k)) return;
   C.put(k, '1', 60);
@@ -370,6 +371,44 @@ function doPost(e) {
     const K = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
     if (!K || q.key !== K) return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' });
     const ss = ss_(), T = ss.getSheetByName(role_('t').sheet);
+    if (q.action === 'roster') {
+      const PP = PropertiesService.getScriptProperties().getProperties();
+      return out({ ok: true, now: Date.now(), rows: roster_(true).map(x => ({ g: x.g, sec: x.sec, n: x.n, sid: x.sid, gid: x.gid, gn: x.gn, gp: x.gp ? '••••' + x.gp.slice(-4) : '', son: x.son, gon: x.gon, ls: +(PP['LST_' + x.sid] || 0), lg: +(PP['LSG_' + x.gid] || 0) })) });
+    }
+    if (q.action === 'rosterImport') {
+      const rows = Array.isArray(q.rows) ? q.rows.slice(0, 3000) : [], bad = [], clean = [];
+      rows.forEach((x, i) => {
+        const g = clean_(x[0], 40), sec = clean_(x[1], 20), n = clean_(x[2], 120).replace(/\s+/g, ' '), sid = normId_(x[3]), gid = normId_(x[4]), gn = clean_(x[5], 120).replace(/\s+/g, ' '), gp = normId_(x[6]);
+        if (!g || !sec || n.split(' ').length < 2 || !/^[12]\d{9}$/.test(sid)) { bad.push(i + 1); return; }
+        if (gid && !/^[12]\d{9}$/.test(gid)) { bad.push(i + 1); return; }
+        clean.push([g, sec, n, sid, gid, gn, gp.replace(/^966/, '0')]);
+      });
+      if (!clean.length) return out({ ok: false, error: 'لا توجد صفوف صحيحة. تأكد من ترتيب الأعمدة: الصف، الشعبة، اسم الطالب، هوية الطالب، هوية ولي الأمر، اسم ولي الأمر، جوال ولي الأمر.', bad: bad });
+      const lock = LockService.getScriptLock(); lock.waitLock(30000);
+      let add = 0, upd = 0;
+      try {
+        const sh = trkSh_(TRK.ROSTER, TRK.RHEAD, [110, 70, 220, 120, 120, 200, 120, 90, 90]);
+        sh.getRange('D:E').setNumberFormat('@'); sh.getRange('G:G').setNumberFormat('@');
+        const cur = roster_(true), at = {}; cur.forEach(x => at[x.sid] = x.r);
+        const seen = {};
+        clean.forEach(c => {
+          if (seen[c[3]]) return; seen[c[3]] = 1;
+          if (at[c[3]]) { sh.getRange(at[c[3]], 1, 1, 7).setValues([c]); upd++; }
+          else { const r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 9).setNumberFormat('@').setValues([c.concat(['نعم', 'نعم'])]); at[c[3]] = r; add++; }
+        });
+      } finally { lock.releaseLock(); }
+      roster_(true);
+      return out({ ok: true, add: add, upd: upd, bad: bad });
+    }
+    if (q.action === 'rosterActive' || q.action === 'rosterDelete') {
+      const sid = normId_(q.sid), x = roster_(true).filter(z => z.sid === sid)[0];
+      if (!x) return out({ ok: false, error: 'الطالب غير موجود، حدّث الصفحة' });
+      const sh = ss.getSheetByName(TRK.ROSTER);
+      if (q.action === 'rosterDelete') sh.deleteRow(x.r);
+      else sh.getRange(x.r, q.who === 'g' ? 9 : 8).setValue(q.on ? 'نعم' : 'لا');
+      roster_(true);
+      return out({ ok: true });
+    }
     if (q.action === 'stats') {
       const res = { ok: true };
       ['t', 's'].forEach(r => {
@@ -609,4 +648,247 @@ function sendRequest(tok, type, det) {
   } finally { lock.releaseLock(); }
   C.put(k, String(c + 1), 90000);
   return myRequests(tok);
+}
+
+/* =====================================================================
+ * سجل متابعة الطلاب — المعلم يُدخل، والطالب وولي الأمر يتابعون، والإدارة تتحكم
+ * ===================================================================== */
+const TRK = {
+  ROSTER: 'الطلاب وأولياء الأمور',
+  RHEAD: ['الصف', 'الشعبة', 'اسم الطالب', 'هوية الطالب', 'هوية ولي الأمر', 'اسم ولي الأمر', 'جوال ولي الأمر', 'الطالب مفعّل', 'ولي الأمر مفعّل'],
+  CFGS: 'إعداد متابعة المعلمين',
+  DATA: 'سجل المتابعة',
+  DHEAD: ['هوية المعلم', 'الفصل', 'الفترة', 'الصف', 'الشعبة', 'المادة', 'النوع', 'الأسبوع', 'البيانات', 'آخر تحديث'],
+  TERMS: ['الأول', 'الثاني', 'الثالث'], PERIODS: ['الأولى', 'الثانية'], TYPES: ['تكويني', 'ختامي'],
+  // توزيع الدرجات
+  SCHEME: {
+    'تكويني': [['p', 'المشاركة', 10, 1], ['w', 'أوراق العمل', 10, 1], ['h', 'الواجبات', 10, 1], ['b', 'السلوك', 10, 1], ['r', 'البحوث والمشاريع', 20, 0], ['q', 'الاختبارات القصيرة', 40, 0]],
+    'ختامي': [['p', 'المشاركة', 10, 1], ['h', 'الواجبات', 10, 1], ['w', 'أوراق العمل', 10, 1], ['b', 'السلوك', 10, 1], ['t', 'الاختبارات الفترية', 20, 0]]
+  }
+};
+function trkSh_(name, head, widths) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); head_(sh, head.length, widths || head.map(() => 120)); }
+  return sh;
+}
+function roster_(force) {
+  const C = CacheService.getScriptCache();
+  if (!force) { const c = C.get('roster'); if (c) return JSON.parse(c); }
+  const sh = trkSh_(TRK.ROSTER, TRK.RHEAD, [110, 70, 220, 120, 120, 200, 120, 90, 90]);
+  sh.getRange('D:E').setNumberFormat('@'); sh.getRange('G:G').setNumberFormat('@');
+  const n = sh.getLastRow();
+  const L = n > 1 ? sh.getRange(2, 1, n - 1, 9).getDisplayValues().map((x, i) => ({
+    r: i + 2, g: x[0].trim(), sec: x[1].trim(), n: x[2].trim(), sid: normId_(x[3]), gid: normId_(x[4]), gn: x[5].trim(), gp: normId_(x[6]),
+    son: !/^\s*لا\s*$/.test(x[7]), gon: !/^\s*لا\s*$/.test(x[8]) })).filter(x => x.sid) : [];
+  try { C.put('roster', JSON.stringify(L), 120); } catch (e) {}
+  return L;
+}
+function trkTeacher_(tok) {
+  const s = sess_(tok);
+  if (s.r !== 't') throw new Error('هذه الخدمة للمعلمين فقط.');
+  return s;
+}
+function trkCfg_(tid) {
+  const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]);
+  sh.getRange('A:A').setNumberFormat('@');
+  const n = sh.getLastRow();
+  if (n > 1) { const v = sh.getRange(2, 1, n - 1, 3).getDisplayValues(); for (let i = 0; i < v.length; i++) if (normId_(v[i][0]) === tid) { try { return { row: i + 2, cfg: JSON.parse(v[i][2]) }; } catch (e) { return { row: i + 2, cfg: null }; } } }
+  return { row: 0, cfg: null };
+}
+/** بيانات البداية: إعداد المعلم + الصفوف والشعب المسجلة */
+function trkInit(tok) {
+  const s = trkTeacher_(tok);
+  const R = roster_(), G = {};
+  R.forEach(x => { if (!x.g) return; (G[x.g] = G[x.g] || {}); G[x.g][x.sec] = (G[x.g][x.sec] || 0) + 1; });
+  const grades = Object.keys(G).sort().map(g => ({ g: g, secs: Object.keys(G[g]).sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })).map(sec => ({ sec: sec, n: G[g][sec] })) }));
+  return { ok: true, cfg: trkCfg_(s.id).cfg, grades: grades, terms: TRK.TERMS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '' };
+}
+function trkSaveCfg(tok, cfg) {
+  const s = trkTeacher_(tok);
+  cfg = cfg || {};
+  const term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
+  if (!term || !per) throw new Error('اختر الفصل الدراسي والفترة.');
+  const seen = {}, cls = [];
+  (cfg.classes || []).slice(0, 40).forEach(c => {
+    const g = clean_(c.g, 40), sec = clean_(c.sec, 20), subj = clean_(c.subj, 60).replace(/\s+/g, ' '), type = TRK.TYPES.indexOf(c.type) >= 0 ? c.type : '';
+    if (!g || !sec || !subj || !type) return;
+    const k = [g, sec, subj].join('|');
+    if (seen[k]) return; seen[k] = 1;
+    cls.push({ g: g, sec: sec, subj: subj, type: type });
+  });
+  if (!cls.length) throw new Error('أضف صفاً وشعبة ومادة واحدة على الأقل.');
+  const out = { term: term, period: per, classes: cls };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]);
+    const cur = trkCfg_(s.id), row = cur.row || sh.getLastRow() + 1;
+    sh.getRange(row, 1).setNumberFormat('@');
+    sh.getRange(row, 1, 1, 4).setValues([[s.id, s.name, JSON.stringify(out), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
+  } finally { lock.releaseLock(); }
+  return { ok: true, cfg: out };
+}
+function trkClassOf_(tid, ci) {
+  const c = trkCfg_(tid).cfg;
+  if (!c || !c.classes || !c.classes[ci]) throw new Error('هذا الصف غير موجود في إعدادك، حدّث الصفحة.');
+  return { cfg: c, cl: c.classes[ci] };
+}
+// صفوف السجل لهذا المعلم/الصف/المادة في الفصل والفترة الحاليين
+function trkRows_(sh, tid, cfg, cl) {
+  const n = sh.getLastRow(), out = {};
+  if (n < 2) return out;
+  const v = sh.getRange(2, 1, n - 1, 8).getDisplayValues();
+  for (let i = 0; i < v.length; i++) {
+    const x = v[i];
+    if (normId_(x[0]) === tid && x[1] === cfg.term && x[2] === cfg.period && x[3] === cl.g && x[4] === cl.sec && x[5] === cl.subj) out[+x[7]] = i + 2;
+  }
+  return out;
+}
+function trkStudents_(cl) {
+  return roster_().filter(x => x.g === cl.g && x.sec === cl.sec).map(x => ({ sid: x.sid, n: x.n }))
+    .sort((a, b) => a.n.localeCompare(b.n, 'ar'));
+}
+function trkScore_(weeks, sid, scheme) {
+  const cnt = {}, pos = {};
+  Object.keys(weeks).forEach(w => {
+    if (+w < 1) return;
+    const d = (weeks[w].d || {})[sid] || {};
+    Object.keys(d).forEach(day => {
+      const v = d[day] || {};
+      ['p', 'h', 'w', 'b'].forEach(c => {
+        if (v[c] == null || v[c] === '') return;
+        cnt[c] = (cnt[c] || 0) + 1;
+        if (c === 'b' ? v[c] === 'ok' : +v[c] === 1) pos[c] = (pos[c] || 0) + 1;
+      });
+    });
+  });
+  const man = ((weeks[0] || {}).d || {})[sid] || {}, res = {};
+  let tot = 0, any = false;
+  scheme.forEach(s => {
+    let val = null;
+    if (s[3]) { if (cnt[s[0]]) val = Math.round(s[2] * (pos[s[0]] || 0) / cnt[s[0]] * 10) / 10; }
+    else if (man[s[0]] !== undefined && man[s[0]] !== '') val = Math.max(0, Math.min(s[2], +man[s[0]] || 0));
+    res[s[0]] = val;
+    if (val != null) { tot += val; any = true; }
+  });
+  res.total = any ? Math.round(tot * 10) / 10 : null;
+  return res;
+}
+/** فتح صف: الطلاب + بيانات أسبوع + الدرجات */
+function trkClass(tok, ci, week) {
+  const s = trkTeacher_(tok), o = trkClassOf_(s.id, +ci);
+  week = Math.max(1, Math.min(20, +week || 1));
+  const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]);
+  const rows = trkRows_(sh, s.id, o.cfg, o.cl), W = {};
+  Object.keys(rows).forEach(w => { try { W[w] = JSON.parse(sh.getRange(rows[w], 9).getValue() || '{}'); } catch (e) { W[w] = {}; } });
+  const studs = trkStudents_(o.cl), scheme = TRK.SCHEME[o.cl.type];
+  const scores = {}; studs.forEach(x => scores[x.sid] = trkScore_(W, x.sid, scheme));
+  const weeks = {}; Object.keys(W).forEach(w => { if (+w > 0) weeks[w] = (W[w].m || {}); });
+  return { ok: true, cfg: o.cfg, cl: o.cl, ci: +ci, week: week, students: studs, data: W[week] || { m: {}, d: {} }, manual: (W[0] || {}).d || {}, scores: scores, scheme: scheme, weeks: weeks };
+}
+/** حفظ تلقائي: patch = {m:{from,to}} أو {sid,day,v:{p,h,w,b,n}} أو {sid,man:{r,q,t}} */
+function trkSave(tok, ci, week, patch) {
+  const s = trkTeacher_(tok), o = trkClassOf_(s.id, +ci);
+  week = +week; if (!(week >= 0 && week <= 20)) throw new Error('رقم الأسبوع غير صحيح.');
+  patch = patch || {};
+  const studs = {}; trkStudents_(o.cl).forEach(x => studs[x.sid] = 1);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]);
+    const rows = trkRows_(sh, s.id, o.cfg, o.cl);
+    let row = rows[week], data = { m: {}, d: {} };
+    if (row) { try { data = JSON.parse(sh.getRange(row, 9).getValue() || '{}'); } catch (e) {} data.m = data.m || {}; data.d = data.d || {}; }
+    if (patch.m) { data.m.from = clean_(patch.m.from, 20); data.m.to = clean_(patch.m.to, 20); }
+    if (patch.m) data.m.gf = /^\d{4}-\d{2}-\d{2}$/.test(patch.m.gf || '') ? patch.m.gf : '';
+    if (Array.isArray(patch.bulk) && week > 0) patch.bulk.slice(0, 200).forEach(x => {
+      const id = normId_(x.sid), day = +x.day; if (!studs[id] || !(day >= 0 && day <= 4)) return;
+      data.d[id] = data.d[id] || {}; const cur = data.d[id][day] || {}, v = x.v || {};
+      ['p', 'h', 'w'].forEach(c => { if (c in v) cur[c] = v[c] === '' || v[c] == null ? '' : (+v[c] ? 1 : 0); });
+      if ('b' in v) cur.b = ['ok', 'talk', 'mess', 'sleep'].indexOf(v.b) >= 0 ? v.b : '';
+      data.d[id][day] = cur;
+    });
+    const sid = normId_(patch.sid);
+    if (sid) {
+      if (!studs[sid]) throw new Error('الطالب ليس في هذه الشعبة.');
+      data.d[sid] = data.d[sid] || {};
+      if (patch.man && week === 0) {
+        const sc = TRK.SCHEME[o.cl.type];
+        Object.keys(patch.man).forEach(k => { const d = sc.filter(z => z[0] === k && !z[3])[0]; if (!d) return; const v = String(patch.man[k]).trim();
+          data.d[sid][k] = v === '' ? '' : Math.max(0, Math.min(d[2], Math.round((+v || 0) * 10) / 10)); });
+      } else if (patch.v && week > 0) {
+        const day = +patch.day; if (!(day >= 0 && day <= 4)) throw new Error('اليوم غير صحيح.');
+        const v = patch.v, cur = data.d[sid][day] || {};
+        ['p', 'h', 'w'].forEach(c => { if (c in v) cur[c] = v[c] === '' || v[c] == null ? '' : (+v[c] ? 1 : 0); });
+        if ('b' in v) cur.b = ['ok', 'talk', 'mess', 'sleep'].indexOf(v.b) >= 0 ? v.b : '';
+        if ('n' in v) cur.n = clean_(v.n, 300);
+        data.d[sid][day] = cur;
+      }
+    }
+    const vals = [s.id, o.cfg.term, o.cfg.period, o.cl.g, o.cl.sec, o.cl.subj, o.cl.type, week, JSON.stringify(data), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
+    if (!row) { row = sh.getLastRow() + 1; sh.getRange(row, 1).setNumberFormat('@'); }
+    sh.getRange(row, 1, 1, 10).setValues([vals]);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/* ---------- الطالب وولي الأمر: متابعة فقط ---------- */
+function stuLogin(idRaw) {
+  const id = normId_(idRaw);
+  if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
+  const C = CacheService.getScriptCache(), fails = +(C.get('sfails') || 0);
+  if (fails >= 60) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
+  const st = roster_().filter(x => x.sid === id)[0];
+  if (!st) { C.put('sfails', String(fails + 1), 600); return { ok: false, msg: 'رقم الهوية غير مسجّل لدى المدرسة. تواصل مع إدارة المدرسة.' }; }
+  if (!st.son) return { ok: false, msg: 'تم إيقاف حسابك مؤقتاً. تواصل مع إدارة المدرسة.' };
+  const tok = Utilities.getUuid();
+  C.put('s_' + tok, JSON.stringify({ id: id, name: st.n, r: 'st' }), CFG.SESSION_MIN * 60);
+  try { PropertiesService.getScriptProperties().setProperty('LST_' + id, String(Date.now())); } catch (e) {}
+  return { ok: true, token: tok, name: st.n };
+}
+function gLogin(idRaw, codeRaw) {
+  const id = normId_(idRaw), code = normId_(codeRaw);
+  if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
+  if (!/^\d{4}$/.test(code)) return { ok: false, msg: 'رمز التحقق: آخر 4 أرقام من رقم جوالك المسجّل لدى المدرسة.' };
+  const C = CacheService.getScriptCache(), fk = 'gf_' + id, fails = +(C.get(fk) || 0), all = +(C.get('gfails') || 0);
+  if (fails >= 5 || all >= 60) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 15 دقيقة.' };
+  const kids = roster_().filter(x => x.gid === id);
+  if (!kids.length || kids[0].gp.slice(-4) !== code) {
+    C.put(fk, String(fails + 1), 900); C.put('gfails', String(all + 1), 600);
+    return { ok: false, msg: 'رقم الهوية أو رمز التحقق غير صحيح. تواصل مع إدارة المدرسة إذا لم يكن رقمك مسجلاً.' };
+  }
+  if (!kids.some(k => k.gon)) return { ok: false, msg: 'تم إيقاف الحساب مؤقتاً. تواصل مع إدارة المدرسة.' };
+  const tok = Utilities.getUuid();
+  C.put('s_' + tok, JSON.stringify({ id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid) }), CFG.SESSION_MIN * 60);
+  try { PropertiesService.getScriptProperties().setProperty('LSG_' + id, String(Date.now())); } catch (e) {}
+  return { ok: true, token: tok, name: kids[0].gn, kids: kids.filter(k => k.gon).map(k => ({ sid: k.sid, n: k.n, g: k.g, sec: k.sec })) };
+}
+/** تقدّم الطالب في كل مواده (للطالب نفسه أو لولي أمره) */
+function myTrack(tok, sidRaw) {
+  const s = sess_(tok, 1);
+  let sid = '';
+  if (s.r === 'st') sid = s.id;
+  else if (s.r === 'g') { sid = normId_(sidRaw); if ((s.kids || []).indexOf(sid) < 0) throw new Error('غير مسموح.'); }
+  else throw new Error('غير مسموح.');
+  const st = roster_().filter(x => x.sid === sid)[0];
+  if (!st) throw new Error('الطالب غير مسجّل.');
+  const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow();
+  const by = {};
+  if (n > 1) {
+    const v = sh.getRange(2, 1, n - 1, 9).getValues();
+    v.forEach(x => {
+      if (String(x[3]) !== st.g || String(x[4]) !== st.sec) return;
+      const k = [normId_(x[0]), x[1], x[2], x[5], x[6]].join('|');
+      let d = {}; try { d = JSON.parse(x[8] || '{}'); } catch (e) {}
+      (by[k] = by[k] || { tid: normId_(x[0]), term: x[1], period: x[2], subj: String(x[5]), type: String(x[6]), W: {} }).W[+x[7]] = d;
+    });
+  }
+  const T = {}; const tsh = ss_().getSheetByName(role_('t').sheet);
+  if (tsh && tsh.getLastRow() > 1) tsh.getRange(2, 1, tsh.getLastRow() - 1, 2).getDisplayValues().forEach(x => T[normId_(x[1])] = x[0]);
+  const subjects = Object.keys(by).map(k => {
+    const o = by[k], scheme = TRK.SCHEME[o.type] || TRK.SCHEME['تكويني'], weeks = {};
+    Object.keys(o.W).forEach(w => { if (+w < 1) return; const d = (o.W[w].d || {})[sid]; const m = o.W[w].m || {}; if (d || m.from) weeks[w] = { m: m, d: d || {} }; });
+    return { subj: o.subj, type: o.type, term: o.term, period: o.period, teacher: T[o.tid] || '', scheme: scheme, score: trkScore_(o.W, sid, scheme), weeks: weeks };
+  }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
+  if (s.r === 'g') try { PropertiesService.getScriptProperties().setProperty('LSG_' + s.id, String(Date.now())); } catch (e) {}
+  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, subjects: subjects };
 }
