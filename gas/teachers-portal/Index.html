@@ -387,6 +387,8 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
  .sh .pn>h4,.sh .pn>small,.sh .pn>.ntd,.sh .pn>.nv{grid-column:1/-1}.sh .pn .op{margin-top:6px}
  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile.w{grid-column:span 2}.tiles .tile.w:first-child,.tiles .tile.w:last-child{grid-column:1/-1}
 }
+.pdfx *{letter-spacing:0!important}.pdfx .cov{min-height:180mm!important}.pdfx .cov h1{font-size:52px!important}.pdfx .rep table{font-size:13.5px}.pdfx .rep h2{font-size:22px}.pdfx .rep .rh{font-size:14px}.pdfx .rep h3{font-size:17px}.pdfx .wk-pg,.pdfx h3{break-before:auto}
+@media(max-width:899px){#vRep{overflow-x:auto;-webkit-overflow-scrolling:touch}#vRep #repB{width:1100px;max-width:none}#vRep .rep table{min-width:0}}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -597,7 +599,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 
   <!-- ٥ب) معاينة السجل الكامل -->
   <section id="vRep" class="hide">
-    <div class="card noprint" style="padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="back" style="margin:0" onclick="go('vTrk')">→ رجوع</button><span style="flex:1"></span><button class="btn s" style="width:auto;padding:10px 16px" onclick="if(MOB&&REP){var w=docWin();if(w)docFill(w,repHtml(REP),repTitle(REP),0)}else window.print()">🖨 طباعة / حفظ PDF</button><button class="btn l s" style="width:auto;padding:10px 16px" onclick="if(MOB&&REP){var w=docWin();if(w)docFill(w,repHtml(REP),repTitle(REP),1)}else tkXls()">⬇️ تحميل Excel</button></div>
+    <div class="card noprint" style="padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="back" style="margin:0" onclick="go('vTrk')">→ رجوع</button><span style="flex:1"></span><button class="btn s" style="width:auto;padding:10px 16px" onclick="if(MOB&&REP)pdfMake(REP);else window.print()">🖨 طباعة / حفظ PDF</button><button class="btn l s" style="width:auto;padding:10px 16px" onclick="if(MOB&&REP)xlsMob(REP);else tkXls()">⬇️ تحميل Excel</button></div>
     <div class="card rep" id="repB"></div>
   </section>
 
@@ -1079,11 +1081,10 @@ function gOut(){STOK='';GKIDS=[];try{ksDel('gtk')}catch(e){}go('vLogin')}
 var REP=null;
 var MOB=/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 function tkRep(m){var b=event&&event.target;var o=b?b.textContent:'';if(b){b.disabled=true;b.textContent='⏳'}
-  var w=MOB&&m?docWin():null;
   run('trkFull',TOK,CI).then(function(r){if(b){b.disabled=false;b.textContent=o}REP=r;
-    if(w){docFill(w,repHtml(r),repTitle(r),m===2?1:0);return}
+    if(MOB&&m===1){pdfMake(r);return}if(MOB&&m===2){xlsMob(r);return}
     if(m===2){tkXls();return}$('repB').innerHTML=repHtml(r);go('vRep');if(m===1)setTimeout(function(){window.print()},400)})
-  .catch(function(e){if(b){b.disabled=false;b.textContent=o}if(w)try{w.close()}catch(x){}tkErr(emsg(e))})}
+  .catch(function(e){if(b){b.disabled=false;b.textContent=o}tkErr(emsg(e))})}
 function repTitle(r){return 'سجل متابعة '+r.cl.subj+' - '+r.cl.g+' شعبة '+r.cl.sec}
 /* الجوال: الطباعة والتحميل في نافذة مستقلة (أفقية مثل الكمبيوتر) لأن الطباعة داخل البوابة لا تعمل على الجوال */
 function docWin(){var w=null;try{w=window.open('','_blank')}catch(e){}if(w){try{w.document.write('<!doctype html><meta charset="utf-8"><title>…</title><body style="font-family:sans-serif;direction:rtl;text-align:center;padding:40px;color:#0f5e57">⏳ جارٍ تجهيز السجل…</body>');w.document.close()}catch(e){}}return w}
@@ -1094,6 +1095,38 @@ function docFill(w,body,title,xl){var css=[].map.call(document.querySelectorAll(
    '<style>body{background:#eef3f2;margin:0}.dbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#0f5e57;padding:10px}.dbar button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;background:#fff;color:#0f5e57}.dbar small{width:100%;text-align:center;color:#dff;font-size:12px}.rep{background:#fff;margin:10px;border-radius:12px;overflow:auto}.rep table{min-width:900px}@media print{body{background:#fff}.rep{margin:0}.rep table{min-width:0}}</style></head><body>'+bar+'<div class="card rep">'+body+'</div>'+
    '<script>var XL='+JSON.stringify(xls)+',XN='+JSON.stringify(title+'.xls')+';function dlX(){try{var b=new Blob([XL],{type:"application/vnd.ms-excel"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=XN;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u)},6000)}catch(e){alert("تعذر التحميل على هذا الجهاز")}}'+(xl?'setTimeout(dlX,500);':'setTimeout(function(){window.print()},700);')+'<\/script></body></html>';
   try{w.document.open();w.document.write(h);w.document.close()}catch(e){tkErr('تعذر فتح نافذة الطباعة، اسمح بالنوافذ المنبثقة.')}}
+
+/* ===== الجوال: إنشاء ملف PDF أفقي (A4 بالعرض) داخل الجهاز ثم فتحه للطباعة أو الحفظ أو المشاركة ===== */
+var LIBS=null;
+function libLoad(){if(LIBS)return LIBS;var ld=function(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('تعذّر تحميل أداة إنشاء PDF — تحقق من الاتصال'))};document.head.appendChild(s)})};
+  LIBS=Promise.all([ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(function(e){LIBS=null;throw e});return LIBS}
+function fmShow(h){var m=$('fmM');if(!m){m=document.createElement('div');m.id='fmM';m.className='sgm';document.body.appendChild(m)}m.innerHTML='<div class="sgp" style="text-align:center">'+h+'</div>';m.classList.remove('hide')}
+function fmHide(){var m=$('fmM');if(m)m.classList.add('hide')}
+function fmReady(blob,name,kind){var u=URL.createObjectURL(blob),f=null;try{f=new File([blob],name,{type:blob.type})}catch(e){}
+  var canShare=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));window.__fmF=f;
+  fmShow('<div style="font-size:44px">✅</div><b style="font-size:18px;color:#0f5e57">'+(kind==='pdf'?'ملف PDF جاهز (أفقي)':'ملف Excel جاهز')+'</b><p class="m" style="margin:6px 0 12px">'+esc(name)+'</p>'+
+   '<a class="btn" style="display:block;text-decoration:none;margin-top:8px" href="'+u+'" target="_blank" rel="noopener">📄 فتح الملف'+(kind==='pdf'?' — للطباعة أو الحفظ':'')+'</a>'+
+   '<a class="btn l" style="display:block;text-decoration:none;margin-top:8px" href="'+u+'" download="'+esc(name)+'">⬇️ تحميل على الجهاز</a>'+
+   (canShare?'<button class="btn l" style="margin-top:8px" onclick="navigator.share({files:[window.__fmF],title:\''+esc(name).replace(/'/g,'')+'\'}).catch(function(){})">📤 مشاركة / حفظ في الملفات</button>':'')+
+   '<button class="btn l" style="margin-top:8px" onclick="fmHide()">إغلاق</button><p class="m" style="font-size:12px;margin-top:8px">للطباعة: افتح الملف ثم اختر «طباعة» أو «مشاركة ← طباعة».</p>')}
+function pdfMake(r){fmShow('<div class="spin" style="width:34px;height:34px;border-width:4px;margin:6px auto"></div><b>جارٍ إنشاء ملف PDF أفقي…</b><p class="m" id="fmP">تحميل الأدوات</p>');
+  libLoad().then(function(){var W=1123,box=document.createElement('div');box.className='pdfx';box.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;background:#fff;direction:rtl';
+    box.innerHTML='<div class="rep" style="padding:0;width:'+W+'px">'+repHtml(r)+'</div>';document.body.appendChild(box);
+    var root=box.firstChild,blocks=[];[].forEach.call(root.children,function(el){if(el.classList.contains('wk-pg')){[].forEach.call(el.children,function(c){blocks.push(c)})}else blocks.push(el)});
+    /* تجميع العنوان مع الجدول الذي يليه */
+    var groups=[],cur=null;blocks.forEach(function(el){if(/^H[1-3]$/.test(el.tagName)||el.classList.contains('rh')){if(!cur||cur.end){cur={els:[],end:false};groups.push(cur)}cur.els.push(el)}else if(el.classList.contains('wk-pg')||el.classList.contains('cov')){groups.push({els:[el],end:true});cur=null}else{if(!cur){cur={els:[],end:false};groups.push(cur)}cur.els.push(el);if(el.tagName==='TABLE')cur.end=true}});
+    var pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true}),PW=297,PH=210,M=10,UW=PW-2*M,UH=PH-2*M,y=M,first=true,i=0;
+    var nextG=function(){if(i>=groups.length){box.remove();var name=repTitle(r)+'.pdf';fmReady(pdf.output('blob'),name,'pdf');return}
+      var g=groups[i++],wrap=document.createElement('div');wrap.style.cssText='width:'+(W-40)+'px;padding:0 20px;background:#fff';g.els.forEach(function(e){wrap.appendChild(e)});root.appendChild(wrap);
+      var p=$('fmP');if(p)p.textContent='تجهيز الجزء '+i+' من '+groups.length;
+      window.html2canvas(wrap,{scale:1.7,backgroundColor:'#fff',useCORS:true,logging:false}).then(function(cv){var isCov=g.els[0].classList.contains('cov'),hmm=cv.height*UW/cv.width;
+        if(isCov){if(!first)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.86),'JPEG',M,M,UW,Math.min(hmm,UH));first=false;y=PH;wrap.remove();nextG();return}
+        if(hmm<=UH){if(y+hmm>PH-M){if(!first)pdf.addPage();y=M}else if(first){y=M}pdf.addImage(cv.toDataURL('image/jpeg',.86),'JPEG',M,y,UW,hmm);y+=hmm+3;first=false}
+        else{var pxPer=cv.width/UW,sliceH=Math.floor(UH*pxPer),o=0;while(o<cv.height){var h=Math.min(sliceH,cv.height-o),c2=document.createElement('canvas');c2.width=cv.width;c2.height=h;c2.getContext('2d').drawImage(cv,0,o,cv.width,h,0,0,cv.width,h);if(!first)pdf.addPage();pdf.addImage(c2.toDataURL('image/jpeg',.86),'JPEG',M,M,UW,h/pxPer);first=false;o+=h;y=M+h/pxPer+3}}
+        wrap.remove();setTimeout(nextG,10)}).catch(function(e){box.remove();fmShow('<b style="color:#b91c1c">تعذّر إنشاء الملف</b><p class="m">'+esc(emsg(e))+'</p><button class="btn l" onclick="fmHide()">إغلاق</button>')})};
+    nextG()}).catch(function(e){fmShow('<b style="color:#b91c1c">'+esc(emsg(e))+'</b><button class="btn l" style="margin-top:10px" onclick="fmHide()">إغلاق</button>')})}
+function xlsMob(r){var html='\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center}th{background:#e6f0ee}h2,h3{color:#0f5e57}</style></head><body dir="rtl">'+repHtml(r,1)+'</body></html>';
+  fmReady(new Blob([html],{type:'application/vnd.ms-excel'}),repTitle(r)+'.xls','xls')}
 /* حذف السجل برمز الدخول */
 function tkDelOpen(){if(!TKC){return}var c=TKC.cl;$('dlS').textContent=c.subj+' — '+c.g+' شعبة '+c.sec;$('dlC').value='';$('dlE').textContent='';var b=$('dlB');b.disabled=false;b.textContent='🗑 تأكيد الحذف';$('dlM').classList.remove('hide');setTimeout(function(){$('dlC').focus()},100)}
 function tkDel(){var c=String($('dlC').value||'').trim(),b=$('dlB');$('dlE').textContent='';if(!c){$('dlE').textContent='أدخل رمز الدخول للتأكيد.';return}
