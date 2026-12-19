@@ -139,7 +139,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g46';
+const GS_BUILD = 'g47';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -492,6 +492,23 @@ function doPost(e) {
       T.deleteRow(r);
       return out({ ok: true });
     }
+    if (q.action === 'lbInfo') {
+      const f = lbFrom_();
+      return out({ ok: true, from: f ? Utilities.formatDate(new Date(f), CFG.TZ, 'yyyy-MM-dd HH:mm') : '' });
+    }
+    if (q.action === 'lbReset') {
+      if (q.confirm !== 'تجديد') return out({ ok: false, error: 'لم يتم التأكيد' });
+      const st = trkSh_('إعدادات البوابة', ['الإعداد', 'القيمة'], [160, 500]); st.getRange(3, 1, 1, 2).setValues([['بداية احتساب مؤشر الإنجاز', Date.now()]]); st.getRange(3, 2).setNumberFormat('0');
+      CacheService.getScriptCache().remove('lb2');
+      try { resetLeaderboard(); } catch (e) {}
+      return out({ ok: true, from: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') });
+    }
+    if (q.action === 'mgrSig') {
+      const sh = trkSh_('إعدادات البوابة', ['الإعداد', 'القيمة'], [160, 500]);
+      if (sh.getRange(2, 1).getDisplayValue() !== 'توقيع مدير المدرسة') sh.getRange(2, 1).setValue('توقيع مدير المدرسة');
+      if ('sig' in q) { const sg = String(q.sig || ''); if (sg && (!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(sg) || sg.length > 48000)) return out({ ok: false, error: 'صورة التوقيع غير صالحة أو كبيرة' }); sh.getRange(2, 2).setValue(sg); }
+      return out({ ok: true, sig: String(sh.getRange(2, 2).getValue() || '') });
+    }
     if (q.action === 'qList') {
       return out({ ok: true, list: qaRows_().reverse() });
     }
@@ -749,15 +766,21 @@ function lbCompute_() {
   const by = {}; people.forEach(p => by[p.id] = p);
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP') || 'null');
   const since = snap ? snap.at : '9999';
+  // نقطة الصفر: ما رُفع قبل «تجديد المؤشرات» من الإدارة لا يُحتسب
+  const from = lbFrom_();
   const ACH = role_('t').kinds.ach, NOLB = [role_('t').kinds.lic, role_('t').kinds.tex];
-  if (nl > 1) L.getRange(2, 1, nl - 1, 4).getDisplayValues().forEach(r => {
-    const p = by[normId_(r[2])]; if (!p || NOLB.indexOf(r[3]) >= 0) return; p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++; p.k[r[3]] = (p.k[r[3]] || 0) + 1;
-  });
+  if (nl > 1) { const raw = L.getRange(2, 1, nl - 1, 1).getValues(); L.getRange(2, 1, nl - 1, 4).getDisplayValues().forEach((r, i) => {
+    const p = by[normId_(r[2])]; if (!p || NOLB.indexOf(r[3]) >= 0) return;
+    if (from) { const v = raw[i][0], ts = v instanceof Date ? v.getTime() : Date.parse(String(v).replace(' ', 'T') + ':00+03:00'); if (!(ts >= from)) return; }
+    p.c++; if (r[0] > since) p.d++; if (r[3] === ACH) p.a++; p.k[r[3]] = (p.k[r[3]] || 0) + 1;
+  }); }
   people.sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ar'));
   people.forEach((p, i) => p.r = i + 1);
   return people;
 }
 
+// نقطة الصفر لمؤشر الإنجاز (تُحفظ في «إعدادات البوابة» B3 حتى تتمكن الإدارة من تجديدها من الموقع)
+function lbFrom_() { try { const sh = ss_().getSheetByName('إعدادات البوابة'); return sh ? (+sh.getRange(3, 2).getValue() || 0) : 0; } catch (e) { return 0; } }
 // نقطة البداية لأسهم الترتيب: تُحفظ الآن ثم تتجدد يومياً مع الملخص المسائي
 function resetLeaderboard() {
   const ppl = lbCompute_(), m = {};
@@ -1095,6 +1118,19 @@ function trkSave(tok, ci, week, patch) {
     sh.getRange(row, 1, 1, 10).setValues([vals]);
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+
+/** حذف سجل الشعبة كاملاً (جميع الأسابيع) — يتطلب رمز دخول المعلم */
+function trkDelete(tok, ci, codeRaw) {
+  const s = trkTeacher_(tok), t = findPerson_('t', s.id);
+  if (!t || !t.code || normCode_(codeRaw) !== t.code) throw new Error('رمز الدخول غير صحيح.');
+  const o = trkClassOf_(s.id, +ci), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]);
+    const rows = Object.values(trkRows_(sh, s.id, o.cfg, o.cl)).sort((a, b) => b - a);
+    rows.forEach(r => sh.deleteRow(r));
+    return { ok: true, n: rows.length };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- الطالب وولي الأمر: متابعة فقط ---------- */
