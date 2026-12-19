@@ -1024,7 +1024,9 @@ function myR(r){var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOS
    '<div class="dsh">'+T.map(function(x,i){return '<button class="dt '+x[1]+'" style="animation-delay:'+(i*60)+'ms" onclick="dshGo(\''+x[0]+'\')"><i>'+x[2]+'</i><span class="dv">'+(x[4]===''?'':'<b>'+x[4]+'</b>')+'<em>'+x[3]+'</em></span><small>'+x[5]+'</small></button>'}).join('')+'</div>'+
    '<div id="bgG">'+bdg(bb)+'</div>';
   var SUBJ=!r.subjects.length?'<p class="m">لم يسجّل المعلمون متابعة بعد. تابع لاحقاً.</p>':r.subjects.map(subjCard).join('');
-  $('myL').innerHTML=hwHtml(r.hw)+attHtml(r.att)+'<details id="sbG" class="grp sbg" open><summary><span>📚 متابعة المواد <small>'+r.subjects.length+' مادة</small></span><span class="chev2">▾</span></summary><div class="gbd">'+SUBJ+'</div></details>'}
+  $('myL').innerHTML=attHtml(r.att)+hwHtml(r.hw)+'<details id="sbG" class="grp sbg"><summary><span>📚 متابعة المواد <small>'+r.subjects.length+' مادة</small></span><span class="chev2">▾</span></summary><div class="gbd">'+SUBJ+'</div></details>';
+  /* الطالب وولي الأمر: كل الأقسام مطويّة ومرتبة كترتيب الأيقونات، ولا تُفتح إلا بالضغط */
+  $('myL').querySelectorAll('details').forEach(function(d){d.open=false})}
 function fmtT(t){var p=String(t||'').split(':');if(p.length<2)return t||'—';var h=+p[0];return h+':'+p[1]}
 function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var G=ROLE==='g',ab=a.abs+a.absx,L=a.list||[];
   var al='';if(ab>a.lim.abs)al+='<div class="atw">⚠️ '+(G?'ابنكم غيابه متكرر ويلزم متابعته':'غيابك متكرر ويلزم الانتباه')+'.</div>';
