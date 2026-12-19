@@ -119,7 +119,15 @@ function normId_(x) {
     .replace(/\D/g, '');
 }
 function clean_(s, max) {
-  return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+  const v = String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+  // حماية من حقن المعادلات في Google Sheets (نص يبدأ بـ = أو + أو - أو @ يُحفظ كنص)
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+// حدّ للطلبات المتكررة (يمنع إغراق المجلدات والجداول)
+function rate_(key, max, sec) {
+  const C = CacheService.getScriptCache(), n = +(C.get('rl_' + key) || 0);
+  if (n >= max) throw new Error('عدد كبير من العمليات خلال وقت قصير، حاول لاحقاً.');
+  C.put('rl_' + key, String(n + 1), sec);
 }
 function safeName_(s) {
   return String(s).replace(/[\\\/:*?"<>|#%\n\r\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'ملف';
@@ -146,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g49';
+const GS_BUILD = 'g50';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -276,6 +284,7 @@ function myUploads(tok) {
 
 function upload(tok, meta, f) {
   const s = sess_(tok);
+  rate_('up_' + (s.id || String(tok).slice(-16)), 40, 3600); rate_('up_all', 600, 3600);
   meta = meta || {};
   const R = role_(s.r);
   const kind = R.kinds[meta.kind];
@@ -452,7 +461,9 @@ function doPost(e) {
   try {
     const q = JSON.parse(e && e.postData && e.postData.contents || '{}');
     const K = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
-    if (!K || q.key !== K) return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' });
+    const CK = CacheService.getScriptCache(), bad = +(CK.get('badkey') || 0);
+    if (bad >= 30) return out({ ok: false, error: 'محاولات كثيرة، حاول بعد 10 دقائق' });
+    if (!K || q.key !== K) { CK.put('badkey', String(bad + 1), 600); return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' }); }
     const ss = ss_(), T = ss.getSheetByName(role_('t').sheet);
     if (q.action === 'roster') {
       const PP = PropertiesService.getScriptProperties().getProperties();
@@ -915,6 +926,7 @@ function myRequests(tok) {
   return { ok: true, list: out.reverse() };
 }
 function sendRequest(tok, type, det) {
+  rate_('rq_' + String(tok).slice(-16), 20, 3600);
   const s = sess_(tok), R = role_(s.r);
   if (R.open) throw new Error('غير مسموح.');
   type = clean_(type, 30);
@@ -1237,6 +1249,7 @@ const GM_TYPES = ['عذر طبي / رسمي', 'استفسار', 'ملاحظة', 
 function gmSheet_() { const sh = trkSh_(GM_SHEET, GM_HEAD.concat(['المرفقات']), [140, 120, 180, 200, 140, 90, 420, 90, 300, 140, 300]); sh.getRange('B:B').setNumberFormat('@'); if (!sh.getRange(1, 11).getDisplayValue()) sh.getRange(1, 11).setValue('المرفقات').setFontWeight('bold'); return sh; }
 function gSend(tok, sidRaw, type, textRaw, files) {
   const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
+  rate_('gs_' + s.id, 20, 3600);
   const text = clean_(textRaw, 1000), t = GM_TYPES.indexOf(type) >= 0 ? type : 'أخرى';
   if (text.length < 5) throw new Error('اكتب نص الرسالة.');
   const att = (Array.isArray(files) ? files : []).slice(0, 5).map(x => String(x || '').trim()).filter(u => /^https:\/\/(drive|docs)\.google\.com\//.test(u)).join('\n');
@@ -1260,6 +1273,7 @@ function gMine(tok) {
 /** رفع عذر طبي أو ورقة رسمية من ولي الأمر — يُحفظ في مجلد الطالب ويظهر في سجل رفع الطلاب */
 function gUpload(tok, sidRaw, titleRaw, f) {
   const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
+  rate_('gu_' + s.id, 30, 3600);
   const sid = normId_(sidRaw); if ((s.kids || []).indexOf(sid) < 0) throw new Error('اختر الابن الذي يخصه المرفق.');
   const st = roster_().filter(x => x.sid === sid)[0]; if (!st) throw new Error('الطالب غير مسجّل.');
   const C = CacheService.getScriptCache(), k = 'gu_' + s.id, n = +(C.get(k) || 0);
@@ -1324,6 +1338,7 @@ function attOf_(sid) {
 const LV_SH = 'استئذان المعلمين', LV_HEAD = ['تاريخ الطلب', 'هوية المعلم', 'اسم المعلم', 'يوم الاستئذان', 'وقت الاستئذان', 'وقت العودة', 'سبب الاستئذان', 'تأمين الحصص', 'تأمين الإشراف والمناوبة', 'الحالة', 'رد الإدارة', 'تاريخ الرد'];
 function lvSheet_() { const sh = trkSh_(LV_SH, LV_HEAD, [130, 110, 180, 150, 80, 80, 260, 300, 240, 110, 240, 130]); sh.getRange('B:B').setNumberFormat('@'); sh.getRange('E:F').setNumberFormat('@'); return sh; }
 function sendLeave(tok, q) {
+  rate_('lv_' + String(tok).slice(-16), 20, 3600);
   const s = sess_(tok); if (s.r !== 't') throw new Error('هذه الخدمة للمعلمين فقط.');
   q = q || {};
   const tm = v => /^\d{1,2}:\d{2}$/.test(String(v || '')) ? String(v) : '';
