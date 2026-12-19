@@ -1015,7 +1015,7 @@ function myR(r){var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOS
   var T=[['atG','da','📅','الغياب',ab,ab>a.lim.abs?'⚠️ متكرر':'يوم غياب'],['atG','dl','⏰','التأخر',a.late||0,(a.late||0)>a.lim.late?'⚠️ متكرر':'مرة تأخر'],['hwG','dh','📌','الواجبات',hw,hw?(hw===1?'واجب قائم':'واجبات قائمة'):'لا يوجد قائم'],['sbG','ds','📚','المواد',ns,'مادة متابَعة'],['bgG','db','🏅',BS[0],'',BS[1]]];
   if(G)T.push(['@gm','dm','✉️','مراسلة الإدارة','','عذر • استفسار • طلب']);
   var av=esc(String(s.n||'؟').trim().charAt(0));
-  $('myH').innerHTML='<div class="shero"><div class="av">'+av+'</div><div class="sn"><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>🎓 '+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+(ROLE==='s'?'<button class="out" onclick="stOut()">خروج</button>':'')+'</div>'+
+  $('myH').innerHTML='<div class="shero"><div class="av">'+av+'</div><div class="sn"><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>🎓 '+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+'</div>'+
    '<div class="dsh">'+T.map(function(x,i){return '<button class="dt '+x[1]+'" style="animation-delay:'+(i*60)+'ms" onclick="dshGo(\''+x[0]+'\')"><i>'+x[2]+'</i><span class="dv">'+(x[4]===''?'':'<b>'+x[4]+'</b>')+'<em>'+x[3]+'</em></span><small>'+x[5]+'</small></button>'}).join('')+'</div>'+
    '<div id="bgG">'+bdg(bb)+'</div>';
   var SUBJ=!r.subjects.length?'<p class="m">لم يسجّل المعلمون متابعة بعد. تابع لاحقاً.</p>':r.subjects.map(subjCard).join('');
