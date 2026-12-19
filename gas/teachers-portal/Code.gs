@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g52';
+const GS_BUILD = 'g53';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -1214,7 +1214,7 @@ function myTrack(tok, sidRaw) {
   if (tsh && tsh.getLastRow() > 1) tsh.getRange(2, 1, tsh.getLastRow() - 1, 2).getDisplayValues().forEach(x => T[normId_(x[1])] = x[0]);
   const subjects = Object.keys(by).map(k => {
     const o = by[k], scheme = TRK.SCHEME[o.type] || TRK.SCHEME['تكويني'], weeks = {};
-    Object.keys(o.W).forEach(w => { if (+w < 1) return; const d = (o.W[w].d || {})[sid]; const m = o.W[w].m || {}; if (d || m.from) weeks[w] = { m: m, d: d || {} }; });
+    Object.keys(o.W).forEach(w => { if (+w < 1) return; const d = (o.W[w].d || {})[sid]; const m = o.W[w].m || {}; if (d && Object.keys(d).length) weeks[w] = { m: m, d: d }; });
     // يظهر للطالب وولي الأمر آخر ٣ أسابيع فقط، وما قبلها يُحذف من العرض تلقائياً
     const cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10), wn = Object.keys(weeks).map(Number).sort((a, b) => b - a);
     wn.forEach((w, i) => { const gf = (weeks[w].m || {}).gf; let end = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(gf || '')) { const t = new Date(gf + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 4); end = t.toISOString().slice(0, 10); }
@@ -1303,16 +1303,17 @@ function trkEvents_(W, sid) {
     const v = D[day] || {}; let dt = '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(m.gf || '')) { const t = new Date(m.gf + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + (+day || 0)); dt = t.toISOString().slice(0, 10); }
     else dt = W.up || '';
-    out.push({ dt: dt, p: v.p === 1, h: v.h === 1, pos: v.p === 1 || v.h === 1 || v.w === 1 || v.b === 'ok' });
+    out.push({ dt: dt, p: v.p === 1, h: v.h === 1, w: v.w === 1, pos: v.p === 1 || v.h === 1 || v.w === 1 || v.b === 'ok' });
   });
   return out;
 }
-/** مشارك 5 مرات + حل الواجب 5 مرات = وسام متميز؛ أسبوع بلا إيجابيات = تنبيه، وبعده بيوم يُفقد */
+/** وسام التميز: مجموع ما سجّله كل المعلمين — مشارك ١٠ + حل الواجب ١٠ + حل أوراق العمل ١٠ (= ٣٠)؛ أسبوع بلا إيجابيات = تنبيه، وبعده بيوم يُفقد */
+const BADGE_NEED = 10;
 function trkBadge_(ev) {
-  const p = ev.filter(e => e.p).length, h = ev.filter(e => e.h).length;
+  const N = BADGE_NEED, p = ev.filter(e => e.p).length, h = ev.filter(e => e.h).length, w = ev.filter(e => e.w).length;
   const last = ev.filter(e => e.pos && e.dt).map(e => e.dt).sort().pop() || '';
-  const res = { p: Math.min(p, 5), h: Math.min(h, 5), need: 5, last: last, st: 'none' };
-  if (p >= 5 && h >= 5) {
+  const res = { p: Math.min(p, N), h: Math.min(h, N), w: Math.min(w, N), need: N, last: last, st: 'none' };
+  if (p >= N && h >= N && w >= N) {
     const today = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd');
     const days = last ? Math.floor((new Date(today + 'T12:00:00Z') - new Date(last + 'T12:00:00Z')) / 864e5) : 0;
     res.days = days; res.st = days > 8 ? 'lost' : days > 7 ? 'warn' : 'on';
