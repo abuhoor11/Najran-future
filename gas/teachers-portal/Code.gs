@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g55';
+const GS_BUILD = 'g56';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -676,6 +676,46 @@ function doPost(e) {
       L.forEach(x => sh.getRange(x.r, 5, 1, 3).setValues([['', '', '']]));
       roster_(true);
       return out({ ok: true, n: L.length });
+    }
+    if (q.action === 'rosterEdit') {
+      // تعديل صف الطالب وولي أمره كاملاً من الإدارة
+      const osid = normId_(q.sid), x = q.row || {};
+      const g = clean_(x.g, 40), sec = clean_(x.sec, 20).replace(/^شعبة\s*/, ''), n = clean_(x.n, 120).replace(/\s+/g, ' '), sid = normId_(x.sid), gid = normId_(x.gid), gn = clean_(x.gn, 120).replace(/\s+/g, ' '), gp = normId_(x.gp).replace(/^966/, '0');
+      if (!g || !sec || n.split(' ').length < 2) return out({ ok: false, error: 'أكمل الصف والشعبة واسم الطالب (ثنائي على الأقل).' });
+      if (!/^[12]\d{9}$/.test(sid)) return out({ ok: false, error: 'هوية الطالب 10 أرقام تبدأ بـ 1 أو 2.' });
+      if (gid && !/^[12]\d{9}$/.test(gid)) return out({ ok: false, error: 'هوية ولي الأمر 10 أرقام تبدأ بـ 1 أو 2.' });
+      if (gp && !/^0?5\d{8}$/.test(gp)) return out({ ok: false, error: 'جوال ولي الأمر غير صحيح (05xxxxxxxx).' });
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const L = roster_(true), me = L.filter(z => z.sid === osid)[0];
+        if (!me) return out({ ok: false, error: 'الطالب غير موجود، حدّث الصفحة' });
+        if (sid !== osid && L.some(z => z.sid === sid)) return out({ ok: false, error: 'هوية الطالب الجديدة مسجّلة لطالب آخر.' });
+        const sh = ss.getSheetByName(TRK.ROSTER);
+        const cur = sh.getRange(me.r, 1, 1, 7).getDisplayValues()[0];
+        const phone = gp || (gid && gid === normId_(cur[4]) ? normId_(cur[6]) : '');
+        sh.getRange(me.r, 1, 1, 7).setNumberFormat('@').setValues([[g, sec, n, sid, gid, gn, phone]]);
+        // بيانات ولي الأمر (الاسم والجوال) تتوحد لكل أبنائه
+        if (gid) L.forEach(z => { if (z.r !== me.r && z.gid === gid) { if (gn) sh.getRange(z.r, 6).setValue(gn); if (gp) sh.getRange(z.r, 7).setNumberFormat('@').setValue(phone); } });
+      } finally { lock.releaseLock(); }
+      roster_(true);
+      return out({ ok: true });
+    }
+    if (q.action === 'teacherEdit') {
+      const r = +q.r, row = T && r >= 2 && r <= T.getLastRow() ? T.getRange(r, 1, 1, 2).getDisplayValues()[0] : null;
+      if (!row || normId_(row[1]) !== normId_(q.id)) return out({ ok: false, error: 'المعلم غير موجود، حدّث الصفحة' });
+      const name = clean_(q.name, 120).replace(/\s+/g, ' '), nid = normId_(q.nid), sb = clean_(q.sb, 80);
+      if (name.split(' ').length < 2) return out({ ok: false, error: 'اكتب اسم المعلم (الاسم الأول واسم الأب على الأقل).' });
+      if (!/^[12]\d{9}$/.test(nid)) return out({ ok: false, error: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' });
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const n = T.getLastRow(), ids = T.getRange(2, 2, n - 1, 1).getDisplayValues().map(x => normId_(x[0]));
+        if (ids.some((v, i) => v === nid && i + 2 !== r)) return out({ ok: false, error: 'هذا الرقم مسجّل لمعلم آخر.' });
+        T.getRange(r, 2).setNumberFormat('@');
+        T.getRange(r, 1, 1, 3).setValues([[name, nid, sb]]);
+        // تغيير الهوية يُخرج المعلم من جلساته القديمة
+        if (nid !== normId_(row[1])) { try { CacheService.getScriptCache().put('tc_' + normId_(row[1]), '#none', 21600); } catch (e) {} }
+      } finally { lock.releaseLock(); }
+      return out({ ok: true });
     }
     if (q.action === 'rosterActive' || q.action === 'rosterDelete') {
       const sid = normId_(q.sid), x = roster_(true).filter(z => z.sid === sid)[0];
