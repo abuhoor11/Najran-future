@@ -389,6 +389,11 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 }
 .pdfx *{letter-spacing:0!important}.pdfx .cov{min-height:180mm!important}.pdfx .cov h1{font-size:52px!important}.pdfx .rep table{font-size:13.5px}.pdfx .rep h2{font-size:22px}.pdfx .rep .rh{font-size:14px}.pdfx .rep h3{font-size:17px}.pdfx .wk-pg,.pdfx h3{break-before:auto}
 @media(max-width:899px){#vRep{overflow-x:auto;-webkit-overflow-scrolling:touch}#vRep #repB{width:1100px;max-width:none}#vRep .rep table{min-width:0}}
+.gstar{display:inline-block;font-size:1.05em;filter:drop-shadow(0 0 6px rgba(250,204,21,.9));animation:gst 2.6s ease-in-out infinite}
+@keyframes gst{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(-8deg)}}
+.gtag{display:block;margin-top:2px;font-weight:900;font-size:14px;letter-spacing:.3px;background:linear-gradient(90deg,#b7791f,#f6d365,#d4a017,#f6d365,#b7791f);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gsh 3s linear infinite}
+.shero .gtag{font-size:15px;background:linear-gradient(90deg,#f6d365,#fff3b0,#e3b94f,#fff3b0,#f6d365);background-size:200% auto;-webkit-background-clip:text;background-clip:text}
+@keyframes gsh{to{background-position:200% center}}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -734,7 +739,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();qaChk()}}
+function showHome(n,s,rec){var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();qaChk()}}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var NW=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}),nn=NW.length,b=$('rb');if(!b)return;
   var mx=NW.reduce(function(a,x){return x.ad>a?x.ad:a},'');
@@ -1015,7 +1020,7 @@ function myR(r){var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOS
   var T=[['atG','da','📅','الغياب',ab,ab>a.lim.abs?'⚠️ متكرر':'يوم غياب'],['atG','dl','⏰','التأخر',a.late||0,(a.late||0)>a.lim.late?'⚠️ متكرر':'مرة تأخر'],['hwG','dh','📌','الواجبات',hw,hw?(hw===1?'واجب قائم':'واجبات قائمة'):'لا يوجد قائم'],['sbG','ds','📚','المواد',ns,'مادة متابَعة'],['bgG','db','🏅',BS[0],'',BS[1]]];
   if(G)T.push(['@gm','dm','✉️','مراسلة الإدارة','','عذر • استفسار • طلب']);
   var av=esc(String(s.n||'؟').trim().charAt(0));
-  $('myH').innerHTML='<div class="shero"><div class="av">'+av+'</div><div class="sn"><b>'+esc(s.n)+(bb.st==='on'||bb.st==='warn'?' <span title="وسام متميز">🏅</span>':'')+'</b><small>🎓 '+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+'</div>'+
+  $('myH').innerHTML='<div class="shero"><div class="av">'+av+'</div><div class="sn"><b>'+esc(s.n)+(STAR(bb)?' <span class="gstar" title="طالب متميز">⭐</span>':'')+'</b>'+(STAR(bb)?'<span class="gtag">✦ طالب متميز ✦</span>':'')+'<small>🎓 '+esc(s.g)+' — شعبة '+esc(s.sec)+'</small></div>'+'</div>'+
    '<div class="dsh">'+T.map(function(x,i){return '<button class="dt '+x[1]+'" style="animation-delay:'+(i*60)+'ms" onclick="dshGo(\''+x[0]+'\')"><i>'+x[2]+'</i><span class="dv">'+(x[4]===''?'':'<b>'+x[4]+'</b>')+'<em>'+x[3]+'</em></span><small>'+x[5]+'</small></button>'}).join('')+'</div>'+
    '<div id="bgG">'+bdg(bb)+'</div>';
   var SUBJ=!r.subjects.length?'<p class="m">لم يسجّل المعلمون متابعة بعد. تابع لاحقاً.</p>':r.subjects.map(subjCard).join('');
@@ -1030,6 +1035,9 @@ function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var 
   return '<details id="atG" class="grp atg"'+(al?' open':'')+'><summary><span>📅 الغياب والتأخر <small>غياب '+ab+' • تأخر '+a.late+'</small></span><span class="chev2">▾</span></summary><div class="gbd">'+al+
    '<div class="ats"><div class="a1"><small>مجموع أيام الغياب</small><b>'+ab+'</b><small>بدون عذر '+a.abs+' • بعذر '+a.absx+'</small></div><div class="a2"><small>مجموع أيام التأخر</small><b>'+a.late+'</b></div></div>'+
    (L.length?'<ul class="atl">'+L.map(row).join('')+'</ul>':'<p class="m">لا يوجد غياب أو تأخر مسجّل. 👏</p>')+'</div></details>'}
+function STAR(b){return !!b&&(b.st==='on'||b.st==='warn')}
+/* نجمة التميز في الصفحة الأولى للطالب */
+function stStar(){if(!STOK)return;run('myTrack',STOK,'').then(function(r){if(!r||!STAR(r.badge))return;var h=$('hName');if(h&&!h.querySelector('.gstar')){h.insertAdjacentHTML('beforeend',' <span class="gstar" title="طالب متميز">⭐</span>');if(!$('hStar'))h.insertAdjacentHTML('afterend','<span class="gtag" id="hStar">✦ طالب متميز ✦</span>')}}).catch(function(){})}
 function dshGo(id){if(id==='@gm'){gmOpen();return}var el=$(id);if(!el)return;
   if(el.tagName==='DETAILS'){document.querySelectorAll('#myL>details').forEach(function(d){d.open=d===el})}
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1196,7 +1204,7 @@ function sLoginF(){var id=nId($('idIn').value);$('eIn').textContent='';
     STOK=r.token;SU={n:r.name,g:r.g,sec:r.sec,sid:id};try{ksSet('stk',JSON.stringify({t:r.token,u:SU}))}catch(e){}$('idIn').value='';sStart()})
    .catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}
 function sStart(){$('vLogin').classList.add('hide');$('stuMe').innerHTML='👤 <b>'+esc(SU.n)+'</b> • '+esc(SU.g)+(SU.sec?' — شعبة '+esc(SU.sec):'')+' • '+esc(SU.sid);$('stuMe').classList.remove('hide');
-  run('guest').then(function(r){TOK=r.token;showHome(SU.n,SU.g+(SU.sec?' — شعبة '+SU.sec:''),[]);$('bOut').classList.remove('hide')}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
+  run('guest').then(function(r){TOK=r.token;showHome(SU.n,SU.g+(SU.sec?' — شعبة '+SU.sec:''),[]);$('bOut').classList.remove('hide');stStar()}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 
 /* الاستئذان */
 var LVC=[],LVP=[],LVPL=['الساحة','البوابة','المقصف','الممرات','المصلى','الفسحة','الانصراف','أخرى'];
