@@ -35,7 +35,14 @@ const CFG = {
 const role_ = r => CFG.ROLES[r === 's' ? 's' : 't'];
 
 /* ========== الإعداد (يُشغَّل مرة واحدة من المحرر) ========== */
+/* حماية: دوال الإعداد تعمل من محرر Apps Script فقط (لا يمكن استدعاؤها من صفحات البوابة) */
+function ownerOnly_() {
+  let a = '', e = '';
+  try { a = Session.getActiveUser().getEmail(); e = Session.getEffectiveUser().getEmail(); } catch (x) {}
+  if (!a || a !== e) throw new Error('غير مسموح.');
+}
 function setup() {
+  ownerOnly_();
   const P = PropertiesService.getScriptProperties();
   let root = tryFolder_(P.getProperty('ROOT_ID'));
   if (!root) {
@@ -139,7 +146,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g47';
+const GS_BUILD = 'g48';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -375,6 +382,7 @@ const DIGEST_HOUR = 20;
 const DIGEST_TO = ''; // اتركه فارغاً ليصل إلى بريد صاحب الحساب
 
 function setupDailyDigest() {
+  ownerOnly_();
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailyDigest') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailyDigest').timeBased().everyDays(1).atHour(DIGEST_HOUR).inTimezone(CFG.TZ).create();
   const P = PropertiesService.getScriptProperties(), ss = ss_();
@@ -383,7 +391,9 @@ function setupDailyDigest() {
 }
 
 function dailyDigest() {
-  try { resetLeaderboard(); } catch (e) {}
+  // يعمل مرة واحدة كل 20 ساعة على الأكثر (يمنع استدعاءه المتكرر من خارج المؤقّت)
+  { const P0 = PropertiesService.getScriptProperties(), last = +(P0.getProperty('DG_LAST') || 0); if (Date.now() - last < 20 * 3600e3) return; P0.setProperty('DG_LAST', String(Date.now())); }
+  try { resetLeaderboard_(); } catch (e) {}
   const P = PropertiesService.getScriptProperties(), ss = ss_();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let total = 0, body = '';
@@ -429,6 +439,7 @@ function dailyDigest() {
 /* ========== واجهة إدارة للموقع (محمية بمفتاح) ========== */
 // شغّل showAdminKey مرة واحدة من المحرر لإظهار المفتاح، ثم ضعه في إعدادات البوابة داخل موقع المدرسة
 function showAdminKey() {
+  ownerOnly_();
   const P = PropertiesService.getScriptProperties();
   let k = P.getProperty('ADMIN_KEY');
   if (!k) { k = Utilities.getUuid().replace(/-/g, ''); P.setProperty('ADMIN_KEY', k); }
@@ -500,7 +511,7 @@ function doPost(e) {
       if (q.confirm !== 'تجديد') return out({ ok: false, error: 'لم يتم التأكيد' });
       const st = trkSh_('إعدادات البوابة', ['الإعداد', 'القيمة'], [160, 500]); st.getRange(3, 1, 1, 2).setValues([['بداية احتساب مؤشر الإنجاز', Date.now()]]); st.getRange(3, 2).setNumberFormat('0');
       CacheService.getScriptCache().remove('lb2');
-      try { resetLeaderboard(); } catch (e) {}
+      try { resetLeaderboard_(); } catch (e) {}
       return out({ ok: true, from: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') });
     }
     if (q.action === 'mgrSig') {
@@ -782,7 +793,7 @@ function lbCompute_() {
 // نقطة الصفر لمؤشر الإنجاز (تُحفظ في «إعدادات البوابة» B3 حتى تتمكن الإدارة من تجديدها من الموقع)
 function lbFrom_() { try { const sh = ss_().getSheetByName('إعدادات البوابة'); return sh ? (+sh.getRange(3, 2).getValue() || 0) : 0; } catch (e) { return 0; } }
 // نقطة البداية لأسهم الترتيب: تُحفظ الآن ثم تتجدد يومياً مع الملخص المسائي
-function resetLeaderboard() {
+function resetLeaderboard_() {
   const ppl = lbCompute_(), m = {};
   ppl.forEach(p => m[p.id] = p.r);
   PropertiesService.getScriptProperties().setProperty('LB_SNAP', JSON.stringify({ at: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), r: m }));
@@ -793,7 +804,7 @@ function resetLeaderboard() {
 function leaderboard() {
   const C = CacheService.getScriptCache(), hit = C.get('lb2');
   if (hit) return JSON.parse(hit);
-  if (!PropertiesService.getScriptProperties().getProperty('LB_SNAP')) resetLeaderboard();
+  if (!PropertiesService.getScriptProperties().getProperty('LB_SNAP')) resetLeaderboard_();
   const snap = JSON.parse(PropertiesService.getScriptProperties().getProperty('LB_SNAP'));
   // المؤشر: يكتمل عند 100 ملف، ولا يصل لنهايته إلا بعد رفع ملف الإنجاز
   const LB_FULL = 100, LB_CAP = 90;

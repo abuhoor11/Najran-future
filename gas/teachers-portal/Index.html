@@ -368,6 +368,25 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 @media(max-width:599px){.tw{max-height:none}.tk .nm{min-width:96px;max-width:118px;font-size:12px}}
 .rpb .rdel{color:#b91c1c!important;border-color:#fecaca!important;background:#fff5f5!important;display:flex;flex-direction:column;align-items:center;line-height:1.3}.rpb .rdel small{font-size:10.5px;font-weight:500;color:#9a3412}
 @media(max-width:599px){#vRep .rep{overflow-x:auto}#vRep .rep table{min-width:760px}}
+.ntd>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.ntd>summary::-webkit-details-marker{display:none}.ntd>summary small{order:3;width:100%;font-weight:400;color:var(--mut);font-size:12px}
+.ntd>summary:after{order:2;content:'▾';margin-inline-start:auto;color:var(--g);transition:transform .2s}.ntd[open]>summary:after{transform:rotate(180deg)}
+.ntc{font-size:11.5px;font-weight:800;border-radius:20px;padding:2px 10px;background:#eef2f1;color:#5f706e}.ntc.on{background:#137a70;color:#fff}
+.ntsel{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}.ntsel span{font-size:12px;background:#e6f4f1;color:#0f5e57;border-radius:10px;padding:3px 9px}
+.ntg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;margin-top:8px}.ntg>summary::-webkit-details-marker{display:none}.ntg .ntt{margin-bottom:0}
+.ntar{font-style:normal;color:var(--mut);transition:transform .2s}.ntg[open] .ntar{transform:rotate(180deg)}.ntg .nts{margin-top:6px}
+/* الجوال بالعرض (أفقي): واجهة مضغوطة وسجل المتابعة بعرض الشاشة */
+.rtip{display:none}
+@media(max-width:599px) and (orientation:portrait){.rtip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#0f5e57;background:#e9f6f3;border:1px dashed #9fd0c6;border-radius:12px;padding:7px 10px;margin:0 0 8px}.rtip i{font-style:normal;font-size:18px;display:inline-block;animation:rtr 2.4s ease-in-out infinite}}
+@keyframes rtr{0%,60%,100%{transform:rotate(0)}30%{transform:rotate(-90deg)}}
+@media(orientation:landscape) and (max-height:540px){
+ .top{padding:10px 10px 38px}.top .lg{height:42px}.top .hd{font-size:11px;line-height:1.55}.top h1,.top .tt{font-size:18px;margin:2px 0 0}
+ .wrap{max-width:none!important;padding-left:10px;padding-right:10px}
+ .tw{max-height:none}.tk{font-size:13px}.tk .nm{min-width:150px;max-width:210px}.ce{width:66px}
+ .rpb button{min-width:0;padding:7px 6px}
+ .sh{align-items:center}.sh .pn{max-width:900px;width:96%;border-radius:16px;max-height:94vh;padding:10px 16px 14px;display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}
+ .sh .pn>h4,.sh .pn>small,.sh .pn>.ntd,.sh .pn>.nv{grid-column:1/-1}.sh .pn .op{margin-top:6px}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile.w{grid-column:span 2}.tiles .tile.w:first-child,.tiles .tile.w:last-child{grid-column:1/-1}
+}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -525,6 +544,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
           <div class="wk"><button onclick="tkWeek(WK+1)" aria-label="الأسبوع التالي">›</button><select class="tsel" id="tkWs" onchange="tkWeek(+this.value)"></select><button onclick="tkWeek(WK-1)" aria-label="الأسبوع السابق">‹</button></div>
           <div class="dts"><div><label>من (تاريخ بداية الأسبوع)</label><input type="date" id="tkF" onchange="tkDates()"><span class="hj" id="tkFh"></span></div><div><label>إلى</label><input type="date" id="tkT" onchange="tkDates(1)"><span class="hj" id="tkTh"></span></div></div>
           <div class="lgd2"><span>✋ المشاركة</span><span>📘 الواجب</span><span>📄 أوراق العمل</span><span>🙂 السلوك</span><span>🟡 ملاحظة</span><span>— اضغط الخانة للتسجيل • الخانة الفارغة لا تُحتسب للطالب</span></div>
+          <div class="rtip"><i>📱</i> أدر الجوال للعرض الأفقي لترى أيام الأسبوع كاملة بجانب أسماء الطلاب.</div>
           <div class="tkq"><input id="tkQ" type="search" placeholder="🔍 ابحث عن طالب بالاسم لتسجّل له بسرعة…" oninput="tkFilter()" autocomplete="off"><span id="tkQn"></span></div>
           <div class="tw"><table class="tk" id="tkTb"></table></div>
         </div>
@@ -940,9 +960,13 @@ function tkNote(){}
 var NOTES=[['🌟 إيجابية',['الطالب متميز في المشاركة الصفية ويستحق الإشادة','الطالب ملتزم بحل واجباته في وقتها','الطالب منضبط ومهذب في تعامله داخل الصف','الطالب أظهر تحسناً ملحوظاً في مستواه','الطالب متعاون مع زملائه ويساعدهم','الطالب مبدع ويطرح أفكاراً مميزة','الطالب متفوق في التقويم اليوم','الطالب حريص على إحضار كتبه وأدواته','الطالب منظم في دفتره وأعماله','الطالب قدوة لزملائه في السلوك والجدية']],
  ['📌 تحتاج متابعة',['الطالب يحتاج إلى مزيد من التركيز أثناء الشرح','الطالب بحاجة إلى متابعة حل الواجبات في المنزل','الطالب يحتاج إلى تشجيع لزيادة مشاركته','الطالب لم يُحضر كتابه أو أدواته اليوم','الطالب يحتاج إلى مراجعة الدرس السابق','الطالب يحتاج إلى الالتزام بالهدوء داخل الصف','الطالب تأخر عن بداية الحصة','الطالب يحتاج إلى الاهتمام بتنظيم دفتره','الطالب يحتاج إلى خطة علاجية لتحسين مستواه','الطالب نأمل متابعته من ولي أمره في المذاكرة']]];
 function tkNoteL(n){return String(n||'').split(' • ').map(function(x){return x.trim()}).filter(Boolean)}
-function tkNoteH(n){var sel=tkNoteL(n);return '<div class="op"><b>📝 ملاحظة <small style="font-weight:400;color:var(--mut)">(اختر ملاحظة أو أكثر — حتى ٣ — تظهر للطالب وولي أمره)</small></b>'+
-  NOTES.map(function(g,gi){return '<div class="ntg"><span class="ntt'+(gi?' nf':'')+'">'+g[0]+'</span><div class="nts">'+g[1].map(function(x,i){var on=sel.indexOf(x)>=0;return '<button type="button" class="nt'+(gi?' nf':'')+(on?' on':'')+'" onclick="tkNoteT('+gi+','+i+')">'+(on?'✓ ':'')+esc(x)+'</button>'}).join('')+'</div></div>'}).join('')+
-  (sel.some(function(x){return !NOTES.some(function(g){return g[1].indexOf(x)>=0})})?'<div class="nto">ملاحظة سابقة: '+esc(n)+' <button type="button" onclick="tkNoteSet(\'\')">✕ مسح</button></div>':'')+'</div>'}
+var NTO={};
+function tkNoteH(n){var sel=tkNoteL(n),cnt=sel.length,old=sel.some(function(x){return !NOTES.some(function(g){return g[1].indexOf(x)>=0})});
+  return '<details class="op ntd"'+(NTO.all?' open':'')+' ontoggle="NTO.all=this.open"><summary><b>📝 ملاحظة</b><span class="ntc'+(cnt?' on':'')+'">'+(cnt?cnt+' مختارة':'اختياري')+'</span><small>اضغط لعرض الملاحظات — حتى ٣ — تظهر للطالب وولي أمره</small></summary>'+
+  (cnt?'<div class="ntsel">'+sel.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+
+  NOTES.map(function(g,gi){var on=g[1].filter(function(x){return sel.indexOf(x)>=0}).length,op=NTO[gi]!=null?NTO[gi]:!!on;
+   return '<details class="ntg"'+(op?' open':'')+' ontoggle="NTO['+gi+']=this.open"><summary><span class="ntt'+(gi?' nf':'')+'">'+g[0]+(on?' ('+on+')':'')+'</span><i class="ntar">▾</i></summary><div class="nts">'+g[1].map(function(x,i){var o=sel.indexOf(x)>=0;return '<button type="button" class="nt'+(gi?' nf':'')+(o?' on':'')+'" onclick="tkNoteT('+gi+','+i+')">'+(o?'✓ ':'')+esc(x)+'</button>'}).join('')+'</div></details>'}).join('')+
+  (old?'<div class="nto">ملاحظة سابقة: '+esc(n)+' <button type="button" onclick="tkNoteSet(\'\')">✕ مسح</button></div>':'')+'</details>'}
 function tkNoteT(gi,i){var v=TKC.data.d[ED.sid][ED.d]=TKC.data.d[ED.sid][ED.d]||{},x=NOTES[gi][1][i],L=tkNoteL(v.n).filter(function(y){return NOTES.some(function(g){return g[1].indexOf(y)>=0})}),k=L.indexOf(x);
   if(k>=0)L.splice(k,1);else{if(L.length>=3){alert('يمكن اختيار ٣ ملاحظات كحد أقصى لليوم الواحد.');return}L.push(x)}tkNoteSet(L.join(' • '))}
 function tkNoteSet(n){var v=TKC.data.d[ED.sid][ED.d]=TKC.data.d[ED.sid][ED.d]||{};v.n=n;tkPut({sid:ED.sid,day:ED.d,v:{n:n}});tkEdR();tkTable()}
