@@ -425,14 +425,14 @@ html.dk h2,html.dk h3,html.dk .hi b,html.dk .rep h2,html.dk .rep h3{color:var(--
 html.dk .rep h3{color:#7fd3c8;border-color:#2f7d74}
 html.dk .out{color:var(--mut)}
 html.dk .chip,html.dk .tag,html.dk .bdg,html.dk .ats .a1,html.dk .ats .a2,html.dk .atl li,html.dk .rql .st{filter:brightness(.88) saturate(1.1)}
-html.dk .sgm{background:rgba(0,0,0,.7)}html.dk .keep{background:#1f2625!important;color:#cfe9e4!important;border-color:#2f6b63!important}html.dk .keep b{color:#8fe3d6}html.dk .apb,html.dk .apb *{color:var(--ink)}html.dk .apb a{background:#262626!important;border-color:#3d3d3d!important}html.dk .apb a.ios{background:#000!important}
+html.dk .sgm{background:rgba(0,0,0,.7)}html.dk .keep{background:#1f2625!important;color:#cfe9e4!important;border-color:#2f6b63!important}html.dk .keep b{color:#8fe3d6}html.dk .apb,html.dk .apb *{color:var(--ink)}html.dk .apb a{background:#262626!important;border-color:#3d3d3d!important}html.dk .apb a.ios{background:#000!important}html.dk .apb a{color:#f1f1f1!important}html.dk .bdg{background:#232323!important;border-color:#3d3d3d!important}html.dk .bdg b{color:#e9d48a}html.dk .bdg small{color:var(--mut)}html.dk .bdg .bb{background:#333!important}html.dk .lgd3{background:#1e1e1e!important}
 html.dk .cov{filter:none}
 html.dk #sgC{background:#fff!important}
 html.dk .foot,html.dk .foot *{color:var(--mut)}
 }
 @media screen{html.dk label,html.dk p.m,html.dk small,html.dk .m{color:var(--mut)}html.dk label{color:#e6e6e6}html.dk .err{color:#fca5a5}
 html.dk [style*="color:#1d2b2a"],html.dk [style*="color:#1f2937"],html.dk [style*="color:#111"],html.dk [style*="color:#0b4742"],html.dk [style*="color:#843c1d"],html.dk [style*="color:#5b3f8c"]{color:#e0e0e0!important}
-html.dk .rep td,html.dk .tk td{color:var(--ink)}html.dk .tile small,html.dk .tile b,html.dk .btn,html.dk .btn small,html.dk .tabs button.on small{color:#fff}html.dk .tile small{opacity:.92}html.dk a{color:#6ed6c8}}
+html.dk .rep td,html.dk .tk td{color:var(--ink)}html.dk .dt small,html.dk .dt b,html.dk .kid small,html.dk .kid b,html.dk .shero small,html.dk .shero b,html.dk .hero small,html.dk .tile small,html.dk .tile b,html.dk .btn,html.dk .btn small,html.dk .tabs button.on small{color:#fff}html.dk .tile small{opacity:.92}html.dk a{color:#6ed6c8}}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -498,7 +498,7 @@ html.dk .rep td,html.dk .tk td{color:var(--ink)}html.dk .tile small,html.dk .til
   <!-- ٢) الرئيسية -->
   <section id="vHome" class="hide">
     <div class="card">
-      <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><div style="display:flex;gap:6px;align-items:center"><button class="thb hide" id="thB" onclick="thOpen(event)" title="المظهر">🌓</button><button class="out" id="bOut" onclick="logout()">خروج</button></div></div>
+      <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><div style="display:flex;gap:6px;align-items:center"><button class="thb" id="thB" onclick="thOpen(event)" title="المظهر">🌓</button><button class="out" id="bOut" onclick="logout()">خروج</button></div></div>
     </div>
     <div id="nb" class="nb hide" onclick="openNotes()"></div>
     <div id="qb" class="nb hide qbn" onclick="qaOpen()"></div>
@@ -659,7 +659,7 @@ html.dk .rep td,html.dk .tk td{color:var(--ink)}html.dk .tile small,html.dk .til
 
   <!-- ٧) أبناء ولي الأمر -->
   <section id="vKids" class="hide">
-    <div class="card"><div class="hi"><div><b id="gName"></b><small>اختر الابن لعرض متابعته</small></div><button class="out" onclick="gOut()">خروج</button></div></div>
+    <div class="card"><div class="hi"><div><b id="gName"></b><small>اختر الابن لعرض متابعته</small></div><div style="display:flex;gap:6px;align-items:center"><button class="thb" onclick="thOpen(event)" title="المظهر">☀️<b>تلقائي</b></button><button class="out" onclick="gOut()">خروج</button></div></div></div>
     <div id="gmB" class="nb nb2 hide" onclick="this.classList.add('hide');gmOpen(1)"></div>
     <div id="kidL"></div>
   </section>
@@ -731,10 +731,10 @@ var ROLE=({s:'s',g:'g'})['<?= ROLE ?>']||'t';var APP='<?= APP ?>'==='1';
 var KS_TOP=(function(){try{return window.top!==window.self}catch(e){return true}})();
 function ksPost(m){if(!KS_TOP)return;try{window.top.postMessage(m,'*')}catch(e){}}
 
-/* المظهر: تلقائي (فاتح أبيض) / داكن (أسود خفيف) — زر واحد بجانب الاسم للمعلم */
+/* المظهر: تلقائي (فاتح أبيض) / داكن (أسود خفيف) — زر واحد بجانب الاسم في البوابات الثلاث */
 var THV=null;
 function thGet(){if(THV)return THV;var v='a';try{v=localStorage.getItem('th')||'a'}catch(e){}return v==='d'?'d':'a'}
-function thApply(){var d=ROLE==='t'&&thGet()==='d';document.documentElement.classList.toggle('dk',d);var b=$('thB');if(b){b.innerHTML=d?'🌙<b>داكن</b>':'☀️<b>تلقائي</b>';b.title='اضغط للتبديل إلى '+(d?'الوضع التلقائي (فاتح)':'الوضع الداكن');b.classList.toggle('hide',ROLE!=='t')}}
+function thApply(){var d=thGet()==='d';document.documentElement.classList.toggle('dk',d);[].forEach.call(document.querySelectorAll('.thb'),function(b){b.innerHTML=d?'🌙<b>داكن</b>':'☀️<b>تلقائي</b>';b.title='اضغط للتبديل إلى '+(d?'الوضع التلقائي (فاتح)':'الوضع الداكن');b.classList.remove('hide')})}
 function thOpen(ev){if(ev)ev.stopPropagation();THV=thGet()==='d'?'a':'d';try{localStorage.setItem('th',THV)}catch(e){}try{ksSet('th',THV)}catch(e){}thApply()}
 try{thApply()}catch(e){}
 function ksSet(k,v){try{localStorage.setItem(k,v)}catch(e){}ksPost({najran:'kvset',k:k,v:v})}
