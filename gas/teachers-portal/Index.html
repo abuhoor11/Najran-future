@@ -395,6 +395,40 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 .gtag{display:block;margin-top:2px;font-weight:900;font-size:14px;letter-spacing:.3px;background:linear-gradient(90deg,#b7791f,#f6d365,#d4a017,#f6d365,#b7791f);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gsh 3s linear infinite}
 .shero .gtag{font-size:15px;background:linear-gradient(90deg,#f6d365,#fff3b0,#e3b94f,#fff3b0,#f6d365);background-size:200% auto;-webkit-background-clip:text;background-clip:text}
 @keyframes gsh{to{background-position:200% center}}
+.dlst{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px;border:1.5px solid var(--ln);border-radius:12px}
+.dlst>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.dlst>div{flex:1;font-weight:700;font-size:14px}.dlbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dlbt .btn{margin-top:8px;font-size:14px;padding:10px}
+@media print{#dlM,#thM{display:none!important}}
+.dlck{display:flex!important;gap:8px;align-items:center;margin:0!important;font-size:14px;cursor:pointer}.dlck input{width:20px;height:20px;flex:none}
+/* ===== الوضع الداكن (بوابة المعلم) ===== */
+.thb{background:rgba(15,94,87,.08);border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.thm{position:absolute;z-index:50;background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:150px}
+.thm button{display:block;width:100%;text-align:right;border:0;background:none;font:inherit;font-size:14px;font-weight:700;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.thm button.on{background:rgba(19,122,112,.15);color:var(--g2)}
+@media screen{
+html.dk{color-scheme:dark;--g:#14796f;--g2:#3fb7a9;--bg:#0d1413;--ink:#e4ecea;--mut:#9db1ae;--ln:#2c3b39;--red:#f87171}
+html.dk,html.dk body{background:var(--bg);color:var(--ink)}
+html.dk .card,html.dk .sgp,html.dk .sh .pn,html.dk .rep,html.dk .thm{background:#16201f!important;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+html.dk :is(.apb,.atw,.bar,.btn.l,.ce,.cl,.cr,.cr select,.cr input,.tsel,.dh,.drop,.dts input,.files li,.files .ic,.gr button,.grp,.hwl li,.ind,.kd,.lday,.lday .nt,.lgd3,.lock,.lr .sb,.lr .tr,.lvo,.lvr select,.lvr input,.nb,.nt,.ntc,.nto,.ntsel span,.ntt,.qa,.qbn,.qsgw,.qtx,.rec .mv button,.rec .nt,.rec .ra button,.recd summary b,.rpb button,.rq button,.rql .rp,.rtip,.sc,.seg button,.tabs button,.tk .nm,.tk th,.tk td,.wc,.wk button,.pb .tr2,.cl .ty,.recd .chev,.ok .c,.dbar button,input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],select,textarea){background-color:#1d2928!important;color:var(--ink);border-color:var(--ln)!important}
+html.dk :is(input,textarea,select):focus{background:#23312f!important}
+html.dk .tk thead th{background:#203533!important;color:#7fd3c8}
+html.dk .tk tr.hit td,html.dk .tk tr.hit td.nm{background:#24403c!important}
+html.dk .rep th{background:#203533!important}html.dk .rep th,html.dk .rep td{border-color:#35504c}
+html.dk .btn.l,html.dk .rpb button,html.dk .tabs button,html.dk .seg button{color:#8fdcd1!important}
+html.dk .tabs button.on,html.dk .seg button.on,html.dk .rq button.on,html.dk .gr button.on,html.dk .wk button.on{background:var(--g)!important;color:#fff!important}
+html.dk .rpb .rdel{background:#3a1d1d!important;color:#fca5a5!important;border-color:#7f1d1d!important}
+html.dk [style*="background:#f"],html.dk [style*="background:#e"],html.dk [style*="background: #f"],html.dk [style*="background:#fff"]{background:#1d2928!important}
+html.dk [style*="color:#0f5e57"],html.dk [style*="color:#137a70"],html.dk [style*="color:var(--g)"]{color:#7fd3c8!important}
+html.dk [style*="color:#555"],html.dk [style*="color:#444"],html.dk [style*="color:#334"],html.dk [style*="color:#666"]{color:var(--mut)!important}
+html.dk h2,html.dk h3,html.dk .hi b,html.dk .rep h2,html.dk .rep h3{color:var(--ink)}
+html.dk .rep h3{color:#7fd3c8;border-color:#2f7d74}
+html.dk .out{color:var(--mut)}
+html.dk .chip,html.dk .tag,html.dk .bdg,html.dk .ats .a1,html.dk .ats .a2,html.dk .atl li,html.dk .rql .st{filter:brightness(.88) saturate(1.1)}
+html.dk .sgm{background:rgba(0,0,0,.7)}html.dk .keep{background:#14302c!important;color:#cfe9e4!important;border-color:#2f6b63!important}html.dk .keep b{color:#8fe3d6}html.dk .apb,html.dk .apb *{color:var(--ink)}
+html.dk .cov{filter:none}
+html.dk #sgC{background:#fff!important}
+html.dk .foot,html.dk .foot *{color:var(--mut)}
+}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -460,7 +494,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
   <!-- ٢) الرئيسية -->
   <section id="vHome" class="hide">
     <div class="card">
-      <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><button class="out" id="bOut" onclick="logout()">خروج</button></div>
+      <div class="hi"><div><b id="hName"></b><small id="hSub"></small></div><div style="display:flex;gap:6px;align-items:center"><button class="thb hide" id="thB" onclick="thOpen(event)" title="المظهر">🌓</button><button class="out" id="bOut" onclick="logout()">خروج</button></div></div>
     </div>
     <div id="nb" class="nb hide" onclick="openNotes()"></div>
     <div id="qb" class="nb hide qbn" onclick="qaOpen()"></div>
@@ -546,7 +580,7 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
       </div>
       <div id="tkC" class="hide">
         <div id="tkH" style="margin:6px 0"></div>
-        <div class="rpb"><button onclick="tkRep(0)">👁 معاينة السجل</button><button onclick="tkRep(1)">🖨 طباعة / PDF</button><button onclick="tkRep(2)">⬇️ تحميل Excel</button><button class="rdel" onclick="tkDelOpen()">🗑 حذف السجل<small>(عند الانتهاء من الفصل الدراسي بأسبوعين على الأقل)</small></button></div>
+        <div class="rpb"><button onclick="tkRep(0)">👁 معاينة السجل</button><button onclick="tkRep(1)">🖨 طباعة / PDF</button><button onclick="tkRep(2)">⬇️ تحميل Excel</button><button class="rdel" onclick="tkDelOpen()">🗑 حذف السجل<small>(يلزم تحميل أو طباعة السجل قبل الحذف)</small></button></div>
         <div class="tabs"><button id="tbW" class="on" onclick="tkTab('w')">📅 المتابعة</button><button id="tbG" onclick="tkTab('g')">🧮 الدرجات</button></div>
         <div id="tkW">
           <div class="wk"><button onclick="tkWeek(WK+1)" aria-label="الأسبوع التالي">›</button><select class="tsel" id="tkWs" onchange="tkWeek(+this.value)"></select><button onclick="tkWeek(WK-1)" aria-label="الأسبوع السابق">‹</button></div>
@@ -634,8 +668,11 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
     <div id="qaL"><p class="m">⏳ جارٍ التحميل…</p></div>
   </section>
   <div id="dlM" class="sgm hide"><div class="sgp"><div class="sgh"><b>🗑 حذف سجل المتابعة ومدخلاته</b><small id="dlS"></small></div>
-    <p class="m" style="margin:10px 0 6px;color:#9a3412">سيُحذف سجل هذه الشعبة كاملاً (المتابعة اليومية والملاحظات والدرجات لجميع الأسابيع) ولا يمكن استعادته. يُنصح بالحذف بعد انتهاء الفصل الدراسي بأسبوعين على الأقل، وبعد طباعة السجل أو تحميله.</p>
-    <label>للتأكيد أدخل رمز الدخول الخاص بحسابك</label><input id="dlC" type="password" autocomplete="off" dir="ltr" style="text-align:center;letter-spacing:5px;font-size:20px;font-weight:700" placeholder="••••••">
+    <p class="m" style="margin:10px 0 6px;color:#9a3412">سيُحذف سجل هذه الشعبة كاملاً (المتابعة اليومية والملاحظات والدرجات لجميع الأسابيع) ولا يمكن استعادته. </p>
+    <div class="dlst"><b>١</b><div>حمّل السجل أو اطبعه أولاً<div id="dlD" class="m" style="margin:4px 0 0"></div><div class="dlbt"><button class="btn l" onclick="tkRep(1)">🖨 طباعة / PDF</button><button class="btn l" onclick="tkRep(2)">⬇️ تحميل Excel</button></div></div></div>
+    <div class="dlst"><b>٢</b><div style="flex:1">
+    <label style="margin-top:0">أدخل رمز الدخول الخاص بحسابك</label><input id="dlC" type="password" autocomplete="off" dir="ltr" style="text-align:center;letter-spacing:5px;font-size:20px;font-weight:700" placeholder="••••••"></div></div>
+    <div class="dlst"><b>٣</b><label class="dlck"><input type="checkbox" id="dlK"> أؤكد أنني حمّلت السجل أو طبعته وحفظت نسخة منه</label></div>
     <div class="err" id="dlE"></div><div class="sgb" style="grid-template-columns:1fr 1.6fr;margin-top:10px"><button class="btn l" onclick="$('dlM').classList.add('hide')">إلغاء</button><button class="btn" id="dlB" style="background:#b91c1c" onclick="tkDel()">🗑 تأكيد الحذف</button></div></div></div>
   <div id="sgM" class="sgm hide"><div class="sgp"><div class="sgh"><b>✍️ وقّع داخل اللوحة</b><small>استخدم إصبعك أو القلم أو الفأرة</small></div><canvas id="sgC"></canvas><div class="sgb"><button class="btn l" onclick="sgClear()">🧽 مسح</button><button class="btn l" onclick="sgClose()">إلغاء</button><button class="btn" onclick="sgOk()">✓ اعتماد التوقيع</button></div></div></div>
 
@@ -689,9 +726,20 @@ var ROLE=({s:'s',g:'g'})['<?= ROLE ?>']||'t';var APP='<?= APP ?>'==='1';
 /* ===== حفظ الدخول على الجهاز: في ذاكرة المتصفح + نسخة في التطبيق المثبّت (تبقى حتى بعد تحديث البوابة) ===== */
 var KS_TOP=(function(){try{return window.top!==window.self}catch(e){return true}})();
 function ksPost(m){if(!KS_TOP)return;try{window.top.postMessage(m,'*')}catch(e){}}
+
+/* المظهر: تلقائي / فاتح / داكن — يختاره المعلم من الأيقونة بجانب الاسم */
+var THN={a:'🌓 تلقائي',l:'☀️ فاتح',d:'🌙 داكن'},THQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function thGet(){var v='a';try{v=localStorage.getItem('th')||'a'}catch(e){}return THN[v]?v:'a'}
+function thApply(){var on=ROLE==='t'&&(function(v){return v==='d'||(v==='a'&&THQ&&THQ.matches)})(thGet());document.documentElement.classList.toggle('dk',on);var b=$('thB');if(b){b.textContent=THN[thGet()].split(' ')[0];b.title='المظهر: '+THN[thGet()].split(' ')[1];b.classList.toggle('hide',ROLE!=='t')}}
+function thOpen(ev){ev.stopPropagation();var m=$('thM');if(m){m.remove();return}var b=$('thB'),r=b.getBoundingClientRect();m=document.createElement('div');m.id='thM';m.className='thm';m.style.top=(r.bottom+window.scrollY+6)+'px';m.style.left=Math.max(8,r.left+window.scrollX)+'px';
+  m.innerHTML='<div style="font-size:12px;color:var(--mut);padding:4px 10px">مظهر البوابة</div>'+['a','l','d'].map(function(k){return '<button class="'+(thGet()===k?'on':'')+'" onclick="thSet(\''+k+'\')">'+THN[k]+(thGet()===k?' ✓':'')+'</button>'}).join('');document.body.appendChild(m);setTimeout(function(){document.addEventListener('click',thClose,{once:true})},0)}
+function thClose(){var m=$('thM');if(m)m.remove()}
+function thSet(k){try{ksSet('th',k)}catch(e){try{localStorage.setItem('th',k)}catch(_){}}thClose();thApply()}
+try{thApply()}catch(e){}
+if(THQ){try{THQ.addEventListener('change',thApply)}catch(e){try{THQ.addListener(thApply)}catch(_){}}}
 function ksSet(k,v){try{localStorage.setItem(k,v)}catch(e){}ksPost({najran:'kvset',k:k,v:v})}
 function ksDel(k){try{localStorage.removeItem(k)}catch(e){}ksPost({najran:'kvset',k:k,v:null})}
-function ksBoot(cb){var done=false,fin=function(){if(done)return;done=true;try{cb()}catch(e){}};if(!KS_TOP){fin();return}
+function ksBoot(cb){var done=false,fin=function(){if(done)return;done=true;try{thApply()}catch(e){}try{cb()}catch(e){}};if(!KS_TOP){fin();return}
   window.addEventListener('message',function(e){var d=e.data;if(!d||d.najran!=='kvall'||e.source!==window.top)return;try{Object.keys(d.d||{}).forEach(function(k){if(['tp'+ROLE,'stk','gtk','stu'].indexOf(k)<0)return;var v=d.d[k];if(v&&!localStorage.getItem(k))localStorage.setItem(k,v)})}catch(x){}
    try{['tp'+ROLE,'stk','gtk','stu'].forEach(function(k){var v=localStorage.getItem(k);if(v&&!(d.d||{})[k])ksPost({najran:'kvset',k:k,v:v})})}catch(x){}fin()});
   ksPost({najran:'kvget'});setTimeout(fin,900)}
@@ -740,7 +788,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();qaChk()}}
+function showHome(n,s,rec){thApply();var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();qaChk()}}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var NW=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}),nn=NW.length,b=$('rb');if(!b)return;
   var mx=NW.reduce(function(a,x){return x.ad>a?x.ad:a},'');
@@ -806,7 +854,7 @@ function addFiles(list){
     if(!isP&&!isI){bad.push(f.name+' (نوع غير مسموح)');return}
     if(PO.indexOf(KIND)>=0&&!isP){bad.push(f.name+' (هذا القسم يقبل PDF فقط)');return}
     if(isP&&f.size>MAXB){bad.push(f.name+' (أكبر من 10 م.ب)');return}
-    if(FILES.length>=20){bad.push(f.name+' (الحد 20 ملفاً في المرة)');return}
+    if(ROLE!=='t'&&FILES.length>=20){bad.push(f.name+' (الحد 20 ملفاً في المرة)');return}
     var o={f:f,pdf:isP,st:'',url:isI?URL.createObjectURL(f):''};FILES.push(o);
   });
   if(bad.length)$('eUp').textContent='لم تُضف: '+bad.join('، ');
@@ -1094,7 +1142,7 @@ function gOut(){STOK='';GKIDS=[];try{ksDel('gtk')}catch(e){}go('vLogin')}
 /* ===== السجل الكامل: معاينة • طباعة • Excel ===== */
 var REP=null;
 var MOB=/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-function tkRep(m){var b=event&&event.target;var o=b?b.textContent:'';if(b){b.disabled=true;b.textContent='⏳'}
+function tkRep(m){if(m>0){DLD[CI]=1;setTimeout(dlDone,50)}var b=event&&event.target;var o=b?b.textContent:'';if(b){b.disabled=true;b.textContent='⏳'}
   run('trkFull',TOK,CI).then(function(r){if(b){b.disabled=false;b.textContent=o}REP=r;
     if(MOB&&m===1){pdfMake(r);return}if(MOB&&m===2){xlsMob(r);return}
     if(m===2){tkXls();return}$('repB').innerHTML=repHtml(r);go('vRep');if(m===1)setTimeout(function(){window.print()},400)})
@@ -1142,8 +1190,9 @@ function pdfMake(r){fmShow('<div class="spin" style="width:34px;height:34px;bord
 function xlsMob(r){var html='\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center}th{background:#e6f0ee}h2,h3{color:#0f5e57}</style></head><body dir="rtl">'+repHtml(r,1)+'</body></html>';
   fmReady(new Blob([html],{type:'application/vnd.ms-excel'}),repTitle(r)+'.xls','xls')}
 /* حذف السجل برمز الدخول */
-function tkDelOpen(){if(!TKC){return}var c=TKC.cl;$('dlS').textContent=c.subj+' — '+c.g+' شعبة '+c.sec;$('dlC').value='';$('dlE').textContent='';var b=$('dlB');b.disabled=false;b.textContent='🗑 تأكيد الحذف';$('dlM').classList.remove('hide');setTimeout(function(){$('dlC').focus()},100)}
-function tkDel(){var c=String($('dlC').value||'').trim(),b=$('dlB');$('dlE').textContent='';if(!c){$('dlE').textContent='أدخل رمز الدخول للتأكيد.';return}
+var DLD={};function dlDone(){var d=$('dlD');if(!d)return;var ok=!!DLD[CI];d.innerHTML=ok?'<b style="color:#16a34a">✓ تم تحميل/طباعة السجل</b>':'<span style="color:#b45309">لم يُحمَّل السجل أو يُطبع بعد.</span>'}
+function tkDelOpen(){if(!TKC){return}var c=TKC.cl;$('dlS').textContent=c.subj+' — '+c.g+' شعبة '+c.sec;$('dlC').value='';$('dlK').checked=false;dlDone();$('dlE').textContent='';var b=$('dlB');b.disabled=false;b.textContent='🗑 تأكيد الحذف';$('dlM').classList.remove('hide');setTimeout(function(){$('dlC').focus()},100)}
+function tkDel(){var c=String($('dlC').value||'').trim(),b=$('dlB');$('dlE').textContent='';if(!DLD[CI]){$('dlE').textContent='يلزم تحميل السجل أو طباعته قبل الحذف.';return}if(!c){$('dlE').textContent='أدخل رمز الدخول للتأكيد.';return}if(!$('dlK').checked){$('dlE').textContent='أكّد أنك حمّلت السجل أو طبعته.';return}
   b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الحذف';run('trkDelete',TOK,CI,c).then(function(r){$('dlM').classList.add('hide');tkLoad();var s=$('tkS');if(s){s.textContent='✓ حُذف السجل ('+(r.n||0)+' أسبوع)';setTimeout(function(){s.textContent=''},5000)}}).catch(function(e){b.disabled=false;b.textContent='🗑 تأكيد الحذف';$('dlE').textContent=emsg(e)})}
 function repV(v){if(!v)return '';var o=[];if(v.p===1)o.push('م');else if(v.p===0)o.push('غ');if(v.h===1)o.push('و✓');else if(v.h===0)o.push('و✗');if(v.w===1)o.push('ع✓');else if(v.w===0)o.push('ع✗');if(v.b)o.push(v.b==='ok'?'منضبط':BH[v.b][1]);return o.join(' ')}
 function repHtml(r,xl){var c=r.cl,S=r.students,sc=r.scheme,full=sc.reduce(function(a,x){return a+x[2]},0);

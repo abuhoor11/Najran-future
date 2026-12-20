@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g57';
+const GS_BUILD = 'g58';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -284,7 +284,8 @@ function myUploads(tok) {
 
 function upload(tok, meta, f) {
   const s = sess_(tok);
-  rate_('up_' + (s.id || String(tok).slice(-16)), 40, 3600); rate_('up_all', 600, 3600);
+  // المعلم: رفع غير محدود العدد (حجم كل ملف ما زال محدوداً) — الحد يبقى لغير المعلمين فقط
+  if (s.r !== 't') { rate_('up_' + (s.id || String(tok).slice(-16)), 40, 3600); rate_('up_all', 600, 3600); }
   meta = meta || {};
   const R = role_(s.r);
   const kind = R.kinds[meta.kind];
