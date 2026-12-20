@@ -401,34 +401,38 @@ table.tk{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 @media print{#dlM,#thM{display:none!important}}
 .dlck{display:flex!important;gap:8px;align-items:center;margin:0!important;font-size:14px;cursor:pointer}.dlck input{width:20px;height:20px;flex:none}
 /* ===== الوضع الداكن (بوابة المعلم) ===== */
+.thb b{font-size:12px;margin-right:4px}
 .thb{background:rgba(15,94,87,.08);border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .thm{position:absolute;z-index:50;background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:150px}
 .thm button{display:block;width:100%;text-align:right;border:0;background:none;font:inherit;font-size:14px;font-weight:700;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
 .thm button.on{background:rgba(19,122,112,.15);color:var(--g2)}
 @media screen{
-html.dk{color-scheme:dark;--g:#14796f;--g2:#3fb7a9;--bg:#0d1413;--ink:#e4ecea;--mut:#9db1ae;--ln:#2c3b39;--red:#f87171}
+html.dk{color-scheme:dark;--g:#14796f;--g2:#3fb7a9;--bg:#141414;--ink:#f1f1f1;--mut:#b5b5b5;--ln:#353535;--red:#f87171}
 html.dk,html.dk body{background:var(--bg);color:var(--ink)}
-html.dk .card,html.dk .sgp,html.dk .sh .pn,html.dk .rep,html.dk .thm{background:#16201f!important;box-shadow:0 8px 28px rgba(0,0,0,.45)}
-html.dk :is(.apb,.atw,.bar,.btn.l,.ce,.cl,.cr,.cr select,.cr input,.tsel,.dh,.drop,.dts input,.files li,.files .ic,.gr button,.grp,.hwl li,.ind,.kd,.lday,.lday .nt,.lgd3,.lock,.lr .sb,.lr .tr,.lvo,.lvr select,.lvr input,.nb,.nt,.ntc,.nto,.ntsel span,.ntt,.qa,.qbn,.qsgw,.qtx,.rec .mv button,.rec .nt,.rec .ra button,.recd summary b,.rpb button,.rq button,.rql .rp,.rtip,.sc,.seg button,.tabs button,.tk .nm,.tk th,.tk td,.wc,.wk button,.pb .tr2,.cl .ty,.recd .chev,.ok .c,.dbar button,input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],select,textarea){background-color:#1d2928!important;color:var(--ink);border-color:var(--ln)!important}
-html.dk :is(input,textarea,select):focus{background:#23312f!important}
-html.dk .tk thead th{background:#203533!important;color:#7fd3c8}
-html.dk .tk tr.hit td,html.dk .tk tr.hit td.nm{background:#24403c!important}
-html.dk .rep th{background:#203533!important}html.dk .rep th,html.dk .rep td{border-color:#35504c}
+html.dk .card,html.dk .sgp,html.dk .sh .pn,html.dk .rep,html.dk .thm{background:#1e1e1e!important;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+html.dk :is(.apb,.atw,.bar,.btn.l,.ce,.cl,.cr,.cr select,.cr input,.tsel,.dh,.drop,.dts input,.files li,.files .ic,.gr button,.grp,.hwl li,.ind,.kd,.lday,.lday .nt,.lgd3,.lock,.lr .sb,.lr .tr,.lvo,.lvr select,.lvr input,.nb,.nt,.ntc,.nto,.ntsel span,.ntt,.qa,.qbn,.qsgw,.qtx,.rec .mv button,.rec .nt,.rec .ra button,.recd summary b,.rpb button,.rq button,.rql .rp,.rtip,.sc,.seg button,.tabs button,.tk .nm,.tk th,.tk td,.wc,.wk button,.pb .tr2,.cl .ty,.recd .chev,.ok .c,.dbar button,input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],select,textarea){background-color:#262626!important;color:var(--ink);border-color:var(--ln)!important}
+html.dk :is(input,textarea,select):focus{background:#2e2e2e!important}
+html.dk .tk thead th{background:#2c2c2c!important;color:#7fd3c8}
+html.dk .tk tr.hit td,html.dk .tk tr.hit td.nm{background:#203a37!important}
+html.dk .rep th{background:#2c2c2c!important}html.dk .rep th,html.dk .rep td{border-color:#3d3d3d}
 html.dk .btn.l,html.dk .rpb button,html.dk .tabs button,html.dk .seg button{color:#8fdcd1!important}
 html.dk .tabs button.on,html.dk .seg button.on,html.dk .rq button.on,html.dk .gr button.on,html.dk .wk button.on{background:var(--g)!important;color:#fff!important}
-html.dk .rpb .rdel{background:#3a1d1d!important;color:#fca5a5!important;border-color:#7f1d1d!important}
-html.dk [style*="background:#f"],html.dk [style*="background:#e"],html.dk [style*="background: #f"],html.dk [style*="background:#fff"]{background:#1d2928!important}
+html.dk .rpb .rdel{background:#3a1f1f!important;color:#fca5a5!important;border-color:#7f1d1d!important}
+html.dk [style*="background:#f"],html.dk [style*="background:#e"],html.dk [style*="background: #f"],html.dk [style*="background:#fff"]{background:#262626!important}
 html.dk [style*="color:#0f5e57"],html.dk [style*="color:#137a70"],html.dk [style*="color:var(--g)"]{color:#7fd3c8!important}
 html.dk [style*="color:#555"],html.dk [style*="color:#444"],html.dk [style*="color:#334"],html.dk [style*="color:#666"]{color:var(--mut)!important}
 html.dk h2,html.dk h3,html.dk .hi b,html.dk .rep h2,html.dk .rep h3{color:var(--ink)}
 html.dk .rep h3{color:#7fd3c8;border-color:#2f7d74}
 html.dk .out{color:var(--mut)}
 html.dk .chip,html.dk .tag,html.dk .bdg,html.dk .ats .a1,html.dk .ats .a2,html.dk .atl li,html.dk .rql .st{filter:brightness(.88) saturate(1.1)}
-html.dk .sgm{background:rgba(0,0,0,.7)}html.dk .keep{background:#14302c!important;color:#cfe9e4!important;border-color:#2f6b63!important}html.dk .keep b{color:#8fe3d6}html.dk .apb,html.dk .apb *{color:var(--ink)}
+html.dk .sgm{background:rgba(0,0,0,.7)}html.dk .keep{background:#1f2625!important;color:#cfe9e4!important;border-color:#2f6b63!important}html.dk .keep b{color:#8fe3d6}html.dk .apb,html.dk .apb *{color:var(--ink)}html.dk .apb a{background:#262626!important;border-color:#3d3d3d!important}html.dk .apb a.ios{background:#000!important}
 html.dk .cov{filter:none}
 html.dk #sgC{background:#fff!important}
 html.dk .foot,html.dk .foot *{color:var(--mut)}
 }
+@media screen{html.dk label,html.dk p.m,html.dk small,html.dk .m{color:var(--mut)}html.dk label{color:#e6e6e6}html.dk .err{color:#fca5a5}
+html.dk [style*="color:#1d2b2a"],html.dk [style*="color:#1f2937"],html.dk [style*="color:#111"],html.dk [style*="color:#0b4742"],html.dk [style*="color:#843c1d"],html.dk [style*="color:#5b3f8c"]{color:#e0e0e0!important}
+html.dk .rep td,html.dk .tk td{color:var(--ink)}html.dk .tile small,html.dk .tile b,html.dk .btn,html.dk .btn small,html.dk .tabs button.on small{color:#fff}html.dk .tile small{opacity:.92}html.dk a{color:#6ed6c8}}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -727,16 +731,12 @@ var ROLE=({s:'s',g:'g'})['<?= ROLE ?>']||'t';var APP='<?= APP ?>'==='1';
 var KS_TOP=(function(){try{return window.top!==window.self}catch(e){return true}})();
 function ksPost(m){if(!KS_TOP)return;try{window.top.postMessage(m,'*')}catch(e){}}
 
-/* المظهر: تلقائي / فاتح / داكن — يختاره المعلم من الأيقونة بجانب الاسم */
-var THN={a:'🌓 تلقائي',l:'☀️ فاتح',d:'🌙 داكن'},THQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-function thGet(){var v='a';try{v=localStorage.getItem('th')||'a'}catch(e){}return THN[v]?v:'a'}
-function thApply(){var on=ROLE==='t'&&(function(v){return v==='d'||(v==='a'&&THQ&&THQ.matches)})(thGet());document.documentElement.classList.toggle('dk',on);var b=$('thB');if(b){b.textContent=THN[thGet()].split(' ')[0];b.title='المظهر: '+THN[thGet()].split(' ')[1];b.classList.toggle('hide',ROLE!=='t')}}
-function thOpen(ev){ev.stopPropagation();var m=$('thM');if(m){m.remove();return}var b=$('thB'),r=b.getBoundingClientRect();m=document.createElement('div');m.id='thM';m.className='thm';m.style.top=(r.bottom+window.scrollY+6)+'px';m.style.left=Math.max(8,r.left+window.scrollX)+'px';
-  m.innerHTML='<div style="font-size:12px;color:var(--mut);padding:4px 10px">مظهر البوابة</div>'+['a','l','d'].map(function(k){return '<button class="'+(thGet()===k?'on':'')+'" onclick="thSet(\''+k+'\')">'+THN[k]+(thGet()===k?' ✓':'')+'</button>'}).join('');document.body.appendChild(m);setTimeout(function(){document.addEventListener('click',thClose,{once:true})},0)}
-function thClose(){var m=$('thM');if(m)m.remove()}
-function thSet(k){try{ksSet('th',k)}catch(e){try{localStorage.setItem('th',k)}catch(_){}}thClose();thApply()}
+/* المظهر: تلقائي (فاتح أبيض) / داكن (أسود خفيف) — زر واحد بجانب الاسم للمعلم */
+var THV=null;
+function thGet(){if(THV)return THV;var v='a';try{v=localStorage.getItem('th')||'a'}catch(e){}return v==='d'?'d':'a'}
+function thApply(){var d=ROLE==='t'&&thGet()==='d';document.documentElement.classList.toggle('dk',d);var b=$('thB');if(b){b.innerHTML=d?'🌙<b>داكن</b>':'☀️<b>تلقائي</b>';b.title='اضغط للتبديل إلى '+(d?'الوضع التلقائي (فاتح)':'الوضع الداكن');b.classList.toggle('hide',ROLE!=='t')}}
+function thOpen(ev){if(ev)ev.stopPropagation();THV=thGet()==='d'?'a':'d';try{localStorage.setItem('th',THV)}catch(e){}try{ksSet('th',THV)}catch(e){}thApply()}
 try{thApply()}catch(e){}
-if(THQ){try{THQ.addEventListener('change',thApply)}catch(e){try{THQ.addListener(thApply)}catch(_){}}}
 function ksSet(k,v){try{localStorage.setItem(k,v)}catch(e){}ksPost({najran:'kvset',k:k,v:v})}
 function ksDel(k){try{localStorage.removeItem(k)}catch(e){}ksPost({najran:'kvset',k:k,v:null})}
 function ksBoot(cb){var done=false,fin=function(){if(done)return;done=true;try{thApply()}catch(e){}try{cb()}catch(e){}};if(!KS_TOP){fin();return}
