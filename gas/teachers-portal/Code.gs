@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g60';
+const GS_BUILD = 'g61';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -591,7 +591,10 @@ function doPost(e) {
       const T = attToday_(), sid = normId_(q.sid), st = ATT_ST[q.st] ? q.st : '', z = roster_().filter(x => x.sid === sid)[0];
       if (!z) return out({ ok: false, error: 'الطالب غير موجود' });
       if (['الجمعة', 'السبت'].indexOf(T.dow) >= 0 && st) return out({ ok: false, error: 'اليوم إجازة نهاية الأسبوع.' });
-      const t = st === 'late' ? (/^(0?[6-9]|1[01]):[0-5]\d$/.test(String(q.t || '')) ? String(q.t) : '') : '';
+      // التأخر التلقائي: الوقت يُسجَّل من ساعة الخادم بتوقيت السعودية لحظة التأكيد، ويبقى ثابتاً بعد ذلك
+      const autoT = st === 'late' && q.auto ? Utilities.formatDate(new Date(), CFG.TZ, 'HH:mm') : '';
+      let t = st === 'late' ? (autoT || (/^(0?[6-9]|1[01]):[0-5]\d$/.test(String(q.t || '')) ? String(q.t) : '')) : '';
+      if (autoT) { const old = attRows_().filter(x => x.sid === sid && x.d === T.iso)[0]; if (old && old.st === ATT_ST.late && old.t) return out({ ok: true, date: T.iso, t: old.t, kept: true }); }
       if (st === 'late' && !t) return out({ ok: false, error: 'أدخل وقت الحضور — لا يُحسب التأخر بدون وقت (من 6:00 إلى 11:59).' });
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try {
