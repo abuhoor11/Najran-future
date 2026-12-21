@@ -23,15 +23,16 @@ jobs:
             -storepass $KS_PASS -keypass $KS_PASS -dname "CN=Najran Future Secondary School, O=Najran Future, C=SA"
       - name: Build
         working-directory: android
-        run: gradle --no-daemon assembleTeacherRelease assembleStudentRelease
+        run: gradle --no-daemon assembleTeacherRelease assembleStudentRelease assembleParentRelease
       - name: Publish APKs
         run: |
           cp android/app/build/outputs/apk/teacher/release/app-teacher-release.apk app/t/najranf-teacher.apk
           cp android/app/build/outputs/apk/student/release/app-student-release.apk app/s/najranf-student.apk
-          ls -la app/t/*.apk app/s/*.apk
+          cp android/app/build/outputs/apk/parent/release/app-parent-release.apk app/g/najranf-parent.apk
+          ls -la app/t/*.apk app/s/*.apk app/g/*.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/t/najranf-teacher.apk app/s/najranf-student.apk
+          git add app/t/najranf-teacher.apk app/s/najranf-student.apk app/g/najranf-parent.apk
           git commit -m "تطبيقا أندرويد (APK) لبوابتي المعلم والطالب [skip ci]" || echo "no changes"
           git pull --rebase
           git push
