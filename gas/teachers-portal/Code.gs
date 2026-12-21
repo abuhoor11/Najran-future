@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g63';
+const GS_BUILD = 'g64';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -377,9 +377,12 @@ function recent_(r, id) {
     const n = sh.getLastRow();
     if (n < 2) return [];
     const k = n - 1;
-    const v = sh.getRange(n - k + 1, 1, k, 12).getDisplayValues();
+    const nc = Math.min(13, sh.getMaxColumns());
+    const v = sh.getRange(n - k + 1, 1, k, nc).getDisplayValues();
     const out = [];
     for (let j = v.length - 1; j >= 0; j--) {
+      // الملف المخفي (العمود ١٣ = «نعم») لا يظهر في قائمة المعلم فقط، ويبقى في الجدول والمجلد وعند الإدارة
+      if (nc >= 13 && String(v[j][12]).trim() === 'نعم') continue;
       if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], ds: v[j][5], f: v[j][6], u: v[j][8], r: n - k + 1 + j, nt: v[j][9], nd: v[j][10], ns: v[j][11] });
     }
     return out;
@@ -918,6 +921,20 @@ function myEdit(tok, r, url, title, desc) {
     }
     o.sh.getRange(o.r, 5, 1, 3).setValues([[title, desc, nm]]);
     noteDone_(o.sh, o.r);
+  } finally { lock.releaseLock(); }
+  return { ok: true, recent: recent_(s.r, s.id) };
+}
+
+/** إخفاء ملف من قائمة المعلم فقط: لا يحذف الملف ولا يغيّر ما تراه الإدارة */
+function myHide(tok, r, url) {
+  const s = sess_(tok), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const o = ownRow_(s, r, url);
+    if (o.sh.getMaxColumns() < 13) o.sh.insertColumnsAfter(o.sh.getMaxColumns(), 13 - o.sh.getMaxColumns());
+    if (!o.sh.getRange(1, 13).getDisplayValue()) {
+      o.sh.getRange(1, 13).setValue('مخفي عند المعلم').setFontWeight('bold').setBackground('#0f5e57').setFontColor('#ffffff').setHorizontalAlignment('center');
+    }
+    o.sh.getRange(o.r, 13).setValue('نعم');
   } finally { lock.releaseLock(); }
   return { ok: true, recent: recent_(s.r, s.id) };
 }

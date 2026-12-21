@@ -803,7 +803,7 @@ function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
   $('recL').innerHTML=REC.length?REC.map(function(x,i){var own=!CF.open&&x.r&&x.u;
     var nt=x.nt?'<div class="nt'+(x.ns&&x.ns!=='جديدة'?' dn':'')+'">📝 <b>ملاحظة الإدارة:</b> '+esc(x.nt)+(x.ns&&x.ns!=='جديدة'?'<br><small>✓ '+esc(x.ns)+'</small>':'')+'</div>':'';
     return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt||x.k===KN.lic)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+nt+
-    (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
+    (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button title="يخفي الملف من قائمتك فقط ويبقى عند الإدارة" onclick="recHide('+i+',this)">🙈 إخفاء</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
 function openNotes(){var d=$('recC');d.open=true;var k=REC.findIndex(function(x){return x.nt&&x.ns==='جديدة'});setTimeout(function(){var el=$('ri'+(k<0?0:k))||d;el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
 setInterval(function(){if(TOK&&ROLE==='t'&&$('vLogin').classList.contains('hide'))run('ping',TOK).catch(function(){})},120000);
@@ -817,6 +817,7 @@ function recMoveGo(i,k,btn){var x=REC[i];[].forEach.call(btn.parentNode.querySel
   run('myMove',TOK,x.r,x.u,k).then(function(r){renderRec(r.recent)}).catch(function(e){[].forEach.call(btn.parentNode.querySelectorAll('button'),function(b){b.disabled=false});btn.textContent=KI[k]+' '+KN[k];$('re_e'+i).textContent=emsg(e)})}
 function recDel(i){var x=REC[i],b=$('rx'+i);if(!x)return;
   b.innerHTML='<div class="cf">حذف «'+esc(x.t)+'»؟ سيُحذف من مجلدك ولا يظهر في سجل المدرسة.</div><div class="ra"><button class="dl" onclick="recDelGo('+i+',this)">نعم، احذف</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
+function recHide(i,btn){var x=REC[i];if(!x)return;btn.disabled=true;btn.textContent='⏳';run('myHide',TOK,x.r,x.u).then(function(r){renderRec(r.recent)}).catch(function(e){btn.disabled=false;btn.textContent='🙈 إخفاء';var el=$('re_e'+i);if(!el){$('rx'+i).innerHTML='<div class="err" id="re_e'+i+'"></div>';el=$('re_e'+i)}el.textContent=emsg(e)})}
 function recDelGo(i,btn){var x=REC[i];btn.disabled=true;btn.textContent='⏳';run('myDelete',TOK,x.r,x.u).then(function(r){renderRec(r.recent);try{loadLB()}catch(e){}}).catch(function(e){btn.disabled=false;btn.textContent='نعم، احذف';$('re_e'+i).textContent=emsg(e)})}
 var RQT='',RQS=[['صيانة','🛠️'],['احتياج','📦'],['طلب خاص','✉️']];
 function rqTR(){$('rqT').innerHTML=RQS.map(function(x){return '<button type="button" class="'+(x[0]===RQT?'on':'')+'" onclick="RQT=\''+x[0]+'\';rqTR()"><span>'+x[1]+'</span>'+x[0]+'</button>'}).join('')}
