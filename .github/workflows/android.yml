@@ -15,12 +15,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - name: Signing key
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_SECRET_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          KS_PASS=$(openssl rand -hex 16)
-          echo "KS_PASS=$KS_PASS" >> $GITHUB_ENV
           echo "KS_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
-          keytool -genkeypair -v -keystore $RUNNER_TEMP/release.jks -alias najranf -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass $KS_PASS -keypass $KS_PASS -dname "CN=Najran Future Secondary School, O=Najran Future, C=SA"
+          if [ -n "$KS_B64" ] && [ -n "$KS_SECRET_PASS" ]; then
+            # مفتاح توقيع ثابت محفوظ في أسرار GitHub: التحديثات تُركَّب فوق النسخة القديمة
+            echo "$KS_B64" | base64 -d > $RUNNER_TEMP/release.jks
+            echo "KS_PASS=$KS_SECRET_PASS" >> $GITHUB_ENV
+          else
+            # لا يوجد مفتاح ثابت بعد: مفتاح مؤقت (لن تُركَّب النسخة فوق السابقة)
+            KS_PASS=$(openssl rand -hex 16)
+            echo "KS_PASS=$KS_PASS" >> $GITHUB_ENV
+            keytool -genkeypair -v -keystore $RUNNER_TEMP/release.jks -alias najranf -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass $KS_PASS -keypass $KS_PASS -dname "CN=Najran Future Secondary School, O=Najran Future, C=SA"
+          fi
       - name: Build
         working-directory: android
         run: gradle --no-daemon assembleTeacherRelease assembleStudentRelease assembleParentRelease
