@@ -257,7 +257,7 @@ function verify(idRaw, r, codeRaw) {
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   const C = CacheService.getScriptCache();
   const fails = +(C.get('fails') || 0);
-  if (fails >= 40) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
+  if (fails >= 600) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
   const t = findPerson_(r, id);
   if (!t) {
     C.put('fails', String(fails + 1), 600);
@@ -1205,7 +1205,7 @@ function stuLogin(idRaw) {
   const id = normId_(idRaw);
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   const C = CacheService.getScriptCache(), fails = +(C.get('sfails') || 0);
-  if (fails >= 60) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
+  if (fails >= 600) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
   const st = roster_().filter(x => x.sid === id)[0];
   if (!st) { C.put('sfails', String(fails + 1), 600); return { ok: false, msg: 'رقم الهوية غير مسجّل لدى المدرسة. تواصل مع إدارة المدرسة.' }; }
   if (!st.son) return { ok: false, msg: 'تم إيقاف حسابك مؤقتاً. تواصل مع إدارة المدرسة.' };
@@ -1219,7 +1219,7 @@ function gLogin(idRaw, codeRaw) {
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   if (!/^\d{4,8}$/.test(code)) return { ok: false, msg: 'أدخل الرمز السري (من 4 إلى 8 أرقام).' };
   const C = CacheService.getScriptCache(), fk = 'gf_' + id, fails = +(C.get(fk) || 0), all = +(C.get('gfails') || 0);
-  if (fails >= 5 || all >= 60) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 15 دقيقة.' };
+  if (fails >= 5 || all >= 600) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 15 دقيقة.' };
   const kids = roster_().filter(x => x.gid === id);
   const want = kids.length ? gCode_(kids) : '';
   if (!kids.length || !want || want !== code) {
