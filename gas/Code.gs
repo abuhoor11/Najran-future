@@ -46,8 +46,11 @@ function allow_(w, key) {
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad_request' }); }
+  // حدّ للمحاولات الخاطئة: بعد ٦٠ رمزًا خاطئًا خلال ١٠ دقائق يُغلق الدخول مؤقتًا (يمنع تخمين الرمز)
+  const C_ = CacheService.getScriptCache(), bad_ = Number(C_.get('badtok') || 0);
+  if (bad_ >= 60) return out_({ ok: false, error: 'locked' });
   const w = who_(b.token);
-  if (!w) return out_({ ok: false, error: 'unauthorized' });
+  if (!w) { C_.put('badtok', String(bad_ + 1), 600); return out_({ ok: false, error: 'unauthorized' }); }
   const lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (x) { return out_({ ok: false, error: 'busy' }); }
   try {
