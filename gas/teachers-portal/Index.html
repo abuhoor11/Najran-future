@@ -759,7 +759,7 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
     <div class="card" style="padding:16px 14px">
       <button class="back" onclick="myBack()">→ رجوع</button>
       <div id="myH"></div>
-      <div class="lgd3"><span><b class="ar u">⬆</b> أخضر = إيجابي (مشارك، حلّ، منضبط)</span><span><b class="ar d">⬇</b> أحمر = يحتاج متابعة</span><span>📝 ملاحظة من معلم المادة</span><span>📊 تظهر درجات الاختبارات فقط، وباقي البنود مؤشرات</span></div>
+      <div class="lgd3 hide" id="myLg"><span><b class="ar u">⬆</b> أخضر = إيجابي (مشارك، حلّ، منضبط)</span><span><b class="ar d">⬇</b> أحمر = يحتاج متابعة</span><span>📝 ملاحظة من معلم المادة</span><span>📊 تظهر درجات الاختبارات فقط، وباقي البنود مؤشرات</span></div>
       <div id="myL"></div>
     </div>
   </section>
@@ -1216,8 +1216,10 @@ function stLogin(){var id=nId($('stIn').value);$('stE').textContent='';
     STOK=r.token;try{ksSet('stk',JSON.stringify({t:r.token}))}catch(e){}myLoad('')}).catch(function(e){b.disabled=false;b.textContent='عرض متابعتي';$('stE').textContent=emsg(e)})}
 function stOut(){logout()}
 function myBack(){if(ROLE==='g'){go(GKIDS.length>1?'vKids':'vKids');return}go('vHome')}
-function myLoad(sid){try{var S0=jget('nts'),c0=0;NTD.forEach(function(x){if(!S0[x.id]&&(ROLE!=='g'||!sid||x.sid===sid)){S0[x.id]=Date.now();c0=1}});if(c0){jset('nts',S0);bnBadge()}}catch(e){}go('vMy');$('myH').innerHTML='';$('myL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';
-  run('myTrack',STOK,sid).then(myR).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{ksDel(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
+function myLoad(sid){try{var S0=jget('nts'),c0=0;NTD.forEach(function(x){if(!S0[x.id]&&(ROLE!=='g'||!sid||x.sid===sid)){S0[x.id]=Date.now();c0=1}});if(c0){jset('nts',S0);bnBadge()}}catch(e){}go('vMy');$('myLg').classList.add('hide');
+  var mc=window.MYC&&MYC.k===(sid||'')&&Date.now()-MYC.t<300000?MYC.r:null;
+  if(mc)myR(mc);else{$('myH').innerHTML='';$('myL').innerHTML='<p class="m" style="text-align:center;padding:24px 0"><span class="spin" style="border-color:#cfe;border-top-color:var(--g)"></span></p>'}
+  run('myTrack',STOK,sid).then(function(r){window.MYC={k:sid||'',t:Date.now(),r:r};if(!$('vMy').classList.contains('hide'))myR(r)}).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{ksDel(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
 function chipV(c,v,sj){var U='<b class="ar u">⬆</b>',D='<b class="ar d">⬇</b>',M=sj?' مادة '+esc(sj):'';
   if(c==='b')return v?'<span class="chip'+(v==='ok'?' g':' n')+'">'+(v==='ok'?U:D)+BH[v][0]+' '+BH[v][1]+(sj?' في حصة '+esc(sj):'')+'</span>':'';
   if(v===''||v==null)return '';var L={p:['✋ مشارك في'+M,'✋ غير مشارك في'+M],h:['📘 حلّ واجب'+M,'📘 لم يحل واجب'+M],w:['📄 حلّ ورقة عمل'+M,'📄 لم يحل ورقة عمل'+M]}[c];return '<span class="chip'+(+v?' g':' n')+'">'+(+v?U+L[0]:D+L[1])+'</span>'}
@@ -1227,7 +1229,7 @@ function bdg(b){if(!b)return '';var G=ROLE==='g';if(b.st==='on')return '<div cla
   if(b.st==='warn')return '<div class="bdg warn">⚠️ <b>'+(G?'الطالب قد يفقد وسام التميز':'ستفقد وسام التميز')+'</b><small>'+(G?'لم تُسجَّل للطالب إيجابيات منذ أسبوع، نأمل حثّه على المشاركة وحل الواجبات.':'لم تُسجَّل لك إيجابيات منذ أسبوع. ابذل جهداً أكبر في حصصك لتحافظ عليه.')+'</small></div>';
   if(b.st==='lost')return '<div class="bdg lost">🏅 <b>'+(G?'فقد الطالب وسام التميز':'فقدت وسام التميز')+'</b><small>'+(G?'يمكنه استعادته بالمشاركة وحل الواجبات في حصصه.':'يمكنك استعادته بالمشاركة وحل الواجبات في حصصك.')+'</small></div>';
   return '<div class="bdg pr">🏅 <b>'+(G?'طريق الطالب إلى وسام التميز':'طريقك إلى وسام التميز')+'</b><small>مشارك '+b.p+' / '+b.need+' • حلّ الواجب '+b.h+' / '+b.need+' • أوراق العمل '+(b.w||0)+' / '+b.need+'<br>المجموع '+(b.p+b.h+(b.w||0))+' / '+(3*b.need)+' — من جميع المواد</small><div class="bb"><i style="width:'+Math.round(100*(b.p+b.h+(b.w||0))/(3*b.need))+'%"></i></div></div>'}
-function myR(r){var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOString().slice(0,10),hw=(r.hw||[]).filter(function(x){return x.due>=td}).length,a=r.att||{abs:0,absx:0,late:0,lim:{abs:15,late:40}},ab=(a.abs||0)+(a.absx||0),ns=(r.subjects||[]).length;
+function myR(r){try{$('myLg').classList.remove('hide')}catch(e){}var s=r.student,bb=r.badge||{},G=ROLE==='g',td=new Date().toISOString().slice(0,10),hw=(r.hw||[]).filter(function(x){return x.due>=td}).length,a=r.att||{abs:0,absx:0,late:0,lim:{abs:15,late:40}},ab=(a.abs||0)+(a.absx||0),ns=(r.subjects||[]).length;
   var BS={on:['وسام متميز','حاصل عليه 🎉'],warn:['الوسام','مهدد بالفقد'],lost:['الوسام','يمكن استعادته'],none:['وسام التميز','في الطريق إليه']}[bb.st]||['وسام التميز','في الطريق إليه'];
   var T=[['atG','da','📅','الغياب',ab,ab>a.lim.abs?'⚠️ متكرر':'يوم غياب'],['atG','dl','⏰','التأخر',a.late||0,(a.late||0)>a.lim.late?'⚠️ متكرر':'مرة تأخر'],['hwG','dh','📌','الواجبات',hw,hw?(hw===1?'واجب قائم':'واجبات قائمة'):'لا يوجد قائم'],['sbG','ds','📚','المواد',ns,'مادة متابَعة'],['bgG','db','🏅',BS[0],'',BS[1]]];
   var av=esc(String(s.n||'؟').trim().charAt(0));
@@ -1250,7 +1252,7 @@ function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var 
    (L.length?'<ul class="atl">'+L.map(row).join('')+'</ul>':'<p class="m">لا يوجد غياب أو تأخر مسجّل. 👏</p>')+'</div></details>'}
 function STAR(b){return !!b&&(b.st==='on'||b.st==='warn')}
 /* نجمة التميز في الصفحة الأولى للطالب */
-function stStar(){if(!STOK)return;run('myTrack',STOK,'').then(function(r){if(!r||!STAR(r.badge))return;var h=$('hName');if(h&&!h.querySelector('.gstar')){h.insertAdjacentHTML('beforeend',' <span class="gstar" title="طالب متميز">⭐</span>');if(!$('hStar'))h.insertAdjacentHTML('afterend','<span class="gtag" id="hStar">✦ طالب متميز ✦</span>')}}).catch(function(){})}
+function stStar(){if(!STOK)return;run('myTrack',STOK,'').then(function(r){window.MYC={k:'',t:Date.now(),r:r};if(!r||!STAR(r.badge))return;var h=$('hName');if(h&&!h.querySelector('.gstar')){h.insertAdjacentHTML('beforeend',' <span class="gstar" title="طالب متميز">⭐</span>');if(!$('hStar'))h.insertAdjacentHTML('afterend','<span class="gtag" id="hStar">✦ طالب متميز ✦</span>')}}).catch(function(){})}
 function dshGo(id){if(id==='@gm'){gmOpen();return}var el=$(id);if(!el)return;
   if(el.tagName==='DETAILS'){document.querySelectorAll('#myL>details').forEach(function(d){d.open=d===el})}
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.scrollIntoView({behavior:'smooth',block:'start'})}
