@@ -464,6 +464,11 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
 .scs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.scs label{display:flex!important;align-items:center;gap:5px;margin:0!important;border:1.5px solid var(--ln);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13.5px;cursor:pointer}.scs input{width:17px;height:17px;margin:0}
 .tyc{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:10px;font-weight:800;font-size:13.5px;background:#e1f1e7;color:#1c5434}.tyc.k{background:#fde8d8;color:#9a3412}
 @media screen{html.dk .wkl,html.dk .dtx div,html.dk .scs label{background:#262626!important;border-color:#3d3d3d!important;color:var(--ink)}html.dk .dtx b{color:var(--ink)}html.dk .tyc{background:#1f3a2c;color:#a7e3bf}html.dk .tyc.k{background:#3e2416;color:#fdba8c}}
+.axh{display:grid;grid-template-columns:1fr 1fr;gap:10px}.axh button{border:0;border-radius:18px;padding:18px 8px;color:#fff;font:inherit;font-weight:800;font-size:18px;cursor:pointer}.axh i{display:block;font-style:normal;font-size:32px;line-height:1.2}.axh small{display:block;font-size:12.5px;font-weight:600;opacity:.92;margin-top:4px}
+.axs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.axs div{border-radius:14px;padding:10px;text-align:center;font-weight:700;font-size:12.5px}.axs b{display:block;font-size:22px}
+.axl{list-style:none;margin:10px 0 0;padding:0}.axl li{border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.axl .an{font-weight:800}.axl .an small{font-weight:600;color:#b45309;margin-right:6px}.axl .ag{font-size:12.5px;color:var(--mut)}
+.axl .ab{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.axl .ab button{border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;background:#fff}.axl .tg{display:inline-block;border-radius:10px;padding:6px 11px;color:#fff;font-weight:700;font-size:13px}
+@media screen{html.dk .axl li{background:#1e1e1e;border-color:#353535}html.dk .axl .ab button{background:#262626}}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -737,6 +742,8 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
   </section>
 
 
+  <!-- الرصد اليومي (بوابة الإداريين) -->
+  <section id="vAtt" class="hide"><button class="back" onclick="go('vHome')">→ رجوع</button><div id="axB"></div></section>
   <!-- الإشعارات -->
   <section id="vNot" class="hide"><div class="card"><div class="hi"><div><b>🔔 الإشعارات</b><small id="ntSub">كل جديد يُسجَّل</small></div></div><ul class="ntl" id="ntL"></ul></div></section>
   <!-- الرسائل -->
@@ -777,7 +784,7 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
 </div>
 
 <script>
-var ROLE=({s:'s',g:'g'})['<?= ROLE ?>']||'t';var APP='<?= APP ?>'==='1';
+var ROLE=({s:'s',g:'g',a:'a'})['<?= ROLE ?>']||'t';var STF=ROLE==='a',TA=ROLE==='t'||STF;var APP='<?= APP ?>'==='1';
 /* ===== حفظ الدخول على الجهاز: في ذاكرة المتصفح + نسخة في التطبيق المثبّت (تبقى حتى بعد تحديث البوابة) ===== */
 var KS_TOP=(function(){try{return window.top!==window.self}catch(e){return true}})();
 function ksPost(m){if(!KS_TOP)return;try{window.top.postMessage(m,'*')}catch(e){}}
@@ -797,13 +804,15 @@ function ksBoot(cb){var done=false,fin=function(){if(done)return;done=true;try{t
 /* ===== تنبيه التحديث: إذا نُشر إصدار أحدث من البوابة يُطلب من المستخدم الضغط على «تحديث» ===== */
 var VER='<?= VER ?>',URL0='<?= URL ?>',VER_ON=false;
 function verChk(){if(VER_ON||!/^[0-9a-f]{12}$/.test(VER)||!window.google||!google.script)return;try{google.script.run.withSuccessHandler(function(v){if(v&&v!==VER){VER_ON=true;updShow()}}).withFailureHandler(function(){}).appVer()}catch(e){}}
-function updShow(){var b=$('upd');if(!b)return;var q=ROLE==='s'?'?p=s':ROLE==='g'?'?p=g':'';if(APP)q+=(q?'&':'?')+'app=1';$('updA').href=URL0?URL0+q:'#';b.classList.remove('hide')}
+function updShow(){var b=$('upd');if(!b)return;var q=ROLE==='s'?'?p=s':ROLE==='g'?'?p=g':STF?'?p=a':'';if(APP)q+=(q?'&':'?')+'app=1';$('updA').href=URL0?URL0+q:'#';b.classList.remove('hide')}
 function updNow(ev){if(APP||!URL0){if(ev)ev.preventDefault();try{window.top.postMessage({najran:'reload'},'*')}catch(e){}setTimeout(function(){try{location.reload()}catch(e){}},900)}}
 setTimeout(verChk,4000);setInterval(verChk,5*60*1000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verChk()});
-(function(){var b=document.getElementById('apb');if(APP){b.classList.add('hide');return}var u=ROLE==='s'?'https://tinyurl.com/najranf-app-student':ROLE==='g'?'https://tinyurl.com/najranf-app-parent':'https://tinyurl.com/najranf-app-teacher';document.getElementById('apI').href=u;document.getElementById('apA').href=u;document.getElementById('apP').href=u})();
+(function(){var b=document.getElementById('apb');if(APP||STF){b.classList.add('hide');return}var u=ROLE==='s'?'https://tinyurl.com/najranf-app-student':ROLE==='g'?'https://tinyurl.com/najranf-app-parent':'https://tinyurl.com/najranf-app-teacher';document.getElementById('apI').href=u;document.getElementById('apA').href=u;document.getElementById('apP').href=u})();
 var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
 var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
+ a:{ttl:'بوابة <span>الإداريين</span>',doc:'بوابة الإداريين',hi:'مرحباً أ. ',who:'إداري',
+    tiles:[['att','📋','الرصد اليومي','الغياب والتأخر — رصد يومي للطلاب','t10 w'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9'],['qa','⚖️','المساءلات والتنبيهات','ما يصلك من إدارة المدرسة — الاطلاع والرد والتوقيع','t11 w']]},
  t:{ttl:'بوابة <span>المعلم</span>',doc:'بوابة المعلم',hi:'مرحباً أ. ',who:'معلم',
     tiles:[['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['hw','📌','الواجبات','تحديد واجب وموعد تسليمه — يصل للطالب وولي الأمر','t10'],['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9'],['qa','⚖️','المساءلات والتنبيهات','ما يصلك من إدارة المدرسة — الاطلاع والرد والتوقيع','t11'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['rec','📂','جميع ملفاتي المرفوعة','كل ما رفعته في البوابة — عرض وتعديل ونقل','t8 w']]},
  s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك يا ',who:'طالب',open:1,
@@ -818,9 +827,36 @@ document.getElementById('tiles').innerHTML=CF.tiles.map(function(x){return '<but
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
+/* ===== الرصد اليومي للغياب والتأخر — بوابة الإداريين (بنفس عمل الموقع) ===== */
+var AXD=null,AXM='',AXG='',AXS='',AXQ='',AXOP={},AXMSG='';
+function axOpen(){go('vAtt');AXD=null;AXMSG='';axR();axLoad()}
+function axLoad(){run('stAttDay',TOK).then(function(r){AXD=r;axR()}).catch(function(e){$('axB').innerHTML='<div class="card"><div class="err">'+esc(emsg(e))+'</div></div>'})}
+function axF(t){var a=String(t||'').split(':');if(a.length<2)return t||'';var h=+a[0],ap=h>=12?'م':'ص';h=h%12||12;return h+':'+a[1]+' '+ap}
+function axR(){var B=$('axB');if(!AXD){B.innerHTML='<div class="card"><p class="m">⏳ جارٍ التحميل…</p></div>';return}
+  var D=AXD,REC=D.rec||{},R0=D.roster||[],wk=D.dow==='الجمعة'||D.dow==='السبت',tot={abs:0,absx:0,late:0};Object.keys(REC).forEach(function(k){var s=REC[k].st;if(tot[s]!=null)tot[s]++});
+  var h='<div class="card"><div class="hi"><div><b>📋 رصد الغياب والتأخر</b><small>📅 '+esc(D.dow)+' • '+esc(D.date)+(wk?' • إجازة نهاية الأسبوع':'')+'</small></div><button class="back" style="margin:0" onclick="axLoad()">🔄</button></div>'+
+   '<div class="axs"><div style="background:#fee2e2;color:#991b1b">الغياب اليوم<b>'+(tot.abs+tot.absx)+'</b></div><div style="background:#fef3c7;color:#92400e">التأخر اليوم<b>'+tot.late+'</b></div><div style="background:#e3f3ef;color:#0f5e57">عدد الطلاب<b>'+R0.length+'</b></div></div>'+(AXMSG?'<p style="margin:8px 0 0;font-weight:700;color:#0f5e57">'+esc(AXMSG)+'</p>':'')+'</div>'+
+   '<div class="card"><div class="axh"><button style="background:linear-gradient(150deg,#d97706,#92400e);'+(AXM==='late'?'box-shadow:0 0 0 4px #fcd34d':'')+'" onclick="AXM=AXM===\'late\'?\'\':\'late\';AXOP={};axR()"><i>⏰</i>التأخر<small>اليوم: '+tot.late+'</small></button><button style="background:linear-gradient(150deg,#dc2626,#7f1d1d);'+(AXM==='abs'?'box-shadow:0 0 0 4px #fca5a5':'')+'" onclick="AXM=AXM===\'abs\'?\'\':\'abs\';AXOP={};axR()"><i>🚫</i>الغياب<small>اليوم: '+(tot.abs+tot.absx)+'</small></button></div>'+(AXM?'':'<p class="m" style="text-align:center;margin:10px 0 0">اختر «التأخر» أو «الغياب» لعرض الطلاب.</p>')+'</div>';
+  if(!AXM){B.innerHTML=h;return}
+  var G=[],S=[];R0.forEach(function(x){if(G.indexOf(x.g)<0)G.push(x.g);if((!AXG||x.g===AXG)&&S.indexOf(x.sec)<0)S.push(x.sec)});G.sort();S.sort(function(a,b){return String(a).localeCompare(String(b),'ar',{numeric:true})});
+  h+='<div class="card" style="border-top:4px solid '+(AXM==='late'?'#d97706':'#dc2626')+'"><b style="display:block;margin-bottom:8px;color:'+(AXM==='late'?'#92400e':'#991b1b')+'">'+(AXM==='late'?'⏰ اضغط «متأخر» ثم «تأكيد» ويُسجَّل وقت الحضور تلقائياً':'🚫 اختر أمام الطالب: غائب بعذر أو غائب بدون عذر')+'</b>'+
+   '<select class="tsel" onchange="AXG=this.value;AXS=\'\';axR()"><option value="">— كل الصفوف —</option>'+G.map(function(g){return '<option'+(g===AXG?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select>'+
+   '<select class="tsel" style="margin-top:8px" onchange="AXS=this.value;axR()"><option value="">— كل الشعب —</option>'+S.map(function(x){return '<option value="'+esc(x)+'"'+(x===AXS?' selected':'')+'>شعبة '+esc(x)+'</option>'}).join('')+'</select>'+
+   '<input id="axQ" type="search" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--ln);border-radius:12px;font:inherit;margin-top:8px;background:#fff" placeholder="🔎 بحث بالاسم أو الهوية" value="'+esc(AXQ)+'" oninput="AXQ=this.value;clearTimeout(window.__axq);window.__axq=setTimeout(function(){axR();var f=$(\'axQ\');if(f){f.focus();var l=f.value.length;try{f.setSelectionRange(l,l)}catch(e){}}},300)">';
+  if(!AXG&&!AXQ.trim()){B.innerHTML=h+'<p class="m">اختر الصف والشعبة لعرض الطلاب، أو ابحث بالاسم.</p></div>';return}
+  var q=AXQ.trim(),L=R0.filter(function(x){return (!AXG||x.g===AXG)&&(!AXS||x.sec===AXS)&&(!q||(x.n+' '+x.sid).indexOf(q)>=0)}).sort(function(a,b){return (a.g+a.sec).localeCompare(b.g+b.sec,'ar',{numeric:true})||a.n.localeCompare(b.n,'ar')});
+  var dis=wk?' disabled':'',bt=function(c,on){return 'style="border:1.5px solid '+c+';color:'+(on?'#fff':c)+';background:'+(on?c:'')+'"'};
+  h+='<ul class="axl">'+L.slice(0,300).map(function(x){var r=REC[x.sid]||{},ab=r.st==='abs'||r.st==='absx',lt=r.st==='late',cx='<button'+dis+' '+bt('#64748b',0)+' onclick="axSet(\''+x.sid+'\',\'\',this)">✕ إلغاء الرصد</button>',c='';
+    if(AXM==='late'){if(ab)c='<span class="tg" style="background:#94a3b8">'+(r.st==='abs'?'🚫 غائب بدون عذر':'📝 غائب بعذر')+'</span>';else if(lt)c='<span class="tg" style="background:#b45309">⏰ متأخر</span>'+cx;else if(AXOP[x.sid])c='<button'+dis+' '+bt('#15803d',1)+' onclick="axLate(\''+x.sid+'\',this)">✓ تأكيد التأخر</button><button '+bt('#64748b',0)+' onclick="AXOP[\''+x.sid+'\']=0;axR()">إلغاء</button>';else c='<button'+dis+' '+bt('#b45309',0)+' onclick="AXOP[\''+x.sid+'\']=1;axR()">⏰ متأخر</button>'}
+    else{if(lt)c='<span class="tg" style="background:#94a3b8">⏰ متأخر '+esc(axF(r.t))+'</span>';else c='<button'+dis+' '+bt('#1e4f7a',r.st==='absx')+' onclick="axSet(\''+x.sid+'\',\'absx\',this)">📝 غائب بعذر</button><button'+dis+' '+bt('#b91c1c',r.st==='abs')+' onclick="axSet(\''+x.sid+'\',\'abs\',this)">🚫 غائب بدون عذر</button>'+(ab?cx:'')}
+    return '<li><div class="an">'+esc(x.n)+(lt&&r.t?'<small>⏰ '+esc(axF(r.t))+'</small>':'')+'</div><div class="ag">'+esc(x.g)+' / '+esc(x.sec)+'</div><div class="ab">'+c+'</div></li>'}).join('')+'</ul>'+(L.length>300?'<p class="m">يُعرض أول ٣٠٠ — استخدم الفلاتر.</p>':'')+'</div>';
+  B.innerHTML=h}
+function axSet(sid,st,b){b.disabled=true;run('stAttSet',TOK,{sid:sid,st:st}).then(function(r){if(!r.ok)throw new Error(r.error);if(st)AXD.rec[sid]={st:st,t:''};else delete AXD.rec[sid];AXMSG='✓ حُفظ';axR()}).catch(function(e){b.disabled=false;alert(emsg(e))})}
+function axLate(sid,b){b.disabled=true;run('stAttSet',TOK,{sid:sid,st:'late',auto:1}).then(function(r){if(!r.ok)throw new Error(r.error);AXD.rec[sid]={st:'late',t:r.t};AXOP[sid]=0;AXMSG='✓ سُجّل التأخر — '+axF(r.t);axR()}).catch(function(e){b.disabled=false;alert(emsg(e))})}
+
 /* ===== الشريط السفلي والإشعارات والرسائل والإعدادات ===== */
 var BN_V={vHome:'h',vKids:'h',vNot:'n',vMsgs:'m',vSet:'s'},NTD=[],MSI=[],BN_T=0;
-function bnTok(){return ROLE==='t'?TOK:STOK}
+function bnTok(){return TA?TOK:STOK}
 function bnIn(){return !!bnTok()}
 function bnSync(v){var n=$('bnav');if(!n)return;var on=v!=='vLogin'&&bnIn();n.classList.toggle('hide',!on);document.body.classList.toggle('hasnav',on);var k=BN_V[v]||'';[].forEach.call(n.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===k)});if(on&&!BN_T){bnPoll();BN_T=setInterval(bnPoll,180000)}}
 function bnHome(){if(ROLE==='g')go('vKids');else go('vHome')}
@@ -841,7 +877,7 @@ function bnBadge(){var S=jget('nts'),n=ntItems().filter(function(x){return !S[x.
   if(a){a.textContent=n>99?'99+':n;a.classList.toggle('hide',!n)}if(b){b.textContent=m;b.classList.toggle('hide',!m)}}
 function bnPoll(){if(!bnIn())return;var tk=bnTok();
   run('msgInbox',tk).then(function(r){MSI=(r&&r.list)||[];bnBadge();if(!$('vMsgs').classList.contains('hide'))msT()}).catch(function(){});
-  if(ROLE!=='t'||STOK)run('notif',tk).then(function(r){NTD=(r&&r.list)||[];bnBadge();if(!$('vNot').classList.contains('hide'))ntRender()}).catch(function(){});else bnBadge()}
+  if(!TA||STOK)run('notif',tk).then(function(r){NTD=(r&&r.list)||[];bnBadge();if(!$('vNot').classList.contains('hide'))ntRender()}).catch(function(){});else bnBadge()}
 function ntRender(){var L=ntLive(),S=jget('nts'),G=ROLE==='g'&&GKIDS.length>1;
   $('ntL').innerHTML=L.length?L.map(function(x){var ic=NT_IC[x.c]||NT_IC.ban,cl=x.el?"$('"+x.el+"').click()":x.fn||(x.sid?'ntOpen(\''+x.sid+'\')':'');
     return '<li class="'+(S[x.id]?'':'nw')+'"'+(cl?' style="cursor:pointer" onclick="'+cl+'"':'')+'><span class="ni" style="background:'+ic[1]+'">'+ic[0]+'</span><div class="nt2">'+(G&&x.n?'<b>'+esc(x.n)+':</b> ':'')+esc(x.t)+(x.ts?'<small>'+esc(fmtTs(x.ts))+'</small>':'')+'</div></li>'}).join(''):'<li style="justify-content:center;color:var(--mut)">لا توجد إشعارات جديدة</li>'}
@@ -866,10 +902,11 @@ function msSent(){msPanel('<b style="font-size:16px">📤 الرسائل الم�
   else run('msgMine',bnTok()).then(function(r){msSentR(r.list)}).catch(function(e){msPanel('<div class="err">'+esc(emsg(e))+'</div>')})}
 function msSentR(L,ok){L=L||[];msPanel((ok?'<div style="background:#e3f3ef;color:#0f5e57;border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px">✓ وصلت رسالتك إلى إدارة المدرسة.</div>':'')+'<b style="font-size:16px">📤 الرسائل المرسلة</b><ul class="msl">'+(L.length?L.map(function(x){return '<li><div class="mh"><span>إلى: إدارة المدرسة</span><span>'+esc(fmtTs(x.ts))+'</span></div><div class="mb">'+esc(x.t)+'</div>'+(x.rep?'<div class="mr"><b>رد الإدارة'+(x.rts?' • '+esc(fmtTs(x.rts)):'')+':</b>\n'+esc(x.rep)+'</div>':'<small style="color:var(--mut)">⏳ بانتظار الرد</small>')+'</li>'}).join(''):'<li style="text-align:center;color:var(--mut)">لا توجد رسائل مرسلة</li>')+'</ul>')}
 
-function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy','vGMsg','vAbs','vLev','vHw','vQa','vNot','vMsgs','vSet','vRecs'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});lbPlace(v);try{bnSync(v)}catch(e){}window.scrollTo(0,0)}
+function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy','vGMsg','vAbs','vLev','vHw','vQa','vNot','vMsgs','vSet','vRecs','vAtt'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});lbPlace(v);try{bnSync(v)}catch(e){}window.scrollTo(0,0)}
 /* مؤشر الإنجاز يظهر في الشاشة الخارجية للمعلم: شاشة الدخول وأسفل الرئيسية */
 function lbPlace(v){var l=$('lb');if(!l||CF.open||ROLE!=='t')return;if(v==='vHome'){var h=$('vHome');if(l.parentNode!==h){h.appendChild(l);l.classList.add('card','lbh')}loadLB()}else if(v==='vLogin'){var g=$('vLogin');if(l.parentNode!==g){g.appendChild(l);l.classList.remove('card','lbh')}}}
-function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null,a)})}
+function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(function(e){if(/تم إيقاف حسابك/.test(String(e&&e.message||e)))suspOut(String(e.message||e));rej(e)})[fn].apply(null,a)})}
+function suspOut(m){if(window.__so)return;window.__so=1;setTimeout(function(){window.__so=0;try{if(ROLE==='g')gOut();else logout()}catch(e){}try{bnSync('vLogin')}catch(e){}var x=$('eIn');if(x)x.textContent=m},50)}
 function emsg(e){var m=(e&&e.message)||String(e||'');return m.replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')||'حدث خطأ، حاول مرة أخرى.'}
 function nId(s){return String(s||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/\D/g,'')}
 function kb(n){return n<1048576?Math.max(1,Math.round(n/1024))+' ك.ب':(n/1048576).toFixed(1)+' م.ب'}
@@ -888,7 +925,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){thApply();var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();qaChk()}}
+function showHome(n,s,rec){thApply();var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk();if(TA)qaChk()}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var NW=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}),nn=NW.length,b=$('rb');if(!b)return;
   var mx=NW.reduce(function(a,x){return x.ad>a?x.ad:a},'');
@@ -906,7 +943,7 @@ function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
     (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button title="يخفي الملف من قائمتك فقط ويبقى عند الإدارة" onclick="recHide('+i+',this)">🙈 إخفاء</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
 function openNotes(){go('vRecs');var d=$('recC');d.open=true;var k=REC.findIndex(function(x){return x.nt&&x.ns==='جديدة'});setTimeout(function(){var el=$('ri'+(k<0?0:k))||d;el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
-setInterval(function(){if(TOK&&ROLE==='t'&&$('vLogin').classList.contains('hide'))run('ping',TOK).catch(function(){})},120000);
+setInterval(function(){if(TOK&&TA&&$('vLogin').classList.contains('hide'))run('ping',TOK).catch(function(){})},120000);
 function recEdit(i){var x=REC[i],b=$('rx'+i);if(!x)return;
   b.innerHTML='<input id="re_t'+i+'" type="text" maxlength="120" value="'+esc(x.t)+'"><textarea id="re_d'+i+'" maxlength="2000" placeholder="الشرح (اختياري)">'+esc(x.ds||'')+'</textarea><div class="ra"><button class="sv" onclick="recSave('+i+',this)">💾 حفظ</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
 function recSave(i,btn){var x=REC[i],t=$('re_t'+i).value.trim(),d=$('re_d'+i).value.trim();if(!t){$('re_e'+i).textContent='اكتب العنوان.';return}
@@ -937,7 +974,7 @@ function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){STOK='';SU=null;try{ksDel('stk')}catch(e){}TOK='';$('stuMe').classList.add('hide');go('vLogin');return}TOK='';try{ksDel('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
-function openForm(k){if(k==='rec'){go('vRecs');return}if(k==='qa'){qaOpen();return}if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
+function openForm(k){if(k==='att'){axOpen();return}if(k==='rec'){go('vRecs');return}if(k==='qa'){qaOpen();return}if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
@@ -1039,7 +1076,7 @@ function loadLB(){if(CF.open||ROLE!=='t')return;if(Date.now()-LB_T<20000)return;
   setTimeout(function(){[].forEach.call(el.querySelectorAll('.br,.sb i'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},60);
  }).catch(function(){})}
 var LB_T=0;loadLB();setInterval(function(){if(!$('vLogin').classList.contains('hide')||!$('vHome').classList.contains('hide'))loadLB()},120000);
-if(ROLE==='t'){$('tCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول المعلم';document.querySelector('#vLogin .m').textContent='أدخل رقم الهوية أو الإقامة ورمز الدخول الذي تسلّمته من إدارة المدرسة، ثم يمكنك رفع ملفاتك ومتابعة طلابك.';$('lockT').textContent='لا يُسمح بالدخول إلا بعد التحقق من رقم الهوية أو الإقامة ورمز الدخول المحدَّد من إدارة المدرسة.';$('tCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()})}
+if(TA){$('tCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent=STF?'دخول الإداري':'دخول المعلم';document.querySelector('#vLogin .m').textContent='أدخل رقم الهوية أو الإقامة ورمز الدخول الذي تسلّمته من إدارة المدرسة، ثم يمكنك رفع ملفاتك ومتابعة طلابك.';$('lockT').textContent='لا يُسمح بالدخول إلا بعد التحقق من رقم الهوية أو الإقامة ورمز الدخول المحدَّد من إدارة المدرسة.';$('tCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()})}
 if(ROLE==='g'){$('gCodeB').classList.remove('hide');document.querySelector('#vLogin h2').textContent='دخول ولي الأمر';document.querySelector('#vLogin .m').textContent='أدخل رقم هويتك المسجّل لدى المدرسة والرمز السري لمتابعة أبنائك.';document.querySelector('#vLogin .lock span').textContent='يمكنك فقط الاطلاع على متابعة أبنائك ودرجاتهم كما يسجلها المعلمون.';$('gCode').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
   ksBoot(function(){try{var gs=JSON.parse(localStorage.getItem('gtk')||'null');if(gs&&gs.t){STOK=gs.t;GKIDS=gs.k||[];gHome(gs.n)}}catch(e){}})}
 else ksBoot(function(){try{var s=JSON.parse(localStorage.getItem('tp'+ROLE)||'null');if(s&&s.t){TOK=s.t;showHome(s.n,s.s,[]);run('myUploads',TOK).then(function(r){if(r&&r.recent)renderRec(r.recent)}).catch(function(e){if(/انتهت الجلسة|غير مسموح/.test(emsg(e)))logout()})}}catch(e){}});
@@ -1179,7 +1216,7 @@ function stLogin(){var id=nId($('stIn').value);$('stE').textContent='';
     STOK=r.token;try{ksSet('stk',JSON.stringify({t:r.token}))}catch(e){}myLoad('')}).catch(function(e){b.disabled=false;b.textContent='عرض متابعتي';$('stE').textContent=emsg(e)})}
 function stOut(){logout()}
 function myBack(){if(ROLE==='g'){go(GKIDS.length>1?'vKids':'vKids');return}go('vHome')}
-function myLoad(sid){go('vMy');$('myH').innerHTML='';$('myL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';
+function myLoad(sid){try{var S0=jget('nts'),c0=0;NTD.forEach(function(x){if(!S0[x.id]&&(ROLE!=='g'||!sid||x.sid===sid)){S0[x.id]=Date.now();c0=1}});if(c0){jset('nts',S0);bnBadge()}}catch(e){}go('vMy');$('myH').innerHTML='';$('myL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';
   run('myTrack',STOK,sid).then(myR).catch(function(e){var m=emsg(e);$('myL').innerHTML='<div class="err">'+esc(m)+'</div>';if(/انتهت الجلسة/.test(m)){try{ksDel(ROLE==='g'?'gtk':'stk')}catch(x){}STOK='';setTimeout(function(){if(ROLE==='g')gOut();else openMy()},2000)}})}
 function chipV(c,v,sj){var U='<b class="ar u">⬆</b>',D='<b class="ar d">⬇</b>',M=sj?' مادة '+esc(sj):'';
   if(c==='b')return v?'<span class="chip'+(v==='ok'?' g':' n')+'">'+(v==='ok'?U:D)+BH[v][0]+' '+BH[v][1]+(sj?' في حصة '+esc(sj):'')+'</span>':'';
@@ -1221,7 +1258,7 @@ function dshGo(id){if(id==='@gm'){gmOpen();return}var el=$(id);if(!el)return;
 /* ===== المساءلات والتنبيهات — المعلم ===== */
 var QAL=[],QSIG={},QTX={};
 var QIC={'مساءلة':'⚖️','تنبيه':'⚠️','لفت نظر':'👁️'};
-function qaChk(){if(ROLE!=='t'||!TOK)return;run('myQ',TOK).then(function(r){QAL=(r&&r.list)||[];var nn=QAL.filter(function(x){return !x.rep}).length,nw=QAL.filter(function(x){return !x.seen}).length,b=$('qb');if(!b)return;
+function qaChk(){if(!TA||!TOK)return;run('myQ',TOK).then(function(r){QAL=(r&&r.list)||[];var nn=QAL.filter(function(x){return !x.rep}).length,nw=QAL.filter(function(x){return !x.seen}).length,b=$('qb');if(!b)return;
   if(!nn){b.classList.add('hide');return}var ty=QAL.filter(function(x){return !x.rep}).map(function(x){return x.type});var t1=ty.indexOf('مساءلة')>=0?'مساءلة':ty[0]||'تنبيه';
   var same=ty.every(function(z){return z===t1}),PL={'مساءلة':'مساءلات','تنبيه':'تنبيهات','لفت نظر':'لفت نظر'};b.innerHTML='<span class="qbi">'+(QIC[t1]||'⚠️')+'</span><span><b>لديك '+(nn===1?t1:nn+' '+(same?PL[t1]:'مساءلات وتنبيهات'))+' من إدارة المدرسة'+(nw?' 🔴 جديد':'')+'</b><small>اضغط للاطلاع على المحتوى والرد والتوقيع</small></span>';b.classList.remove('hide')}).catch(function(){})}
 function qaOpen(){go('vQa');$('qaL').innerHTML='<p class="m">⏳ جارٍ التحميل…</p>';run('myQ',TOK).then(function(r){QAL=(r&&r.list)||[];qaR()}).catch(function(e){$('qaL').innerHTML='<div class="err">'+esc(emsg(e))+'</div>'})}

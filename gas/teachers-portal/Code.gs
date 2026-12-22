@@ -24,7 +24,10 @@ const CFG = {
          head: ['اسم الطالب'],
          grades: ['الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'],
          kinds: { ach: 'ملف الإنجاز', res: 'البحوث', qdr: 'نتائج القدرات العامة والتحصيل الدراسي', exc: 'الأعذار الطبية والرسمية' },
-         tests: ['القدرات العامة', 'التحصيل الدراسي'] }
+         tests: ['القدرات العامة', 'التحصيل الدراسي'] },
+    a: { title: 'بوابة الإداريين', sheet: 'الإداريون', log: 'سجل رفع الإداريين', folder: 'الإداريون',
+         head: ['اسم الإداري', 'رقم الهوية / الإقامة', 'العمل / المسمى', 'مفعّل (نعم / لا)', 'رمز الدخول'],
+         kinds: {}, reqSheet: 'طلبات الإداريين', reqTypes: ['صيانة', 'احتياج', 'طلب خاص'], reqMax: 1500 }
   },
   MAX_MB: 10,
   OPEN_PER_HOUR: 300,   // أقصى عدد ملفات تُرفع في الساعة من بوابة الطلاب المفتوحة
@@ -32,7 +35,15 @@ const CFG = {
   SESSION_MIN: 120,
   TZ: 'Asia/Riyadh'
 };
-const role_ = r => CFG.ROLES[r === 's' ? 's' : 't'];
+const role_ = r => CFG.ROLES[r === 's' ? 's' : r === 'a' ? 'a' : 't'];
+function staffSheet_() { const R = CFG.ROLES.a; let sh = ss_().getSheetByName(R.sheet); if (!sh) { sh = ss_().insertSheet(R.sheet); sh.appendRow(R.head); head_(sh, R.head.length, [200, 140, 180, 110, 120]); sh.getRange('B:B').setNumberFormat('@'); } return sh; }
+/* إيقاف الحسابات: جماعي (لكل بوابة) أو فردي — يمنع الدخول ويُخرج الجلسات المفتوحة */
+const OFF_MSG = 'تم إيقاف حسابك مؤقتاً، تواصل مع إدارة المدرسة.';
+function offMap_() { const C = CacheService.getScriptCache(); let j = C.get('offm'); if (j) { try { return JSON.parse(j); } catch (e) {} }
+  const P = PropertiesService.getScriptProperties().getProperties(), o = {}; Object.keys(P).forEach(k => { if (/^(SUSP|OFF)_/.test(k) && P[k]) o[k] = 1; });
+  try { C.put('offm', JSON.stringify(o), 60); } catch (e) {} return o; }
+function offSet_(k, on) { const P = PropertiesService.getScriptProperties(); if (on) P.setProperty(k, '1'); else P.deleteProperty(k); CacheService.getScriptCache().remove('offm'); }
+function offKind_(r) { return r === 'st' ? 's' : r === 'g' ? 'g' : r === 'a' ? 'a' : r === 't' ? 't' : ''; }
 
 /* ========== الإعداد (يُشغَّل مرة واحدة من المحرر) ========== */
 /* حماية: دوال الإعداد تعمل من محرر Apps Script فقط (لا يمكن استدعاؤها من صفحات البوابة) */
@@ -99,7 +110,7 @@ function root_() {
 
 /* ========== صفحة الويب ========== */
 function doGet(e) {
-  const pp = e && e.parameter && e.parameter.p, r = pp === 's' ? 's' : pp === 'g' ? 'g' : 't';
+  const pp = e && e.parameter && e.parameter.p, r = pp === 's' ? 's' : pp === 'g' ? 'g' : pp === 'a' ? 'a' : 't';
   const t = HtmlService.createTemplateFromFile('Index');
   t.ROLE = r;
   t.APP = e && e.parameter && e.parameter.app === '1' ? '1' : '';
@@ -132,7 +143,7 @@ function rate_(key, max, sec) {
 function safeName_(s) {
   return String(s).replace(/[\\\/:*?"<>|#%\n\r\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'ملف';
 }
-function findPerson_(r, id) {
+function findPerson_(r, id, wantOff) {
   const sh = ss_().getSheetByName(role_(r).sheet);
   if (!sh) return null;
   const n = sh.getLastRow();
@@ -140,7 +151,7 @@ function findPerson_(r, id) {
   const v = sh.getRange(2, 1, n - 1, 5).getDisplayValues();
   for (const r of v) {
     if (normId_(r[1]) === id && String(r[0]).trim()) {
-      if (/^\s*لا\s*$/.test(r[3])) return null;
+      if (/^\s*لا\s*$/.test(r[3])) return wantOff ? 'off' : null;
       return { name: String(r[0]).trim(), sub: String(r[2] || '').trim(), code: normCode_(r[4]) };
     }
   }
@@ -154,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g71';
+const GS_BUILD = 'g72';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -189,7 +200,7 @@ function rebuild_(tok) {
   if (!m || b64u_(Utilities.computeHmacSha256Signature(m[1], tkKey_())) !== m[2]) return null;
   let o; try { o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(m[1] + '==='.slice(0, (4 - m[1].length % 4) % 4))).getDataAsString()); } catch (e) { return null; }
   if (!o || !o.id || Date.now() - (+o.t || 0) > DEV_DAYS_ * 864e5) return null;
-  if (o.r === 't' || o.r === 's') { if (role_(o.r).open) return null; const t = findPerson_(o.r, o.id); if (!t || (o.r === 't' && (!t.code || o.c !== codeFp_(t.code)))) return null; return { id: o.id, name: t.name, sub: t.sub, r: o.r, c: o.c || '' }; }
+  if (o.r === 't' || o.r === 's' || o.r === 'a') { if (role_(o.r).open) return null; const t = findPerson_(o.r, o.id); if (!t || ((o.r === 't' || o.r === 'a') && (!t.code || o.c !== codeFp_(t.code)))) return null; return { id: o.id, name: t.name, sub: t.sub, r: o.r, c: o.c || '' }; }
   if (o.r === 'st') { const st = roster_().filter(x => x.sid === o.id)[0]; return st && st.son ? { id: o.id, name: st.n, r: 'st' } : null; }
   if (o.r === 'g') { const all = roster_().filter(x => x.gid === o.id), kids = all.filter(x => x.gon); if (!kids.length || o.c !== codeFp_('g|' + gCode_(all))) return null; return { id: o.id, name: kids[0].gn, r: 'g', kids: kids.map(k => k.sid), c: o.c }; }
   return null;
@@ -201,14 +212,15 @@ function sess_(tok, view) {
   if (!raw) throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.');
   C.put(key, raw, CFG.SESSION_MIN * 60);
   const s = JSON.parse(raw);
-  if ((s.r === 't' || s.r === 'g') && s.id) { const cf = C.get((s.r === 'g' ? 'gc_' : 'tc_') + s.id); if (cf !== null && cf !== (s.c || '')) { C.remove(key); throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.'); } }
+  { const om = offMap_(), kd = offKind_(s.r); if (kd && (om['SUSP_' + kd] || (s.id && om['OFF_' + s.id]))) throw new Error(OFF_MSG); }
+  if ((s.r === 't' || s.r === 'g' || s.r === 'a') && s.id) { const cf = C.get((s.r === 'g' ? 'gc_' : 'tc_') + s.id); if (cf !== null && cf !== (s.c || '')) { C.remove(key); throw new Error('انتهت الجلسة، أدخل رقم الهوية أو الإقامة من جديد.'); } }
   if (!view && (s.r === 'st' || s.r === 'g')) throw new Error('غير مسموح.');
   touch_(s);
   return s;
 }
 // آخر نشاط للمعلم (لعمود «آخر دخول» في الموقع)
 function touch_(s) {
-  if (!s || !s.id || s.r !== 't') return;
+  if (!s || !s.id || (s.r !== 't' && s.r !== 'a')) return;
   const C = CacheService.getScriptCache(), k = 'ts_' + s.id;
   if (C.get(k)) return;
   C.put(k, '1', 60);
@@ -251,20 +263,21 @@ function guest() {
 }
 
 function verify(idRaw, r, codeRaw) {
-  r = r === 's' ? 's' : 't';
+  r = r === 's' ? 's' : r === 'a' ? 'a' : 't';
   if (role_(r).open) return guest();
   const id = normId_(idRaw);
   if (!/^[12]\d{9}$/.test(id)) return { ok: false, msg: 'رقم الهوية أو الإقامة يتكون من 10 أرقام ويبدأ بـ 1 أو 2.' };
   const C = CacheService.getScriptCache();
   const fails = +(C.get('fails') || 0);
   if (fails >= 600) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
+  if (r !== 's') { const om = offMap_(); if (om['SUSP_' + r] || om['OFF_' + id]) return { ok: false, msg: OFF_MSG }; if (findPerson_(r, id, 1) === 'off') return { ok: false, msg: OFF_MSG }; }
   const t = findPerson_(r, id);
   if (!t) {
     C.put('fails', String(fails + 1), 600);
     return { ok: false, msg: 'رقم الهوية أو الإقامة غير مسجّل في ' + role_(r).title + '. تواصل مع إدارة المدرسة.' };
   }
   let cf = '';
-  if (r === 't') {
+  if (r === 't' || r === 'a') {
     if (!t.code) return { ok: false, msg: 'لم تُحدِّد إدارة المدرسة رمز دخول لحسابك بعد. تواصل مع الإدارة لاستلام رمز الدخول.' };
     const fk = 'tf_' + id, tf = +(C.get(fk) || 0);
     if (tf >= 5) return { ok: false, msg: 'محاولات كثيرة غير صحيحة لرمز الدخول. حاول بعد 15 دقيقة.' };
@@ -468,7 +481,7 @@ function doPost(e) {
     const CK = CacheService.getScriptCache(), bad = +(CK.get('badkey') || 0);
     if (bad >= 30) return out({ ok: false, error: 'محاولات كثيرة، حاول بعد 10 دقائق' });
     if (!K || q.key !== K) { CK.put('badkey', String(bad + 1), 600); return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' }); }
-    const ss = ss_(), T = ss.getSheetByName(role_('t').sheet);
+    const ss = ss_(), T = q.role === 'a' ? staffSheet_() : ss.getSheetByName(role_('t').sheet);
     if (q.action === 'roster') {
       const PP = PropertiesService.getScriptProperties().getProperties();
       return out({ ok: true, now: Date.now(), rows: roster_(true).map(x => ({ g: x.g, sec: x.sec, n: x.n, sid: x.sid, gid: x.gid, gn: x.gn, gp: x.gp ? '••••' + x.gp.slice(-4) : '', gc: x.gc || '', son: x.son, gon: x.gon, ls: +(PP['LST_' + x.sid] || 0), lg: +(PP['LSG_' + x.gid] || 0) })) });
@@ -536,14 +549,15 @@ function doPost(e) {
       return out({ ok: true, sig: String(sh.getRange(2, 2).getValue() || '') });
     }
     if (q.action === 'qList') {
-      return out({ ok: true, list: qaRows_().reverse() });
+      const SI = {}; try { const S = staffSheet_(), n2 = S.getLastRow(); if (n2 > 1) S.getRange(2, 2, n2 - 1, 1).getDisplayValues().forEach(x => SI[normId_(x[0])] = 1); } catch (e) {}
+      return out({ ok: true, list: qaRows_().filter(x => q.role === 'a' ? SI[x.tid] : !SI[x.tid]).reverse() });
     }
     if (q.action === 'qAdd') {
       const tid = normId_(q.tid), type = QA_TYPES.indexOf(q.type) >= 0 ? q.type : 'تنبيه', subj = clean_(q.subj, 150), body = clean_(q.body, 4000), from = clean_(q.from, 120) || 'مدير المدرسة';
       if (!/^[12]\d{9}$/.test(tid)) return out({ ok: false, error: 'اختر المعلم.' });
       if (subj.length < 3) return out({ ok: false, error: 'اكتب موضوع ' + type + '.' });
       if (body.length < 5) return out({ ok: false, error: 'اكتب نص ' + type + '.' });
-      const t = findPerson_('t', tid) || {};
+      const t = findPerson_(q.role === 'a' ? 'a' : 't', tid) || {};
       const nmR = T.getLastRow() > 1 ? T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues().filter(x => normId_(x[1]) === tid)[0] : null;
       const tn = t.name || (nmR ? String(nmR[0]).trim() : '');
       if (!tn) return out({ ok: false, error: 'المعلم غير موجود.' });
@@ -561,11 +575,11 @@ function doPost(e) {
       return out({ ok: true });
     }
     if (q.action === 'leaves') {
-      const sh = lvSheet_(), n = sh.getLastRow();
+      const sh = lvSheet_(q.role), n = sh.getLastRow();
       return out({ ok: true, list: n > 1 ? sh.getRange(2, 1, n - 1, 12).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[1]).reverse() : [] });
     }
     if (q.action === 'leaveSet' || q.action === 'leaveDelete') {
-      const sh = lvSheet_(), r = +q.r;
+      const sh = lvSheet_(q.role), r = +q.r;
       if (r < 2 || r > sh.getLastRow() || sh.getRange(r, 1).getDisplayValue() !== String(q.d || '')) return out({ ok: false, error: 'الطلب تغيّر، حدّث الصفحة' });
       if (q.action === 'leaveDelete') sh.getRange(r, 1, 1, 12).clearContent();
       else { const st = ['بانتظار الموافقة', 'معتمد', 'مرفوض', 'تم الاطلاع'].indexOf(q.s) >= 0 ? q.s : 'تم الاطلاع', a = clean_(q.a, 500);
@@ -584,12 +598,7 @@ function doPost(e) {
       else { const a = clean_(q.a, 1000); sh.getRange(r, 8, 1, 3).setValues([['تم الرد', a, a ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm') : '']]); }
       return out({ ok: true });
     }
-    if (q.action === 'attDay') {
-      const T = attToday_(), A = attRows_(), rec = {}, cum = {};
-      A.forEach(x => { const k = attKey_(x.st); if (!k) return; const c = cum[x.sid] = cum[x.sid] || [0, 0]; if (k === 'late') c[1]++; else c[0]++; if (x.d === T.iso) rec[x.sid] = { st: k, t: x.t, by: x.by }; });
-      const R0 = roster_(true).map(z => ({ sid: z.sid, n: z.n, g: z.g, sec: z.sec }));
-      return out({ ok: true, date: T.iso, dow: T.dow, roster: R0, rec: rec, cum: cum });
-    }
+    if (q.action === 'attDay') return out(attDay_());
     if (q.action === 'psetGet') {
       const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow(), cnt = {};
       if (n > 1) sh.getRange(2, 2, n - 1, 1).getDisplayValues().forEach(x => { if (x[0]) cnt[x[0]] = (cnt[x[0]] || 0) + 1; });
@@ -605,12 +614,14 @@ function doPost(e) {
       if (q.action === 'newTerm' || (old.term && (old.term !== term || old.year !== year))) P.setProperty('MSG_FROM', Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'));
       return out({ ok: true, pset: pset_() });
     }
+    if (q.action === 'suspGet') { const om = offMap_(); return out({ ok: true, t: !!om.SUSP_t, a: !!om.SUSP_a, s: !!om.SUSP_s, g: !!om.SUSP_g }); }
+    if (q.action === 'suspSet') { const k = ['t', 'a', 's', 'g'].indexOf(q.kind) >= 0 ? q.kind : ''; if (!k) return out({ ok: false, error: 'نوع غير صحيح' }); offSet_('SUSP_' + k, !!q.on); return out({ ok: true }); }
     if (q.action === 'msgList') {
-      const r = ['t', 's', 'g'].indexOf(q.role) >= 0 ? q.role : 't', fr = msFrom_(), L = msRows_().filter(x => x.role === r && (!fr || x.ts >= fr));
+      const r = ['t', 's', 'g', 'a'].indexOf(q.role) >= 0 ? q.role : 't', fr = msFrom_(), L = msRows_().filter(x => x.role === r && (!fr || x.ts >= fr));
       return out({ ok: true, from: fr, sent: L.filter(x => x.from === 'admin').reverse().slice(0, 200), inbox: L.filter(x => x.to === 'admin').reverse().slice(0, 300) });
     }
     if (q.action === 'msgAdd') {
-      const r = ['t', 's', 'g'].indexOf(q.role) >= 0 ? q.role : '', t = clean_(q.text, 1500);
+      const r = ['t', 's', 'g', 'a'].indexOf(q.role) >= 0 ? q.role : '', t = clean_(q.text, 1500);
       if (!r || t.length < 3) return out({ ok: false, error: 'اكتب نص الرسالة.' });
       const ids = q.to === '*' ? '*' : (Array.isArray(q.to) ? q.to : []).map(normId_).filter(x => /^[12]\d{9}$/.test(x)).slice(0, 2000).join(',');
       if (!ids) return out({ ok: false, error: 'اختر المستلمين.' });
@@ -626,25 +637,7 @@ function doPost(e) {
       else { const t = clean_(q.text, 1500); if (t.length < 2) return out({ ok: false, error: 'اكتب الرد.' }); sh.getRange(x.r, 8, 1, 2).setValues([[t, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]); }
       return out({ ok: true });
     }
-    if (q.action === 'attSet') {
-      const T = attToday_(), sid = normId_(q.sid), st = ATT_ST[q.st] ? q.st : '', z = roster_().filter(x => x.sid === sid)[0];
-      if (!z) return out({ ok: false, error: 'الطالب غير موجود' });
-      if (['الجمعة', 'السبت'].indexOf(T.dow) >= 0 && st) return out({ ok: false, error: 'اليوم إجازة نهاية الأسبوع.' });
-      // التأخر التلقائي: الوقت يُسجَّل من ساعة الخادم بتوقيت السعودية لحظة التأكيد، ويبقى ثابتاً بعد ذلك
-      const autoT = st === 'late' && q.auto ? Utilities.formatDate(new Date(), CFG.TZ, 'HH:mm') : '';
-      let t = st === 'late' ? (autoT || (/^(0?[6-9]|1[01]):[0-5]\d$/.test(String(q.t || '')) ? String(q.t) : '')) : '';
-      if (autoT) { const old = attRows_().filter(x => x.sid === sid && x.d === T.iso)[0]; if (old && old.st === ATT_ST.late && old.t) return out({ ok: true, date: T.iso, t: old.t, kept: true }); }
-      if (st === 'late' && !t) return out({ ok: false, error: 'أدخل وقت الحضور — لا يُحسب التأخر بدون وقت (من 6:00 إلى 11:59).' });
-      const lock = LockService.getScriptLock(); lock.waitLock(20000);
-      try {
-        const sh = attSheet_(), ex = attRows_().filter(x => x.sid === sid && x.d === T.iso)[0];
-        const vals = [T.iso, T.dow, sid, z.n, z.g, z.sec, st ? ATT_ST[st] : '', t, clean_(q.by, 60), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
-        if (ex) { if (st) sh.getRange(ex.r, 1, 1, 10).setValues([vals]); else sh.deleteRow(ex.r); }
-        else if (st) { const r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 10).setNumberFormat('@').setValues([vals]); }
-      } finally { lock.releaseLock(); }
-      try { ntAdd_([[sid, 'A|' + sid + '|' + T.iso, st === 'late' ? 'late' : st ? 'abs' : '', st === 'late' ? 'تم تسجيل حالة تأخر اليوم' + (t ? ' (' + t + ')' : '') + ' — راجع الصفحة الرئيسية (التأخر)' : st ? 'تم تسجيل حالة غياب اليوم' + (st === 'absx' ? ' بعذر' : '') + ' — راجع الصفحة الرئيسية (الغياب)' : '']]); } catch (e) {}
-      return out({ ok: true, date: T.iso, t: t });
-    }
+    if (q.action === 'attSet') return out(attSet_(q));
     if (q.action === 'trkSummary') {
       const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow();
       const TN = {}; if (T && T.getLastRow() > 1) T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues().forEach(x => TN[normId_(x[1])] = x[0]);
@@ -766,7 +759,7 @@ function doPost(e) {
       if (!x) return out({ ok: false, error: 'الطالب غير موجود، حدّث الصفحة' });
       const sh = ss.getSheetByName(TRK.ROSTER);
       if (q.action === 'rosterDelete') sh.deleteRow(x.r);
-      else sh.getRange(x.r, q.who === 'g' ? 9 : 8).setValue(q.on ? 'نعم' : 'لا');
+      else { sh.getRange(x.r, q.who === 'g' ? 9 : 8).setValue(q.on ? 'نعم' : 'لا'); if (q.who !== 'g') offSet_('OFF_' + sid, !q.on); }
       roster_(true);
       return out({ ok: true });
     }
@@ -831,12 +824,12 @@ function doPost(e) {
       return out({ ok: true });
     }
     if (q.action === 'requests') {
-      const sh = reqSheet_(), n = sh.getLastRow();
+      const sh = reqSheet_(q.role), n = sh.getLastRow();
       const v = n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => [i + 2].concat(x)).filter(x => x[1]) : [];
       return out({ ok: true, list: v.reverse() });
     }
     if (q.action === 'reqStatus' || q.action === 'reqDelete' || q.action === 'reqReply') {
-      const sh = reqSheet_(), r = +q.r;
+      const sh = reqSheet_(q.role), r = +q.r;
       if (!(r >= 2 && r <= sh.getLastRow())) return out({ ok: false, error: 'الطلب غير موجود، حدّث الصفحة' });
       const v = sh.getRange(r, 1, 1, 3).getDisplayValues()[0];
       if (v[0] !== q.d || normId_(v[2]) !== normId_(q.id)) return out({ ok: false, error: 'تغيّر السجل، حدّث الصفحة وحاول مرة أخرى' });
@@ -856,6 +849,7 @@ function doPost(e) {
       const r = +q.r;
       if (!(r >= 2 && r <= T.getLastRow())) return out({ ok: false, error: 'صف غير صحيح' });
       T.getRange(r, 4).setValue(q.on ? 'نعم' : 'لا');
+      try { const id = normId_(T.getRange(r, 2).getDisplayValue()); if (id) offSet_('OFF_' + id, !q.on); } catch (e) {}
       return out({ ok: true });
     }
     return out({ ok: false, error: 'طلب غير معروف' });
@@ -1002,8 +996,8 @@ function noteDone_(sh, r) {
 
 /* ========== طلبات المعلمين (صيانة / احتياج / طلب خاص) ========== */
 const REQ_HEAD_ = ['التاريخ والوقت', 'اسم المعلم', 'رقم الهوية / الإقامة', 'التخصص / المادة', 'نوع الطلب', 'تفاصيل الطلب', 'الحالة', 'تاريخ الحالة', 'رد الإدارة', 'تاريخ الرد'];
-function reqSheet_() {
-  const ss = ss_(), R = role_('t');
+function reqSheet_(r) {
+  const ss = ss_(), R = role_(r === 'a' ? 'a' : 't');
   let sh = ss.getSheetByName(R.reqSheet);
   if (!sh) {
     sh = ss.insertSheet(R.reqSheet);
@@ -1016,7 +1010,7 @@ function reqSheet_() {
 function myRequests(tok) {
   const s = sess_(tok);
   if (role_(s.r).open) throw new Error('غير مسموح.');
-  const sh = reqSheet_(), n = sh.getLastRow();
+  const sh = reqSheet_(s.r), n = sh.getLastRow();
   const out = [];
   if (n > 1) sh.getRange(2, 1, n - 1, 10).getDisplayValues().forEach((v, i) => {
     if (v[0] && normId_(v[2]) === s.id) out.push({ r: i + 2, d: v[0], t: v[4], x: v[5], s: v[6], a: v[8], ad: v[9] });
@@ -1036,7 +1030,7 @@ function sendRequest(tok, type, det) {
   if (c >= 15) throw new Error('وصلت للحد اليومي من الطلبات (15 طلباً). حاول غداً.');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const sh = reqSheet_(), r = sh.getLastRow() + 1;
+    const sh = reqSheet_(s.r), r = sh.getLastRow() + 1;
     sh.getRange(r, 3).setNumberFormat('@');
     sh.getRange(r, 1, 1, 8).setValues([[Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), s.name, s.id, s.sub || '', type, det, 'جديد', '']]);
   } finally { lock.releaseLock(); }
@@ -1271,6 +1265,37 @@ function trkSave(tok, ci, week, patch) {
   return { ok: true };
 }
 
+function attSet_(q) {
+  const out = o => o;
+      const T = attToday_(), sid = normId_(q.sid), st = ATT_ST[q.st] ? q.st : '', z = roster_().filter(x => x.sid === sid)[0];
+      if (!z) return out({ ok: false, error: 'الطالب غير موجود' });
+      if (['الجمعة', 'السبت'].indexOf(T.dow) >= 0 && st) return out({ ok: false, error: 'اليوم إجازة نهاية الأسبوع.' });
+      // التأخر التلقائي: الوقت يُسجَّل من ساعة الخادم بتوقيت السعودية لحظة التأكيد، ويبقى ثابتاً بعد ذلك
+      const autoT = st === 'late' && q.auto ? Utilities.formatDate(new Date(), CFG.TZ, 'HH:mm') : '';
+      let t = st === 'late' ? (autoT || (/^(0?[6-9]|1[01]):[0-5]\d$/.test(String(q.t || '')) ? String(q.t) : '')) : '';
+      if (autoT) { const old = attRows_().filter(x => x.sid === sid && x.d === T.iso)[0]; if (old && old.st === ATT_ST.late && old.t) return out({ ok: true, date: T.iso, t: old.t, kept: true }); }
+      if (st === 'late' && !t) return out({ ok: false, error: 'أدخل وقت الحضور — لا يُحسب التأخر بدون وقت (من 6:00 إلى 11:59).' });
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const sh = attSheet_(), ex = attRows_().filter(x => x.sid === sid && x.d === T.iso)[0];
+        const vals = [T.iso, T.dow, sid, z.n, z.g, z.sec, st ? ATT_ST[st] : '', t, clean_(q.by, 60), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
+        if (ex) { if (st) sh.getRange(ex.r, 1, 1, 10).setValues([vals]); else sh.deleteRow(ex.r); }
+        else if (st) { const r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 10).setNumberFormat('@').setValues([vals]); }
+      } finally { lock.releaseLock(); }
+      try { ntAdd_([[sid, 'A|' + sid + '|' + T.iso, st === 'late' ? 'late' : st ? 'abs' : '', st === 'late' ? 'تم تسجيل حالة تأخر اليوم' + (t ? ' (' + t + ')' : '') + ' — راجع الصفحة الرئيسية (التأخر)' : st ? 'تم تسجيل حالة غياب اليوم' + (st === 'absx' ? ' بعذر' : '') + ' — راجع الصفحة الرئيسية (الغياب)' : '']]); } catch (e) {}
+      return out({ ok: true, date: T.iso, t: t });
+    }
+function attDay_() {
+  const out = o => o;
+      const T = attToday_(), A = attRows_(), rec = {}, cum = {};
+      A.forEach(x => { const k = attKey_(x.st); if (!k) return; const c = cum[x.sid] = cum[x.sid] || [0, 0]; if (k === 'late') c[1]++; else c[0]++; if (x.d === T.iso) rec[x.sid] = { st: k, t: x.t, by: x.by }; });
+      const R0 = roster_(true).map(z => ({ sid: z.sid, n: z.n, g: z.g, sec: z.sec }));
+      return out({ ok: true, date: T.iso, dow: T.dow, roster: R0, rec: rec, cum: cum });
+    }
+/** بوابة الإداريين: الرصد اليومي للغياب والتأخر بنفس عمل الموقع */
+function staffUser_(tok) { const s = sess_(tok); if (s.r !== 'a') throw new Error('غير مسموح.'); return s; }
+function stAttDay(tok) { staffUser_(tok); return attDay_(); }
+function stAttSet(tok, q) { const s = staffUser_(tok); q = q || {}; rate_('as_' + s.id, 600, 3600); return attSet_({ sid: q.sid, st: q.st, t: q.t, auto: q.auto, by: s.name }); }
 
 /* ===================== الإشعارات (للطالب وولي الأمر) =====================
    كل حركة جديدة تُسجَّل للطالب (غياب، تأخر، مشاركة، واجب، أوراق عمل، سلوك، ملاحظة، درجة، مهمة واجب)
@@ -1327,7 +1352,7 @@ function notif(tok) {
 const MS_SH = 'الرسائل', MS_HEAD = ['المعرف', 'الوقت', 'من', 'اسم المرسل', 'البوابة', 'إلى', 'النص', 'رد الإدارة', 'وقت الرد', 'تفاصيل'];
 function msSheet_() { const sh = trkSh_(MS_SH, MS_HEAD, [120, 140, 120, 170, 70, 220, 420, 320, 140, 200]); sh.getRange('A:F').setNumberFormat('@'); return sh; }
 function msRows_() { const sh = msSheet_(), n = sh.getLastRow(); return n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => ({ r: i + 2, id: x[0], ts: x[1], from: x[2], fn: x[3], role: x[4], to: x[5], t: x[6], rep: x[7], rts: x[8], ex: x[9] })).filter(x => x.id) : []; }
-function msRole_(s) { if (s.r === 'st') return 's'; if (s.r === 'g') return 'g'; if (s.r === 't' && /^[12]\d{9}$/.test(String(s.id || ''))) return 't'; throw new Error('غير مسموح.'); }
+function msRole_(s) { if (s.r === 'st') return 's'; if (s.r === 'g') return 'g'; if ((s.r === 't' || s.r === 'a') && /^[12]\d{9}$/.test(String(s.id || ''))) return s.r; throw new Error('غير مسموح.'); }
 function msFrom_() { try { return PropertiesService.getScriptProperties().getProperty('MSG_FROM') || ''; } catch (e) { return ''; } }
 function msgInbox_(s) { const r = msRole_(s), me = String(s.id), fr = msFrom_();
   return msRows_().filter(x => x.from === 'admin' && x.role === r && (!fr || x.ts >= fr) && (x.to === '*' || x.to.split(',').indexOf(me) >= 0)); }
@@ -1367,7 +1392,7 @@ function stuLogin(idRaw) {
   if (fails >= 600) return { ok: false, msg: 'محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.' };
   const st = roster_().filter(x => x.sid === id)[0];
   if (!st) { C.put('sfails', String(fails + 1), 600); return { ok: false, msg: 'رقم الهوية غير مسجّل لدى المدرسة. تواصل مع إدارة المدرسة.' }; }
-  if (!st.son) return { ok: false, msg: 'تم إيقاف حسابك مؤقتاً. تواصل مع إدارة المدرسة.' };
+  if (!st.son || offMap_()['SUSP_s']) return { ok: false, msg: OFF_MSG };
   const tok = mkTok_('st', id);
   putSess_(tok, { id: id, name: st.n, r: 'st' });
   try { PropertiesService.getScriptProperties().setProperty('LST_' + id, String(Date.now())); } catch (e) {}
@@ -1385,7 +1410,7 @@ function gLogin(idRaw, codeRaw) {
     C.put(fk, String(fails + 1), 900); C.put('gfails', String(all + 1), 600);
     return { ok: false, msg: 'رقم الهوية أو الرمز السري غير صحيح. تواصل مع إدارة المدرسة إذا لم يكن رقمك مسجلاً.' };
   }
-  if (!kids.some(k => k.gon)) return { ok: false, msg: 'تم إيقاف الحساب مؤقتاً. تواصل مع إدارة المدرسة.' };
+  if (!kids.some(k => k.gon) || offMap_()['SUSP_g']) return { ok: false, msg: OFF_MSG };
   C.remove(fk);
   const cf = codeFp_('g|' + want), tok = mkTok_('g', id, cf);
   putSess_(tok, { id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid), c: cf });
@@ -1549,10 +1574,10 @@ function attOf_(sid) {
 
 /* ---------- استئذان المعلمين ---------- */
 const LV_SH = 'استئذان المعلمين', LV_HEAD = ['تاريخ الطلب', 'هوية المعلم', 'اسم المعلم', 'يوم الاستئذان', 'وقت الاستئذان', 'وقت العودة', 'سبب الاستئذان', 'تأمين الحصص', 'تأمين الإشراف والمناوبة', 'الحالة', 'رد الإدارة', 'تاريخ الرد'];
-function lvSheet_() { const sh = trkSh_(LV_SH, LV_HEAD, [130, 110, 180, 150, 80, 80, 260, 300, 240, 110, 240, 130]); sh.getRange('B:B').setNumberFormat('@'); sh.getRange('E:F').setNumberFormat('@'); return sh; }
+function lvSheet_(r) { const sh = trkSh_(r === 'a' ? 'استئذان الإداريين' : LV_SH, LV_HEAD, [130, 110, 180, 150, 80, 80, 260, 300, 240, 110, 240, 130]); sh.getRange('B:B').setNumberFormat('@'); sh.getRange('E:F').setNumberFormat('@'); return sh; }
 function sendLeave(tok, q) {
   rate_('lv_' + String(tok).slice(-16), 20, 3600);
-  const s = sess_(tok); if (s.r !== 't') throw new Error('هذه الخدمة للمعلمين فقط.');
+  const s = sess_(tok); if (s.r !== 't' && s.r !== 'a') throw new Error('غير مسموح.');
   q = q || {};
   const tm = v => /^\d{1,2}:\d{2}$/.test(String(v || '')) ? String(v) : '';
   const from = tm(q.from), to = tm(q.to), why = clean_(q.why, 500);
@@ -1565,14 +1590,14 @@ function sendLeave(tok, q) {
   if (n >= 5) throw new Error('وصلت للحد اليومي لطلبات الاستئذان.');
   const d = new Date(), day = ATT_DAYS[+Utilities.formatDate(d, CFG.TZ, 'u') % 7] + ' ' + Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { const sh = lvSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 12).setNumberFormat('@').setValues([[Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.id, s.name, day, from, to, why, cls, sup, 'بانتظار الموافقة', '', '']]); }
+  try { const sh = lvSheet_(s.r), r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 12).setNumberFormat('@').setValues([[Utilities.formatDate(d, CFG.TZ, 'yyyy-MM-dd HH:mm'), s.id, s.name, day, from, to, why, cls, sup, 'بانتظار الموافقة', '', '']]); }
   finally { lock.releaseLock(); }
   C.put(k, String(n + 1), 86400);
   return myLeaves(tok);
 }
 function myLeaves(tok) {
-  const s = sess_(tok); if (s.r !== 't') throw new Error('غير مسموح.');
-  const sh = lvSheet_(), n = sh.getLastRow(); if (n < 2) return { ok: true, list: [] };
+  const s = sess_(tok); if (s.r !== 't' && s.r !== 'a') throw new Error('غير مسموح.');
+  const sh = lvSheet_(s.r), n = sh.getLastRow(); if (n < 2) return { ok: true, list: [] };
   return { ok: true, list: sh.getRange(2, 1, n - 1, 12).getDisplayValues().filter(x => normId_(x[1]) === s.id).map(x => ({ d: x[0], day: x[3], f: x[4], t: x[5], w: x[6], c: x[7], p: x[8], s: x[9], a: x[10], ad: x[11] })).reverse().slice(0, 30) };
 }
 
@@ -1617,12 +1642,13 @@ function qaRows_() {
   const sh = qaSheet_(), n = sh.getLastRow();
   return n > 1 ? sh.getRange(2, 1, n - 1, 13).getDisplayValues().map((x, i) => ({ r: i + 2, d: x[0], no: x[1], tid: normId_(x[2]), tn: x[3], type: x[4], subj: x[5], body: x[6], from: x[7], st: x[8] || 'جديدة', seen: x[9], rep: x[10], repd: x[11], sig: x[12] })).filter(x => x.tid && x.body) : [];
 }
+function qaUser_(tok) { const s = sess_(tok); if (s.r !== 't' && s.r !== 'a') throw new Error('غير مسموح.'); return s; }
 function myQ(tok) {
-  const s = trkTeacher_(tok);
+  const s = qaUser_(tok);
   return { ok: true, list: qaRows_().filter(x => x.tid === s.id).reverse().map(x => { delete x.tid; return x; }) };
 }
 function qSeen(tok, r) {
-  const s = trkTeacher_(tok), sh = qaSheet_(); r = +r;
+  const s = qaUser_(tok), sh = qaSheet_(); r = +r;
   if (r < 2 || r > sh.getLastRow()) return { ok: false };
   const x = sh.getRange(r, 1, 1, 13).getDisplayValues()[0];
   if (normId_(x[2]) !== s.id) return { ok: false };
@@ -1630,7 +1656,7 @@ function qSeen(tok, r) {
   return { ok: true };
 }
 function qReply(tok, r, textRaw, sig) {
-  const s = trkTeacher_(tok), sh = qaSheet_(); r = +r;
+  const s = qaUser_(tok), sh = qaSheet_(); r = +r;
   const text = clean_(textRaw, 3000);
   if (text.length < 3) throw new Error('اكتب ردّك قبل الإرسال.');
   sig = String(sig || '');
