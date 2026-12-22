@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g70';
+const GS_BUILD = 'g71';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -589,6 +589,21 @@ function doPost(e) {
       A.forEach(x => { const k = attKey_(x.st); if (!k) return; const c = cum[x.sid] = cum[x.sid] || [0, 0]; if (k === 'late') c[1]++; else c[0]++; if (x.d === T.iso) rec[x.sid] = { st: k, t: x.t, by: x.by }; });
       const R0 = roster_(true).map(z => ({ sid: z.sid, n: z.n, g: z.g, sec: z.sec }));
       return out({ ok: true, date: T.iso, dow: T.dow, roster: R0, rec: rec, cum: cum });
+    }
+    if (q.action === 'psetGet') {
+      const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow(), cnt = {};
+      if (n > 1) sh.getRange(2, 2, n - 1, 1).getDisplayValues().forEach(x => { if (x[0]) cnt[x[0]] = (cnt[x[0]] || 0) + 1; });
+      return out({ ok: true, pset: pset_(), years: TRK.YEARS, terms: TRK.TERMS, subj: SUBJ_, archive: cnt, msgFrom: msFrom_() });
+    }
+    if (q.action === 'psetSave' || q.action === 'newTerm') {
+      const year = TRK.YEARS.indexOf(q.year) >= 0 ? q.year : '', term = TRK.TERMS.indexOf(q.term) >= 0 ? q.term : '', start = /^\d{4}-\d{2}-\d{2}$/.test(q.start || '') ? q.start : '';
+      if (!year || !term || !start) return out({ ok: false, error: 'اختر العام الدراسي والفصل الدراسي وتاريخ أول يوم من الأسبوع الأول.' });
+      if (new Date(start + 'T12:00:00Z').getUTCDay() !== 0) return out({ ok: false, error: 'تاريخ أول يوم من الأسبوع يجب أن يكون يوم أحد.' });
+      const P = PropertiesService.getScriptProperties(), old = pset_();
+      P.setProperties({ SET_YEAR: year, SET_TERM: term, SET_START: start });
+      // فصل دراسي جديد: صندوق الوارد يبدأ من جديد (الرسائل السابقة تبقى في الجدول للأرشيف)
+      if (q.action === 'newTerm' || (old.term && (old.term !== term || old.year !== year))) P.setProperty('MSG_FROM', Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'));
+      return out({ ok: true, pset: pset_() });
     }
     if (q.action === 'msgList') {
       const r = ['t', 's', 'g'].indexOf(q.role) >= 0 ? q.role : 't', fr = msFrom_(), L = msRows_().filter(x => x.role === r && (!fr || x.ts >= fr));
@@ -1071,30 +1086,56 @@ function trkTeacher_(tok) {
   if (s.r !== 't') throw new Error('هذه الخدمة للمعلمين فقط.');
   return s;
 }
+
+/* ===================== ضبط إعدادات البوابات (من الإدارة) =====================
+   العام الدراسي + الفصل الدراسي + تاريخ أول يوم من الأسبوع الأول — تسري على البوابات الثلاث */
+const SUBJ_ = {
+  'الأول|الأول': [['القرآن الكريم وتفسيره', 'تكويني'], ['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['الكيمياء', 'ختامي'], ['الأحياء', 'ختامي'], ['التقنية الرقمية', 'تكويني'], ['الكفايات اللغوية', 'ختامي'], ['التفكير الناقد', 'تكويني'], ['التربية الصحية والبدنية', 'تكويني']],
+  'الأول|الثاني': [['المعرفة المالية', 'تكويني'], ['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['الحديث', 'تكويني'], ['علم البيئة', 'ختامي'], ['التقنية الرقمية', 'تكويني'], ['الكفايات اللغوية', 'ختامي'], ['الفيزياء', 'ختامي'], ['التربية الصحية والبدنية', 'تكويني'], ['التربية المهنية', 'تكويني'], ['الدراسات الاجتماعية', 'ختامي']],
+  'الثاني|الأول': [['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['الكيمياء', 'ختامي'], ['الأحياء', 'ختامي'], ['التاريخ', 'تكويني'], ['الكفايات اللغوية', 'ختامي'], ['الفيزياء', 'ختامي']],
+  'الثاني|الثاني': [['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['التوحيد', 'تكويني'], ['الأحياء', 'ختامي'], ['التقنية الرقمية', 'تكويني'], ['الكيمياء', 'ختامي'], ['الفنون', 'تكويني'], ['اللياقة والثقافة الصحية', 'تكويني']],
+  'الثالث|الأول': [['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['الكيمياء', 'ختامي'], ['علوم الأرض والفضاء', 'ختامي'], ['التقنية الرقمية', 'تكويني'], ['التصميم الرقمي', 'تكويني'], ['المهارات الإدارية', 'تكويني'], ['الفيزياء', 'ختامي'], ['التربية الصحية والبدنية', 'تكويني'], ['البحث ومصادر المعلومات', 'تكويني']],
+  'الثالث|الثاني': [['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['الفقه', 'تكويني'], ['علوم الأرض والفضاء', 'ختامي'], ['الدراسات الأدبية', 'تكويني'], ['التصميم الرقمي', 'تكويني'], ['المهارات الإدارية', 'تكويني'], ['الفيزياء', 'ختامي'], ['الدراسات النفسية والاجتماعية', 'ختامي'], ['المواطنة الرقمية', 'تكويني'], ['الجغرافيا', 'تكويني'], ['المهارات الحياتية', 'تكويني']]
+};
+function gradeKey_(g) { g = String(g || ''); return /الثالث|3|٣/.test(g) ? 'الثالث' : /الثاني|2|٢/.test(g) ? 'الثاني' : /الأول|الاول|1|١/.test(g) ? 'الأول' : ''; }
+function subjFor_(g, term) { return (SUBJ_[gradeKey_(g) + '|' + term] || []).map(x => ({ subj: x[0], type: x[1] })); }
+function pset_() { const P = PropertiesService.getScriptProperties(); return { year: P.getProperty('SET_YEAR') || '', term: P.getProperty('SET_TERM') || '', start: P.getProperty('SET_START') || '' }; }
+function wkStart_(start, w) { if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '') || !(w >= 1)) return ''; const d = new Date(start + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7 * (w - 1)); return d.toISOString().slice(0, 10); }
 function trkCfg_(tid) {
   const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]);
   sh.getRange('A:A').setNumberFormat('@');
   const n = sh.getLastRow();
-  if (n > 1) { const v = sh.getRange(2, 1, n - 1, 3).getDisplayValues(); for (let i = 0; i < v.length; i++) if (normId_(v[i][0]) === tid) { try { return { row: i + 2, cfg: JSON.parse(v[i][2]) }; } catch (e) { return { row: i + 2, cfg: null }; } } }
+  if (n > 1) { const v = sh.getRange(2, 1, n - 1, 3).getDisplayValues(); for (let i = 0; i < v.length; i++) if (normId_(v[i][0]) === tid) { try { return { row: i + 2, cfg: psetApply_(JSON.parse(v[i][2])) }; } catch (e) { return { row: i + 2, cfg: null }; } } }
   return { row: 0, cfg: null };
 }
+// الفصل والعام يُثبَّتان من إعدادات الإدارة (لا يغيّرهما المعلم)؛ ويُحفظ إعداد كل فصل منفصلاً
+function psetApply_(c) { if (!c) return c; const P = pset_(); if (!P.term) return c;
+  const k = P.term + '|' + P.year; c.byTerm = c.byTerm || {};
+  if (c.term && (c.term + '|' + (c.year || '')) !== k && !c.byTerm[c.term + '|' + (c.year || '')]) c.byTerm[c.term + '|' + (c.year || '')] = c.classes || [];
+  c.classes = c.byTerm[k] || (c.term === P.term && (c.year || '') === P.year ? c.classes : []) || [];
+  c.year = P.year; c.term = P.term; c.period = c.period || TRK.PERIODS[0]; c.fixed = 1; return c; }
 /** بيانات البداية: إعداد المعلم + الصفوف والشعب المسجلة */
 function trkInit(tok) {
   const s = trkTeacher_(tok);
   const R = roster_(), G = {};
   R.forEach(x => { if (!x.g) return; (G[x.g] = G[x.g] || {}); G[x.g][x.sec] = (G[x.g][x.sec] || 0) + 1; });
   const grades = Object.keys(G).sort().map(g => ({ g: g, secs: Object.keys(G[g]).sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })).map(sec => ({ sec: sec, n: G[g][sec] })) }));
-  return { ok: true, cfg: trkCfg_(s.id).cfg, grades: grades, terms: TRK.TERMS, years: TRK.YEARS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '' };
+  const P = pset_(), subj = {}; grades.forEach(x => subj[x.g] = subjFor_(x.g, P.term));
+  let cfg = trkCfg_(s.id).cfg; if (!cfg && P.term) cfg = { year: P.year, term: P.term, period: TRK.PERIODS[0], classes: [], fixed: 1 };
+  return { ok: true, cfg: cfg, grades: grades, terms: TRK.TERMS, years: TRK.YEARS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '', pset: P, subj: subj };
 }
 function trkSaveCfg(tok, cfg) {
   const s = trkTeacher_(tok);
   cfg = cfg || {};
-  const term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
-  const year = TRK.YEARS.indexOf(cfg.year) >= 0 ? cfg.year : '';
+  const P = pset_(), old = trkCfg_(s.id).cfg;
+  let term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
+  let year = TRK.YEARS.indexOf(cfg.year) >= 0 ? cfg.year : '';
+  if (P.term) { term = P.term; year = P.year; per = (old && old.period) || per || TRK.PERIODS[0]; }
   if (!year || !term || !per) throw new Error('اختر العام الدراسي والفصل الدراسي والفترة.');
   const seen = {}, cls = [];
   (cfg.classes || []).slice(0, 40).forEach(c => {
-    const g = clean_(c.g, 40), sec = clean_(c.sec, 20), subj = clean_(c.subj, 60).replace(/\s+/g, ' '), type = TRK.TYPES.indexOf(c.type) >= 0 ? c.type : '';
+    const g = clean_(c.g, 40), sec = clean_(c.sec, 20); let subj = clean_(c.subj, 60).replace(/\s+/g, ' '), type = TRK.TYPES.indexOf(c.type) >= 0 ? c.type : '';
+    if (P.term) { const L = subjFor_(g, P.term), m = L.filter(z => z.subj === subj)[0], o = m ? null : ((old && old.classes) || []).filter(z => z.g === g && z.sec === sec && z.subj === subj)[0]; if (!m && !o) return; type = m ? m.type : o.type; }
     if (!g || !sec || !subj || !type) return;
     const k = [g, sec, subj].join('|');
     if (seen[k]) return; seen[k] = 1;
@@ -1102,6 +1143,7 @@ function trkSaveCfg(tok, cfg) {
   });
   if (!cls.length) throw new Error('أضف صفاً وشعبة ومادة واحدة على الأقل.');
   const out = { year: year, term: term, period: per, classes: cls };
+  if (P.term) { out.byTerm = (old && old.byTerm) || {}; out.byTerm[P.term + '|' + P.year] = cls; }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]);
@@ -1109,7 +1151,7 @@ function trkSaveCfg(tok, cfg) {
     sh.getRange(row, 1).setNumberFormat('@');
     sh.getRange(row, 1, 1, 4).setValues([[s.id, s.name, JSON.stringify(out), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
   } finally { lock.releaseLock(); }
-  return { ok: true, cfg: out };
+  return { ok: true, cfg: trkCfg_(s.id).cfg };
 }
 function trkClassOf_(tid, ci) {
   const c = trkCfg_(tid).cfg;
@@ -1196,6 +1238,7 @@ function trkSave(tok, ci, week, patch) {
     const old_ = JSON.parse(JSON.stringify(data.d || {}));
     if (patch.m) { data.m.from = clean_(patch.m.from, 20); data.m.to = clean_(patch.m.to, 20); }
     if (patch.m) data.m.gf = /^\d{4}-\d{2}-\d{2}$/.test(patch.m.gf || '') ? patch.m.gf : '';
+    { const ps = pset_(), gf = wkStart_(ps.start, week); if (gf) { data.m.gf = gf; data.m.auto = 1; } }
     if (Array.isArray(patch.bulk) && week > 0) patch.bulk.slice(0, 200).forEach(x => {
       const id = normId_(x.sid), day = +x.day; if (!studs[id] || !(day >= 0 && day <= 4)) return;
       data.d[id] = data.d[id] || {}; const cur = data.d[id][day] || {}, v = x.v || {};
@@ -1387,9 +1430,18 @@ function myTrack(tok, sidRaw) {
     const sc = trkScore_(o.W, sid, scheme), tests = scheme.filter(z => z[0] === 'q' || z[0] === 't').map(z => ({ n: z[1], max: z[2], v: sc[z[0]] }));
     return { subj: o.subj, type: o.type, term: o.term, period: o.period, cnt: cnt, tests: tests, weeks: weeks };
   }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
+  const P = pset_();
+  let subjects2 = subjects;
+  if (P.term) { const tk = termKey_(P), L = subjFor_(st.g, P.term);
+    subjects2 = subjects.filter(x => x.term === tk);
+    const have = {}; subjects2.forEach(x => have[x.subj] = 1);
+    // ترتيب المواد حسب قائمة الفصل، والمادة التي لم يُدخل لها معلمها بعد تظهر فارغة
+    const ord = {}; L.forEach((z, i) => ord[z.subj] = i);
+    L.forEach(z => { if (!have[z.subj]) subjects2.push({ subj: z.subj, type: z.type, term: tk, period: '', cnt: { p: [0, 0], h: [0, 0], w: [0, 0], b: [0, 0] }, tests: [], weeks: {}, empty: 1 }); });
+    subjects2.sort((a, b) => (a.subj in ord ? ord[a.subj] : 99) - (b.subj in ord ? ord[b.subj] : 99)); }
   if (s.r === 'g') try { PropertiesService.getScriptProperties().setProperty('LSG_' + s.id, String(Date.now())); } catch (e) {}
   const ev = []; Object.keys(by).forEach(k => Object.keys(by[k].W).forEach(w => { if (+w < 1) return; const W = by[k].W[w] || {}; ev.push.apply(ev, trkEvents_(W, sid)); }));
-  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, badge: trkBadge_(ev), subjects: subjects, att: attOf_(sid), hw: hwOf_(st.g, st.sec) };
+  return { ok: true, student: { n: st.n, g: st.g, sec: st.sec }, badge: trkBadge_(ev), subjects: subjects2, pset: P, att: attOf_(sid), hw: hwOf_(st.g, st.sec) };
 }
 
 /** رسائل التعزيز من الإدارة للمعلم — ورقة «تعزيز المعلمين» */

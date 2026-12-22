@@ -458,6 +458,12 @@ body.hasnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 @media screen{html.dk .bnav{background:rgba(30,30,30,.96);border-color:#333;box-shadow:0 10px 30px rgba(0,0,0,.6)}html.dk .bnav button{color:#a3a3a3}html.dk .bnav button.on{color:#7aa7ff}html.dk .bnav button.on .ic{background:#1e2b45}html.dk .bnav .bd{box-shadow:0 0 0 2px #1e1e1e}
 html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk .stg .sc2,html.dk .thsg button{background:#1e1e1e!important;color:var(--ink);border-color:#353535}html.dk .msl li.nw{border-color:#3b5bab;box-shadow:none}html.dk .msl .mr{background:#14302c;color:#bfe9e1}html.dk .thsg button.on{background:#1e2b45!important;border-color:#3b6fd8;color:#9dbcff}html.dk .lgo{background:#3a1f1f;color:#fca5a5}}
 @media print{.bnav{display:none!important}}
+.tmc{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;font-weight:800;font-size:14px;color:#fff}.tmc.t1{background:linear-gradient(135deg,#2563eb,#1e40af)}.tmc.t2{background:linear-gradient(135deg,#9333ea,#6b21a8)}
+.wkl{flex:1;text-align:center;font-size:17px;padding:10px;border:1.5px solid var(--ln);border-radius:12px;background:#fff}
+.dtx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.dtx div{border:1.5px solid var(--ln);border-radius:12px;padding:8px 10px;background:#f8faf9;font-size:13px;color:var(--mut)}.dtx b{display:block;color:var(--ink);font-size:15px;margin-top:2px}
+.scs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.scs label{display:flex!important;align-items:center;gap:5px;margin:0!important;border:1.5px solid var(--ln);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13.5px;cursor:pointer}.scs input{width:17px;height:17px;margin:0}
+.tyc{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:10px;font-weight:800;font-size:13.5px;background:#e1f1e7;color:#1c5434}.tyc.k{background:#fde8d8;color:#9a3412}
+@media screen{html.dk .wkl,html.dk .dtx div,html.dk .scs label{background:#262626!important;border-color:#3d3d3d!important;color:var(--ink)}html.dk .dtx b{color:var(--ink)}html.dk .tyc{background:#1f3a2c;color:#a7e3bf}html.dk .tyc.k{background:#3e2416;color:#fdba8c}}
 /* ===== لمسات احترافية ===== */
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(19,122,112,.45)}100%{box-shadow:0 0 0 14px rgba(19,122,112,0)}}
@@ -530,8 +536,11 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
     <div id="pb" class="nb hide" style="background:#fff8e1;border-color:#c8a24a;color:#7a5a12;display:block" onclick="prOpen()"></div>
     <div id="rb" class="nb nb2 hide" onclick="this.classList.add('hide');openReq(1)"></div>
     <div class="tiles" id="tiles"></div>
+  </section>
+  <section id="vRecs" class="hide">
+    <button class="back" onclick="go('vHome')">→ رجوع</button>
     <details class="card recd" id="recC">
-      <summary><span class="sm">📂 جميع ملفاتي <b id="recN"></b></span><span class="chev">▾</span></summary>
+      <summary><span class="sm">📂 جميع ملفاتي المرفوعة <b id="recN"></b></span><span class="chev">▾</span></summary>
       <ul class="rec" id="recL"></ul>
     </details>
   </section>
@@ -591,12 +600,12 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
     <div class="card" style="padding:16px 14px">
       <button class="back" onclick="trkBack()">→ رجوع</button>
       <div><span class="kd" style="background:#e1f1e7;color:#1c5434">📒 سجل متابعة الطلاب</span></div>
-      <div class="keep">💾 جميع أسابيع السجل وملاحظاته ودرجاته <b>محفوظة لديك دائماً</b> ولا تُحذف — قصر العرض على آخر ٣ أسابيع يخص بوابتي الطالب وولي الأمر فقط.</div>
+      <div class="keep">💾 جميع أسابيع السجل وملاحظاته ودرجاته <b>محفوظة لديك دائماً</b> ولا تُحذف إلا بعد موافقتك وإدخال الرمز السري.</div>
       <div id="tkSet" class="hide">
         <p class="m" style="margin-top:6px">حدّد العام الدراسي والفصل الدراسي والفترة، ثم أضف الصفوف والشعب واكتب اسم كل مادة تدرّسها ونوع تقويمها. يُحفظ الإعداد في حسابك ويمكنك تعديله في أي وقت.</p>
-        <label>العام الدراسي</label><select class="tsel" id="tkYear" onchange="TKSET.year=this.value"></select>
+        <div id="tkFixA"><label>العام الدراسي</label><select class="tsel" id="tkYear" onchange="TKSET.year=this.value"></select>
         <label>الفصل الدراسي</label><div class="seg" id="tkTerm"></div>
-        <label>الفترة</label><div class="seg" id="tkPer"></div>
+        <label>الفترة</label><div class="seg" id="tkPer"></div></div><div id="tkFixB" class="hide"></div>
         <label>الصفوف والشعب والمواد</label>
         <div id="tkCls"></div>
         <button class="btn l s" onclick="tkAdd()">＋ إضافة صف / شعبة / مادة</button>
@@ -612,8 +621,8 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
         <div class="rpb"><button onclick="tkRep(0)">👁 معاينة السجل</button><button onclick="tkRep(1)">🖨 طباعة / PDF</button><button onclick="tkRep(2)">⬇️ تحميل Excel</button><button class="rdel" onclick="tkDelOpen()">🗑 حذف السجل<small>(يلزم تحميل أو طباعة السجل قبل الحذف)</small></button></div>
         <div class="tabs"><button id="tbW" class="on" onclick="tkTab('w')">📅 المتابعة</button><button id="tbG" onclick="tkTab('g')">🧮 الدرجات</button></div>
         <div id="tkW">
-          <div class="wk"><button onclick="tkWeek(WK+1)" aria-label="الأسبوع التالي">›</button><select class="tsel" id="tkWs" onchange="tkWeek(+this.value)"></select><button onclick="tkWeek(WK-1)" aria-label="الأسبوع السابق">‹</button></div>
-          <div class="dts"><div><label>من (تاريخ بداية الأسبوع)</label><input type="date" id="tkF" onchange="tkDates()"><span class="hj" id="tkFh"></span></div><div><label>إلى</label><input type="date" id="tkT" onchange="tkDates(1)"><span class="hj" id="tkTh"></span></div></div>
+          <div class="wk"><button onclick="tkWeek(WK+1)" aria-label="الأسبوع التالي">›</button><select class="tsel" id="tkWs" onchange="tkWeek(+this.value)"></select><b class="wkl hide" id="tkWl"></b><button onclick="tkWeek(WK-1)" aria-label="الأسبوع السابق">‹</button></div>
+          <div class="dtx hide" id="tkDx"></div><div class="dts" id="tkDs"><div><label>من (تاريخ بداية الأسبوع)</label><input type="date" id="tkF" onchange="tkDates()"><span class="hj" id="tkFh"></span></div><div><label>إلى</label><input type="date" id="tkT" onchange="tkDates(1)"><span class="hj" id="tkTh"></span></div></div>
           <div class="lgd2"><span>✋ المشاركة</span><span>📘 الواجب</span><span>📄 أوراق العمل</span><span>🙂 السلوك</span><span>🟡 ملاحظة</span><span>— اضغط الخانة للتسجيل • الخانة الفارغة لا تُحتسب للطالب</span></div>
           <div class="rtip"><i>📱</i> أدر الجوال للعرض الأفقي لترى أيام الأسبوع كاملة بجانب أسماء الطلاب.</div>
           <div class="tkq"><input id="tkQ" type="search" placeholder="🔍 ابحث عن طالب بالاسم لتسجّل له بسرعة…" oninput="tkFilter()" autocomplete="off"><span id="tkQn"></span></div>
@@ -796,7 +805,7 @@ var TOK='',KIND='ach',FILES=[],BUSY=false,GRADE='';
 var GRADES=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
 var CF={
  t:{ttl:'بوابة <span>المعلم</span>',doc:'بوابة المعلم',hi:'مرحباً أ. ',who:'معلم',
-    tiles:[['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['hw','📌','الواجبات','تحديد واجب وموعد تسليمه — يصل للطالب وولي الأمر','t10'],['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9'],['qa','⚖️','المساءلات والتنبيهات','ما يصلك من إدارة المدرسة — الاطلاع والرد والتوقيع','t11'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w']]},
+    tiles:[['trk','📒','سجل متابعة الطلاب','المشاركة • الواجبات • أوراق العمل • السلوك • الدرجات','t7 w'],['hw','📌','الواجبات','تحديد واجب وموعد تسليمه — يصل للطالب وولي الأمر','t10'],['ach','🏆','ملف الإنجاز','ملف الإنجاز كاملاً - يُرفق كملف واحد','t1'],['wrk','📝','أوراق العمل والاختبارات','أوراق العمل والاختبارات القصيرة والنهائية','t2'],['stw','🎓','أعمال الطلاب التحريرية والعملية','نماذج من الأعمال التحريرية والعملية للطلاب','t3'],['abs','🩺','الأعذار والاستئذان','الأعذار الطبية والرسمية • طلب استئذان','t9'],['qa','⚖️','المساءلات والتنبيهات','ما يصلك من إدارة المدرسة — الاطلاع والرد والتوقيع','t11'],['lic','🪪','الرخصة المهنية وشواهد التسجيل','الرخصة وشواهد التسجيل فيها (PDF)','t5'],['req','📨','الطلبات','صيانة • احتياج • طلب خاص','t6'],['crt','🎖️','شهادات الدورات التدريبية والتطويرية','شهادات الدورات والبرامج التطويرية (PDF)','t4 w'],['rec','📂','جميع ملفاتي المرفوعة','كل ما رفعته في البوابة — عرض وتعديل ونقل','t8 w']]},
  s:{ttl:'بوابة <span>الطالب</span>',doc:'بوابة الطالب',hi:'مرحباً بك يا ',who:'طالب',open:1,
     tiles:[['my','📈','متابعتي ودرجاتي','متابعة المعلمين اليومية ودرجاتك في كل المواد','t8 w'],['ach','🏆','ملف الإنجاز','شهاداتك وإنجازاتك ومشاركاتك','t1'],['res','🔬','البحوث','البحوث والتقارير والمشاريع','t3'],['qdr','📊','نتائج القدرات العامة والتحصيل الدراسي','نتيجتك من موقع سديد','t2'],['exc','🩺','الأعذار الطبية والرسمية','العذر الطبي أو الرسمي','t5']]},
  g:{ttl:'بوابة <span>ولي الأمر</span>',doc:'بوابة ولي الأمر',hi:'مرحباً ',who:'ولي أمر',tiles:[]}
@@ -857,7 +866,7 @@ function msSent(){msPanel('<b style="font-size:16px">📤 الرسائل الم�
   else run('msgMine',bnTok()).then(function(r){msSentR(r.list)}).catch(function(e){msPanel('<div class="err">'+esc(emsg(e))+'</div>')})}
 function msSentR(L,ok){L=L||[];msPanel((ok?'<div style="background:#e3f3ef;color:#0f5e57;border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px">✓ وصلت رسالتك إلى إدارة المدرسة.</div>':'')+'<b style="font-size:16px">📤 الرسائل المرسلة</b><ul class="msl">'+(L.length?L.map(function(x){return '<li><div class="mh"><span>إلى: إدارة المدرسة</span><span>'+esc(fmtTs(x.ts))+'</span></div><div class="mb">'+esc(x.t)+'</div>'+(x.rep?'<div class="mr"><b>رد الإدارة'+(x.rts?' • '+esc(fmtTs(x.rts)):'')+':</b>\n'+esc(x.rep)+'</div>':'<small style="color:var(--mut)">⏳ بانتظار الرد</small>')+'</li>'}).join(''):'<li style="text-align:center;color:var(--mut)">لا توجد رسائل مرسلة</li>')+'</ul>')}
 
-function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy','vGMsg','vAbs','vLev','vHw','vQa','vNot','vMsgs','vSet'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});lbPlace(v);try{bnSync(v)}catch(e){}window.scrollTo(0,0)}
+function go(v){['vLogin','vHome','vForm','vReq','vOk','vTrk','vRep','vStu','vKids','vMy','vGMsg','vAbs','vLev','vHw','vQa','vNot','vMsgs','vSet','vRecs'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});lbPlace(v);try{bnSync(v)}catch(e){}window.scrollTo(0,0)}
 /* مؤشر الإنجاز يظهر في الشاشة الخارجية للمعلم: شاشة الدخول وأسفل الرئيسية */
 function lbPlace(v){var l=$('lb');if(!l||CF.open||ROLE!=='t')return;if(v==='vHome'){var h=$('vHome');if(l.parentNode!==h){h.appendChild(l);l.classList.add('card','lbh')}loadLB()}else if(v==='vLogin'){var g=$('vLogin');if(l.parentNode!==g){g.appendChild(l);l.classList.remove('card','lbh')}}}
 function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null,a)})}
@@ -896,7 +905,7 @@ function renderRec(a){REC=a||[];$('recN').textContent=REC.length;
     return '<li class="ri" id="ri'+i+'"><div class="rt"><span>'+esc(x.t)+'<span class="tag'+(x.k===KN.wrk?' e':(x.k===KN.stw||x.k===KN.res||x.k===KN.crt||x.k===KN.lic)?' s':'')+'">'+esc(x.k)+'</span></span><small>'+esc(String(x.d).slice(0,10))+'</small></div>'+nt+
     (own?'<div class="ra"><button onclick="recEdit('+i+')">✏️ تعديل</button><button onclick="recMove('+i+')">📂 نقل</button><button title="يخفي الملف من قائمتك فقط ويبقى عند الإدارة" onclick="recHide('+i+',this)">🙈 إخفاء</button><button class="dl" onclick="recDel('+i+')">🗑 حذف</button></div><div class="rx" id="rx'+i+'"></div>':'')+'</li>'}).join(''):'<li style="color:#5f706e">لم ترفع شيئاً بعد.</li>';
 }
-function openNotes(){var d=$('recC');d.open=true;var k=REC.findIndex(function(x){return x.nt&&x.ns==='جديدة'});setTimeout(function(){var el=$('ri'+(k<0?0:k))||d;el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+function openNotes(){go('vRecs');var d=$('recC');d.open=true;var k=REC.findIndex(function(x){return x.nt&&x.ns==='جديدة'});setTimeout(function(){var el=$('ri'+(k<0?0:k))||d;el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
 setInterval(function(){if(TOK&&ROLE==='t'&&$('vLogin').classList.contains('hide'))run('ping',TOK).catch(function(){})},120000);
 function recEdit(i){var x=REC[i],b=$('rx'+i);if(!x)return;
   b.innerHTML='<input id="re_t'+i+'" type="text" maxlength="120" value="'+esc(x.t)+'"><textarea id="re_d'+i+'" maxlength="2000" placeholder="الشرح (اختياري)">'+esc(x.ds||'')+'</textarea><div class="ra"><button class="sv" onclick="recSave('+i+',this)">💾 حفظ</button><button onclick="$(\'rx'+i+'\').innerHTML=\'\'">إلغاء</button></div><div class="err" id="re_e'+i+'"></div>';}
@@ -928,7 +937,7 @@ function renderG(){$('fG').innerHTML=GRADES.map(function(g){return '<button type
 function setG(g){GRADE=g;renderG()}
 function guest(){$('vLogin').classList.add('hide');run('guest').then(function(r){TOK=r.token;showHome('','',[])}).catch(function(e){go('vLogin');$('eIn').textContent=emsg(e)})}
 function logout(){if(CF.open){STOK='';SU=null;try{ksDel('stk')}catch(e){}TOK='';$('stuMe').classList.add('hide');go('vLogin');return}TOK='';try{ksDel('tp'+ROLE)}catch(e){}FILES=[];go('vLogin')}
-function openForm(k){if(k==='qa'){qaOpen();return}if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
+function openForm(k){if(k==='rec'){go('vRecs');return}if(k==='qa'){qaOpen();return}if(k==='hw'){hwOpen();return}if(k==='abs'){go('vAbs');lvLoad();return}if(k==='req'){openReq();return}if(k==='trk'){openTrk();return}if(k==='my'){openMy();return}KIND=k;if(!CF.open){$('lT').textContent=k==='tex'?'نوع العذر':'العنوان';$('fT').placeholder=k==='tex'?'مثال: عذر طبي — مراجعة مستشفى، أو عذر رسمي — مهمة عمل':'اكتب عنواناً واضحاً للملف';}var po=PO.indexOf(k)>=0;
   $('camD').classList.toggle('hide',po);$('pick').style.gridTemplateColumns=po?'1fr':'';
   $('fIn').setAttribute('accept',po?'application/pdf,.pdf':'application/pdf,image/*');
   $('pickH').textContent=po?'ملفات PDF فقط':'PDF أو صور';
@@ -1042,13 +1051,15 @@ function addD(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);re
 function tkErr(m){$('tkE2').textContent=m||'';if(m&&/انتهت الجلسة/.test(m))setTimeout(logout,2500)}
 function tkPane(p){['tkSet','tkList','tkC'].forEach(function(x){$(x).classList.toggle('hide',x!==p)});tkErr('')}
 function openTrk(){go('vTrk');tkPane('');$('tkL').innerHTML='';tkErr('');$('tkE2').innerHTML='<span class="spin" style="border-color:#cfe;border-top-color:var(--g)"></span> جارٍ التحميل…';
-  run('trkInit',TOK).then(function(r){$('tkE2').textContent='';TK=r;if(!r.cfg)tkEdit();else tkShowList()}).catch(function(e){tkErr(emsg(e))})}
+  run('trkInit',TOK).then(function(r){$('tkE2').textContent='';TK=r;if(!r.cfg||!(r.cfg.classes||[]).length)tkEdit();else tkShowList()}).catch(function(e){tkErr(emsg(e))})}
 function trkBack(){if(!$('tkC').classList.contains('hide')||(!$('tkSet').classList.contains('hide')&&TK&&TK.cfg)){tkShowList();return}go('vHome')}
-function tkShowList(){tkPane('tkList');var c=TK.cfg;$('tkTP').textContent=(c.year?'العام '+c.year+' • ':'')+'الفصل الدراسي '+c.term+' • الفترة '+c.period;
+function tmChip(c){return '<span class="tmc '+(c.term==='الثاني'?'t2':'t1')+'">📘 الفصل الدراسي '+esc(c.term)+(c.year?' • '+esc(c.year):'')+'</span>'}
+function tkFixed(){return !!(TK&&TK.pset&&TK.pset.term)}
+function tkShowList(){tkPane('tkList');var c=TK.cfg;if(tkFixed())$('tkTP').innerHTML=tmChip(c);else $('tkTP').textContent=(c.year?'العام '+c.year+' • ':'')+'الفصل الدراسي '+c.term+' • الفترة '+c.period;
   var cnt={};(TK.grades||[]).forEach(function(g){g.secs.forEach(function(s){cnt[g.g+'|'+s.sec]=s.n})});
   $('tkL').innerHTML=c.classes.map(function(x,i){return '<button class="cl" onclick="tkOpen('+i+')"><span class="ty'+(x.type==='ختامي'?' k':'')+'">'+esc(x.type)+'</span><b>'+esc(x.subj)+'</b><small>'+esc(x.g)+' — شعبة '+esc(x.sec)+' • '+(cnt[x.g+'|'+x.sec]||0)+' طالب</small></button>'}).join('')||'<p class="m">لا توجد صفوف.</p>'}
-function tkEdit(){var c=TK.cfg||{term:'',period:'',classes:[]};TKSET={year:c.year||'',term:c.term,period:c.period,classes:JSON.parse(JSON.stringify(c.classes||[]))};if(!TKSET.classes.length)TKSET.classes.push({g:'',sec:'',subj:'',type:''});tkPane('tkSet');tkSetR()}
-function tkSetR(){var S=TKSET;$('tkYear').innerHTML='<option value="">— اختر العام الدراسي —</option>'+(TK.years||[]).map(function(y){return '<option'+(y===S.year?' selected':'')+'>'+y+'</option>'}).join('');
+function tkEdit(){if(tkFixed())return tkEdit2();var c=TK.cfg||{term:'',period:'',classes:[]};TKSET={year:c.year||'',term:c.term,period:c.period,classes:JSON.parse(JSON.stringify(c.classes||[]))};if(!TKSET.classes.length)TKSET.classes.push({g:'',sec:'',subj:'',type:''});tkPane('tkSet');tkSetR()}
+function tkSetR(){if(tkFixed())return tkSetR2();var S=TKSET;$('tkYear').innerHTML='<option value="">— اختر العام الدراسي —</option>'+(TK.years||[]).map(function(y){return '<option'+(y===S.year?' selected':'')+'>'+y+'</option>'}).join('');
   $('tkTerm').innerHTML=TK.terms.map(function(t){return '<button type="button" class="'+(S.term===t?'on':'')+'" onclick="TKSET.term=\''+t+'\';tkSetR()">الفصل '+t+'</button>'}).join('');
   $('tkPer').innerHTML=TK.periods.map(function(t){return '<button type="button" class="'+(S.period===t?'on':'')+'" onclick="TKSET.period=\''+t+'\';tkSetR()">الفترة '+t+'</button>'}).join('');
   var G=TK.grades||[];
@@ -1058,8 +1069,28 @@ function tkSetR(){var S=TKSET;$('tkYear').innerHTML='<option value="">— اخت
     '<input type="text" maxlength="60" placeholder="اكتب اسم المادة" value="'+esc(c.subj)+'" oninput="TKSET.classes['+i+'].subj=this.value">'+
     '<div style="font-size:12.5px;font-weight:700;margin:8px 0 4px">نوع تقويم المادة</div><div class="seg">'+['تكويني','ختامي'].map(function(t){return '<button type="button" class="'+(c.type===t?'on':'')+'" onclick="TKSET.classes['+i+'].type=\''+t+'\';tkSetR()">'+t+'</button>'}).join('')+'</div>'+
     (S.classes.length>1?'<button class="x" onclick="TKSET.classes.splice('+i+',1);tkSetR()">🗑 حذف</button>':'')+'</div>'}).join('')}
-function tkAdd(){var l=TKSET.classes[TKSET.classes.length-1]||{};TKSET.classes.push({g:l.g||'',sec:'',subj:'',type:''});tkSetR()}
-function tkSaveCfg(){var S=TKSET;$('tkE').textContent='';
+function tkEdit2(){var c=TK.cfg||{classes:[]},M={},rows=[];(c.classes||[]).forEach(function(x){var k=x.g+'|'+x.subj;if(!M[k]){M[k]={g:x.g,subj:x.subj,type:x.type,secs:[]};rows.push(M[k])}M[k].secs.push(x.sec)});
+  rows.forEach(function(r){var gg=(TK.grades||[]).filter(function(x){return x.g===r.g})[0];r.all=!!gg&&gg.secs.length>0&&gg.secs.every(function(s){return r.secs.indexOf(s.sec)>=0})});
+  if(!rows.length)rows.push({g:'',subj:'',type:'',secs:[],all:true});TKSET={rows:rows};tkPane('tkSet');tkSetR2()}
+function tkSetR2(){var S=TKSET,G=TK.grades||[];$('tkFixA').classList.add('hide');var fb=$('tkFixB');fb.classList.remove('hide');fb.innerHTML='<div style="margin:6px 0 4px">'+tmChip(TK.cfg||TK.pset)+'</div>';
+  var p=$('tkSet').querySelector('p.m');if(p)p.textContent='اختر الصف والشعب ثم المادة من القائمة، ويُحدَّد نوع تقويمها تلقائياً.';
+  $('tkCls').innerHTML=(G.length?'':'<div class="err">لم ترفع الإدارة قوائم الطلاب بعد. تواصل مع إدارة المدرسة.</div>')+S.rows.map(function(c,i){var gg=G.filter(function(x){return x.g===c.g})[0],L=(TK.subj||{})[c.g]||[];
+    if(c.subj&&!L.some(function(z){return z.subj===c.subj}))L=L.concat([{subj:c.subj,type:c.type,old:1}]);
+    return '<div class="cr"><select onchange="TKSET.rows['+i+'].g=this.value;TKSET.rows['+i+'].subj=\'\';TKSET.rows['+i+'].type=\'\';TKSET.rows['+i+'].secs=[];tkSetR2()"><option value="">— الصف —</option>'+G.map(function(x){return '<option'+(x.g===c.g?' selected':'')+'>'+esc(x.g)+'</option>'}).join('')+'</select>'+
+    (gg?'<div class="seg" style="margin-top:8px"><button type="button" class="'+(c.all?'on':'')+'" onclick="TKSET.rows['+i+'].all=true;tkSetR2()">جميع الشعب</button><button type="button" class="'+(c.all?'':'on')+'" onclick="TKSET.rows['+i+'].all=false;tkSetR2()">شعب محددة</button></div>'+
+     (c.all?'':'<div class="scs">'+gg.secs.map(function(s){return '<label><input type="checkbox" '+(c.secs.indexOf(s.sec)>=0?'checked':'')+' onchange="tkSec('+i+',\''+esc(s.sec)+'\',this.checked)">شعبة '+esc(s.sec)+' <small>('+s.n+')</small></label>'}).join('')+'</div>')+
+     '<select style="margin-top:8px" onchange="tkSubj('+i+',this.value)"><option value="">— المادة —</option>'+L.map(function(z){return '<option value="'+esc(z.subj)+'"'+(z.subj===c.subj?' selected':'')+'>'+esc(z.subj)+'</option>'}).join('')+'</select>'+
+     (c.subj&&c.type?'<span class="tyc'+(c.type==='ختامي'?' k':'')+'">'+esc(c.type)+'</span>':''):'')+
+    (S.rows.length>1?'<button class="x" onclick="TKSET.rows.splice('+i+',1);tkSetR2()">🗑 حذف</button>':'')+'</div>'}).join('')}
+function tkSubj(i,v){var r=TKSET.rows[i],z=((TK.subj||{})[r.g]||[]).filter(function(q){return q.subj===v})[0];if(!z&&v===r.subj)return;r.subj=v;r.type=z?z.type:'';tkSetR2()}
+function tkSec(i,s,on){var a=TKSET.rows[i].secs,k=a.indexOf(s);if(on&&k<0)a.push(s);if(!on&&k>=0)a.splice(k,1)}
+function tkAdd(){if(tkFixed()){var l=TKSET.rows[TKSET.rows.length-1]||{};TKSET.rows.push({g:l.g||'',subj:'',type:'',secs:[],all:true});tkSetR2();return}var l=TKSET.classes[TKSET.classes.length-1]||{};TKSET.classes.push({g:l.g||'',sec:'',subj:'',type:''});tkSetR()}
+function tkSaveCfg(){if(tkFixed()){var G=TK.grades||[],cls=[];$('tkE').textContent='';
+   for(var i=0;i<TKSET.rows.length;i++){var r=TKSET.rows[i],gg=G.filter(function(x){return x.g===r.g})[0];var secs=r.all&&gg?gg.secs.map(function(s){return s.sec}):r.secs;
+    if(!r.g||!r.subj||!secs.length){$('tkE').textContent='أكمل الصف رقم '+(i+1)+': الصف والشعب والمادة.';return}secs.forEach(function(s){cls.push({g:r.g,sec:s,subj:r.subj,type:r.type})})}
+   var b=$('tkSv');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الحفظ';
+   run('trkSaveCfg',TOK,{classes:cls}).then(function(r){b.disabled=false;b.textContent='💾 حفظ الإعداد';TK.cfg=r.cfg;tkShowList()}).catch(function(e){b.disabled=false;b.textContent='💾 حفظ الإعداد';$('tkE').textContent=emsg(e)});return}
+  var S=TKSET;$('tkE').textContent='';
   if(!S.year||!S.term||!S.period){$('tkE').textContent='اختر العام الدراسي والفصل الدراسي والفترة.';return}
   for(var i=0;i<S.classes.length;i++){var c=S.classes[i];if(!c.g||!c.sec||!String(c.subj||'').trim()||!c.type){$('tkE').textContent='أكمل بيانات الصف رقم '+(i+1)+': الصف والشعبة واسم المادة ونوع التقويم.';return}}
   var b=$('tkSv');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الحفظ';
@@ -1067,11 +1098,14 @@ function tkSaveCfg(){var S=TKSET;$('tkE').textContent='';
 function tkOpen(i){CI=i;WK=+(localStorage.getItem('tkw'+i)||1)||1;tkPane('tkC');tkTab('w');tkLoad()}
 function tkLoad(){$('tkTb').innerHTML='<tr><td style="padding:16px">⏳ جارٍ التحميل…</td></tr>';$('tkS').textContent='';
   run('trkClass',TOK,CI,WK).then(function(r){TKC=r;tkHead();tkWeekR()}).catch(function(e){$('tkTb').innerHTML='';tkErr(emsg(e))})}
-function tkHead(){var c=TKC.cl;$('tkH').innerHTML='<b style="color:var(--g);font-size:17px">'+esc(c.subj)+'</b> <span class="chip'+(c.type==='ختامي'?' w':'')+'">'+esc(c.type)+'</span><br><small style="color:var(--mut)">'+esc(c.g)+' — شعبة '+esc(c.sec)+' • '+TKC.students.length+' طالب • الفصل '+esc(TKC.cfg.term)+(TKC.cfg.year?' • العام '+esc(TKC.cfg.year):'')+' • الفترة '+esc(TKC.cfg.period)+'</small>';
+function tkHead(){var c=TKC.cl;$('tkH').innerHTML='<b style="color:var(--g);font-size:17px">'+esc(c.subj)+'</b> <span class="chip'+(c.type==='ختامي'?' w':'')+'">'+esc(c.type)+'</span>'+(tkFixed()?' '+tmChip(TKC.cfg):'')+'<br><small style="color:var(--mut)">'+esc(c.g)+' — شعبة '+esc(c.sec)+' • '+TKC.students.length+' طالب'+(tkFixed()?'':' • الفصل '+esc(TKC.cfg.term)+(TKC.cfg.year?' • العام '+esc(TKC.cfg.year):'')+' • الفترة '+esc(TKC.cfg.period))+'</small>';
   var o='';for(var w=1;w<=20;w++){var m=TKC.weeks[w];o+='<option value="'+w+'"'+(w===WK?' selected':'')+'>الأسبوع '+w+(m&&m.from?' — '+m.from:'')+'</option>'}$('tkWs').innerHTML=o}
 function tkWeek(w){if(w<1||w>20)return;WK=w;try{localStorage.setItem('tkw'+CI,w)}catch(e){}$('tkWs').value=w;tkLoad()}
 function tkSugg(){var k=null;for(var w in TKC.weeks){if(TKC.weeks[w].gf){k=+w;break}}return k==null?'':addD(TKC.weeks[k].gf,7*(WK-k))}
-function tkWeekR(){var m=TKC.data.m||{};var f=m.gf||'';if(!f){f=tkSugg();if(f){$('tkF').value=f;tkDates(0,1)}}
+function tkWeekR(){var fx=tkFixed()&&TK.pset.start;$('tkWs').classList.toggle('hide',!!fx);$('tkWl').classList.toggle('hide',!fx);$('tkDs').classList.toggle('hide',!!fx);$('tkDx').classList.toggle('hide',!fx);
+  if(fx){var f0=addD(TK.pset.start,7*(WK-1)),t0=addD(f0,4),m0=TKC.data.m||{};$('tkWl').textContent='الأسبوع '+WK;$('tkDx').innerHTML='<div>من<b>'+hij(f0)+'</b>'+f0+'</div><div>إلى<b>'+hij(t0)+'</b>'+t0+'</div>';
+   if(m0.gf!==f0||m0.from!==hij(f0)){var mm={from:hij(f0),to:hij(t0),gf:f0};TKC.data.m=mm;TKC.weeks[WK]=mm;$('tkF').value=f0;$('tkT').value=t0;tkPut({m:mm})}tkTable();return}
+  var m=TKC.data.m||{};var f=m.gf||'';if(!f){f=tkSugg();if(f){$('tkF').value=f;tkDates(0,1)}}
   $('tkF').value=f;$('tkT').value=f?addD(f,4):'';$('tkFh').textContent=m.from||(f?hij(f):'');$('tkTh').textContent=m.to||(f?hij(addD(f,4)):'');
   tkTable()}
 function tkDates(to,silent){var f=$('tkF').value;if(to&&$('tkT').value&&!f){f=addD($('tkT').value,-4)}
