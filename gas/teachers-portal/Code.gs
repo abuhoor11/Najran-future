@@ -154,7 +154,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g64';
+const GS_BUILD = 'g70';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -590,6 +590,27 @@ function doPost(e) {
       const R0 = roster_(true).map(z => ({ sid: z.sid, n: z.n, g: z.g, sec: z.sec }));
       return out({ ok: true, date: T.iso, dow: T.dow, roster: R0, rec: rec, cum: cum });
     }
+    if (q.action === 'msgList') {
+      const r = ['t', 's', 'g'].indexOf(q.role) >= 0 ? q.role : 't', fr = msFrom_(), L = msRows_().filter(x => x.role === r && (!fr || x.ts >= fr));
+      return out({ ok: true, from: fr, sent: L.filter(x => x.from === 'admin').reverse().slice(0, 200), inbox: L.filter(x => x.to === 'admin').reverse().slice(0, 300) });
+    }
+    if (q.action === 'msgAdd') {
+      const r = ['t', 's', 'g'].indexOf(q.role) >= 0 ? q.role : '', t = clean_(q.text, 1500);
+      if (!r || t.length < 3) return out({ ok: false, error: 'اكتب نص الرسالة.' });
+      const ids = q.to === '*' ? '*' : (Array.isArray(q.to) ? q.to : []).map(normId_).filter(x => /^[12]\d{9}$/.test(x)).slice(0, 2000).join(',');
+      if (!ids) return out({ ok: false, error: 'اختر المستلمين.' });
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { const sh = msSheet_(), row = sh.getLastRow() + 1; sh.getRange(row, 1, 1, 10).setNumberFormat('@').setValues([['m' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), 'admin', 'إدارة المدرسة', r, ids, t, '', '', ids === '*' ? 'الجميع' : ids.split(',').length + ' مستلم']]); }
+      finally { lock.releaseLock(); }
+      return out({ ok: true });
+    }
+    if (q.action === 'msgReply' || q.action === 'msgDelete') {
+      const x = msRows_().filter(z => z.id === String(q.id))[0]; if (!x) return out({ ok: false, error: 'الرسالة غير موجودة، حدّث الصفحة' });
+      const sh = msSheet_();
+      if (q.action === 'msgDelete') sh.deleteRow(x.r);
+      else { const t = clean_(q.text, 1500); if (t.length < 2) return out({ ok: false, error: 'اكتب الرد.' }); sh.getRange(x.r, 8, 1, 2).setValues([[t, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]); }
+      return out({ ok: true });
+    }
     if (q.action === 'attSet') {
       const T = attToday_(), sid = normId_(q.sid), st = ATT_ST[q.st] ? q.st : '', z = roster_().filter(x => x.sid === sid)[0];
       if (!z) return out({ ok: false, error: 'الطالب غير موجود' });
@@ -606,6 +627,7 @@ function doPost(e) {
         if (ex) { if (st) sh.getRange(ex.r, 1, 1, 10).setValues([vals]); else sh.deleteRow(ex.r); }
         else if (st) { const r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 10).setNumberFormat('@').setValues([vals]); }
       } finally { lock.releaseLock(); }
+      try { ntAdd_([[sid, 'A|' + sid + '|' + T.iso, st === 'late' ? 'late' : st ? 'abs' : '', st === 'late' ? 'تم تسجيل حالة تأخر اليوم' + (t ? ' (' + t + ')' : '') + ' — راجع الصفحة الرئيسية (التأخر)' : st ? 'تم تسجيل حالة غياب اليوم' + (st === 'absx' ? ' بعذر' : '') + ' — راجع الصفحة الرئيسية (الغياب)' : '']]); } catch (e) {}
       return out({ ok: true, date: T.iso, t: t });
     }
     if (q.action === 'trkSummary') {
@@ -1171,6 +1193,7 @@ function trkSave(tok, ci, week, patch) {
     const rows = trkRows_(sh, s.id, o.cfg, o.cl);
     let row = rows[week], data = { m: {}, d: {} };
     if (row) { try { data = JSON.parse(sh.getRange(row, 9).getValue() || '{}'); } catch (e) {} data.m = data.m || {}; data.d = data.d || {}; }
+    const old_ = JSON.parse(JSON.stringify(data.d || {}));
     if (patch.m) { data.m.from = clean_(patch.m.from, 20); data.m.to = clean_(patch.m.to, 20); }
     if (patch.m) data.m.gf = /^\d{4}-\d{2}-\d{2}$/.test(patch.m.gf || '') ? patch.m.gf : '';
     if (Array.isArray(patch.bulk) && week > 0) patch.bulk.slice(0, 200).forEach(x => {
@@ -1200,8 +1223,84 @@ function trkSave(tok, ci, week, patch) {
     const vals = [s.id, termKey_(o.cfg), o.cfg.period, o.cl.g, o.cl.sec, o.cl.subj, o.cl.type, week, JSON.stringify(data), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')];
     if (!row) { row = sh.getLastRow() + 1; sh.getRange(row, 1).setNumberFormat('@'); }
     sh.getRange(row, 1, 1, 10).setValues([vals]);
+    try { trkNotify_(old_, data.d, o.cl, week); } catch (e) {}
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+
+
+/* ===================== الإشعارات (للطالب وولي الأمر) =====================
+   كل حركة جديدة تُسجَّل للطالب (غياب، تأخر، مشاركة، واجب، أوراق عمل، سلوك، ملاحظة، درجة، مهمة واجب)
+   تُكتب سطراً في ورقة «الإشعارات»، وتُقرأ لاحقاً للطالب ولولي أمره. */
+const NT_SH = 'الإشعارات', NT_HEAD = ['الوقت', 'الهدف', 'المفتاح', 'النوع', 'النص'];
+function ntSheet_() { const sh = trkSh_(NT_SH, NT_HEAD, [140, 160, 260, 70, 460]); sh.getRange('A:C').setNumberFormat('@'); return sh; }
+function ntAdd_(rows) {
+  rows = (rows || []).filter(x => x && x[0] && x[1]); if (!rows.length) return;
+  const sh = ntSheet_(), now = Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm:ss'), r = sh.getLastRow() + 1;
+  sh.getRange(r, 1, rows.length, 5).setNumberFormat('@').setValues(rows.map(x => [now, String(x[0]), String(x[1]), String(x[2] || ''), String(x[3] || '')]));
+  // تنظيف: الإبقاء على آخر ٦٠ يوماً فقط
+  if (r > 6000) { try { const n = sh.getLastRow(), A = sh.getRange(2, 1, n - 1, 1).getDisplayValues(), lim = Utilities.formatDate(new Date(Date.now() - 60 * 864e5), CFG.TZ, 'yyyy-MM-dd'); let k = 0; while (k < A.length && A[k][0] < lim) k++; if (k > 0) sh.deleteRows(2, k); } catch (e) {} }
+}
+const NT_F = { p: ['مشاركة إيجابية', 'عدم مشاركة'], h: ['حل الواجب', 'عدم حل الواجب'], w: ['حل أوراق العمل', 'عدم حل أوراق العمل'] };
+const NT_B = { ok: 'سلوك إيجابي', talk: 'ملاحظة سلوكية (كثرة الكلام)', mess: 'ملاحظة سلوكية (عدم الانضباط)', sleep: 'ملاحظة سلوكية (النوم)' };
+function trkNotify_(old, nw, cl, week) {
+  const rows = [], sub = ' في مادة ' + cl.subj + ' — راجع أيقونة المادة في الصفحة الرئيسية';
+  const SC = {}; (TRK.SCHEME[cl.type] || []).forEach(z => SC[z[0]] = z[1]);
+  Object.keys(nw || {}).forEach(sid => {
+    const A = (old || {})[sid] || {}, B = nw[sid] || {};
+    if (week === 0) { Object.keys(B).forEach(k => { if (typeof B[k] === 'object') return; const a = A[k] == null ? '' : String(A[k]), b = B[k] == null ? '' : String(B[k]); if (a === b) return;
+      rows.push([sid, 'G|' + sid + '|' + cl.subj + '|' + k, 'grade', b === '' ? '' : 'تم رصد درجة ' + (SC[k] || '') + ' (' + b + ')' + sub]); }); return; }
+    Object.keys(B).forEach(day => { const a = A[day] || {}, b = B[day] || {}; if (typeof b !== 'object') return;
+      const base = 'T|' + sid + '|' + cl.subj + '|' + week + '|' + day + '|';
+      ['p', 'h', 'w'].forEach(f => { const x = a[f] == null ? '' : a[f], y = b[f] == null ? '' : b[f]; if (x === y) return;
+        rows.push([sid, base + f, y === 1 ? 'pos' : y === 0 ? 'neg' : '', y === '' ? '' : 'تم تسجيل ' + (y === 1 ? 'إيجابية: ' : 'سلبية: ') + NT_F[f][y === 1 ? 0 : 1] + sub]); });
+      if ((a.b || '') !== (b.b || '')) rows.push([sid, base + 'b', b.b === 'ok' ? 'pos' : b.b ? 'neg' : '', b.b ? 'تم تسجيل ' + (b.b === 'ok' ? 'إيجابية: ' : 'سلبية: ') + NT_B[b.b] + sub : '']);
+      if ((a.n || '') !== (b.n || '')) rows.push([sid, base + 'n', 'note', b.n ? 'تم تسجيل ملاحظة من معلم المادة' + sub : '']);
+    });
+  });
+  if (rows.length) ntAdd_(rows.slice(0, 400));
+}
+/** إشعارات الطالب أو أبناء ولي الأمر — آخر ٣٠ يوماً، مع دمج تعديلات نفس الحركة (آخر قيمة فقط) */
+function notif(tok) {
+  const s = sess_(tok, 1), R = roster_();
+  let kids = [];
+  if (s.r === 'st') kids = R.filter(x => x.sid === s.id);
+  else if (s.r === 'g') kids = R.filter(x => (s.kids || []).indexOf(x.sid) >= 0);
+  const out = [];
+  if (kids.length) {
+    const T = {}; kids.forEach(k => { T[k.sid] = k; T['C:' + k.g + '|' + k.sec] = T['C:' + k.g + '|' + k.sec] || []; T['C:' + k.g + '|' + k.sec].push(k); });
+    const sh = ntSheet_(), n = sh.getLastRow(), lim = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), CFG.TZ, 'yyyy-MM-dd');
+    if (n > 1) { const L = sh.getRange(2, 1, n - 1, 5).getDisplayValues(), last = {};
+      L.forEach(x => { if (x[0] < lim || !T[x[1]]) return; last[x[1] + '§' + x[2]] = x; });
+      Object.keys(last).forEach(k => { const x = last[k]; if (!x[4]) return; const who = Array.isArray(T[x[1]]) ? T[x[1]] : [T[x[1]]];
+        who.forEach(st => out.push({ id: x[2] + '|' + x[0], ts: x[0], c: x[3], t: x[4], sid: st.sid, n: st.n })); });
+    }
+  }
+  out.sort((a, b) => a.ts < b.ts ? 1 : -1);
+  return { ok: true, list: out.slice(0, 120), msg: msgInbox_(s).length };
+}
+
+/* ===================== الرسائل: من الإدارة إلى المستخدمين، ومن المستخدمين إلى الإدارة ===================== */
+const MS_SH = 'الرسائل', MS_HEAD = ['المعرف', 'الوقت', 'من', 'اسم المرسل', 'البوابة', 'إلى', 'النص', 'رد الإدارة', 'وقت الرد', 'تفاصيل'];
+function msSheet_() { const sh = trkSh_(MS_SH, MS_HEAD, [120, 140, 120, 170, 70, 220, 420, 320, 140, 200]); sh.getRange('A:F').setNumberFormat('@'); return sh; }
+function msRows_() { const sh = msSheet_(), n = sh.getLastRow(); return n > 1 ? sh.getRange(2, 1, n - 1, 10).getDisplayValues().map((x, i) => ({ r: i + 2, id: x[0], ts: x[1], from: x[2], fn: x[3], role: x[4], to: x[5], t: x[6], rep: x[7], rts: x[8], ex: x[9] })).filter(x => x.id) : []; }
+function msRole_(s) { if (s.r === 'st') return 's'; if (s.r === 'g') return 'g'; if (s.r === 't' && /^[12]\d{9}$/.test(String(s.id || ''))) return 't'; throw new Error('غير مسموح.'); }
+function msFrom_() { try { return PropertiesService.getScriptProperties().getProperty('MSG_FROM') || ''; } catch (e) { return ''; } }
+function msgInbox_(s) { const r = msRole_(s), me = String(s.id), fr = msFrom_();
+  return msRows_().filter(x => x.from === 'admin' && x.role === r && (!fr || x.ts >= fr) && (x.to === '*' || x.to.split(',').indexOf(me) >= 0)); }
+function msgInbox(tok) { const s = sess_(tok, 1); return { ok: true, list: msgInbox_(s).reverse().slice(0, 100).map(x => ({ id: x.id, ts: x.ts, t: x.t, fn: x.fn })) }; }
+function msgMine(tok) { const s = sess_(tok, 1), r = msRole_(s), fr = msFrom_();
+  return { ok: true, list: msRows_().filter(x => x.from === String(s.id) && x.role === r && x.to === 'admin' && (!fr || x.ts >= fr)).reverse().slice(0, 100).map(x => ({ id: x.id, ts: x.ts, t: x.t, rep: x.rep, rts: x.rts })) }; }
+function msgSend(tok, textRaw) {
+  const s = sess_(tok, 1), r = msRole_(s); rate_('ms_' + s.id, 20, 3600);
+  const t = clean_(textRaw, 1500); if (t.length < 3) throw new Error('اكتب نص الرسالة.');
+  let ex = '';
+  if (r === 's') { const st = roster_().filter(x => x.sid === s.id)[0]; ex = st ? st.g + ' / ' + st.sec : ''; }
+  if (r === 'g') { ex = roster_().filter(x => (s.kids || []).indexOf(x.sid) >= 0).map(x => x.n + ' (' + x.g + ' / ' + x.sec + ')').join('، '); }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const sh = msSheet_(), row = sh.getLastRow() + 1; sh.getRange(row, 1, 1, 10).setNumberFormat('@').setValues([['m' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'), String(s.id), s.name || '', r, 'admin', t, '', '', ex]]); }
+  finally { lock.releaseLock(); }
+  return msgMine(tok);
 }
 
 /** حذف سجل الشعبة كاملاً (جميع الأسابيع) — يتطلب رمز دخول المعلم */
@@ -1439,8 +1538,10 @@ function hwAdd(tok, q) {
   if (!due) throw new Error('حدّد موعد التسليم.');
   if (due < a) throw new Error('موعد التسليم يجب أن يكون بعد تاريخ الإسناد.');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { const sh = hwSheet_(), r = sh.getLastRow() + 1; sh.getRange(r, 1, 1, 9).setNumberFormat('@').setValues([[a, s.id, s.name, cl.g, cl.sec, cl.subj, t, due, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]); }
+  let hr = 0;
+  try { const sh = hwSheet_(), r = sh.getLastRow() + 1; hr = r; sh.getRange(r, 1, 1, 9).setNumberFormat('@').setValues([[a, s.id, s.name, cl.g, cl.sec, cl.subj, t, due, Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]); }
   finally { lock.releaseLock(); }
+  try { ntAdd_([['C:' + cl.g + '|' + cl.sec, 'H|' + hr + '|' + Date.now(), 'hw', 'تم تسجيل مهمة واجب في مادة ' + cl.subj + ' (التسليم ' + due + ') — راجع الصفحة الرئيسية (الواجبات)']]); } catch (e) {}
   return hwMine(tok);
 }
 function hwMine(tok) { const s = trkTeacher_(tok); return { ok: true, list: hwRows_().filter(x => x.tid === s.id).reverse().slice(0, 60) }; }
