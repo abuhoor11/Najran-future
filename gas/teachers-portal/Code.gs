@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g76';
+const GS_BUILD = 'g77';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -613,6 +613,54 @@ function doPost(e) {
       // فصل دراسي جديد: صندوق الوارد يبدأ من جديد (الرسائل السابقة تبقى في الجدول للأرشيف)
       if (q.action === 'newTerm' || (old.term && (old.term !== term || old.year !== year))) P.setProperty('MSG_FROM', Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'));
       return out({ ok: true, pset: pset_() });
+    }
+    if (q.action === 'trkAsgGet') {
+      const P = pset_(), R = roster_(), G = {};
+      R.forEach(x => { if (!x.g) return; (G[x.g] = G[x.g] || {}); G[x.g][x.sec] = 1; });
+      const grades = Object.keys(G).sort().map(g => ({ g: g, secs: Object.keys(G[g]).sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })) }));
+      const subj = {}; grades.forEach(x => subj[x.g] = P.term ? subjFor_(x.g, P.term) : []);
+      const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]), n = sh.getLastRow(), asg = {};
+      if (n > 1) sh.getRange(2, 1, n - 1, 3).getDisplayValues().forEach(v => { const id = normId_(v[0]); if (!id) return; try { const cf = psetApply_(JSON.parse(v[2])); asg[id] = (cf && cf.classes) || []; } catch (e) {} });
+      return out({ ok: true, pset: P, grades: grades, subj: subj, asg: asg });
+    }
+    if (q.action === 'trkAsgSet') {
+      const P = pset_(); if (!P.term) return out({ ok: false, error: 'اضبط إعدادات البوابات (العام والفصل الدراسي) أولاً.' });
+      const tid = normId_(q.tid), tn = (T.getLastRow() > 1 ? T.getRange(2, 1, T.getLastRow() - 1, 2).getDisplayValues() : []).filter(x => normId_(x[1]) === tid)[0];
+      if (!tid || !tn) return out({ ok: false, error: 'المعلم غير موجود.' });
+      const secs = {}; roster_().forEach(x => { if (x.g) secs[x.g + '|' + x.sec] = 1; });
+      const seen = {}, cls = [];
+      (q.classes || []).slice(0, 60).forEach(z => {
+        const g = clean_(z.g, 40), sec = clean_(z.sec, 20), subj = clean_(z.subj, 60), m = subjFor_(g, P.term).filter(y => y.subj === subj)[0];
+        if (!m || !secs[g + '|' + sec]) return; const k = g + '|' + sec + '|' + subj; if (seen[k]) return; seen[k] = 1;
+        cls.push({ g: g, sec: sec, subj: subj, type: m.type });
+      });
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const sh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]);
+        const cur = trkCfg_(tid), old = cur.cfg || {}, row = cur.row || sh.getLastRow() + 1;
+        const o = { year: P.year, term: P.term, period: old.period || TRK.PERIODS[0], classes: cls, byTerm: old.byTerm || {}, adm: 1 };
+        o.byTerm[P.term + '|' + P.year] = cls;
+        sh.getRange(row, 1).setNumberFormat('@');
+        sh.getRange(row, 1, 1, 4).setValues([[tid, String(tn[0]).trim(), JSON.stringify(o), Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm')]]);
+      } finally { lock.releaseLock(); }
+      return out({ ok: true, classes: cls });
+    }
+    if (q.action === 'trkPurgeManual') {
+      // حذف المواد التي أدخلها المعلمون يدوياً (غير الموجودة في قائمة مواد الصف للفصل) من إعداداتهم ومن سجل المتابعة
+      const ok = (g, term, subj) => subjFor_(g, String(term || '').split(' — ')[0]).some(z => z.subj === subj);
+      const csh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]), cn = csh.getLastRow(), rmC = [];
+      const dsh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), dn = dsh.getLastRow(), rmD = [];
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        if (cn > 1) csh.getRange(2, 1, cn - 1, 3).getDisplayValues().forEach((v, i) => { let cf; try { cf = JSON.parse(v[2]); } catch (e) { return; } if (!cf) return; let ch = 0;
+          const fx = (L, term) => (L || []).filter(z => { const k = ok(z.g, term, z.subj); if (!k) { rmC.push(v[1] + ': ' + z.subj + ' — ' + z.g + ' ' + z.sec); ch = 1; } return k; });
+          cf.classes = fx(cf.classes, cf.term); Object.keys(cf.byTerm || {}).forEach(k => cf.byTerm[k] = fx(cf.byTerm[k], k.split('|')[0]));
+          if (ch && q.apply) csh.getRange(i + 2, 3).setValue(JSON.stringify(cf)); });
+        if (dn > 1) dsh.getRange(2, 1, dn - 1, 6).getDisplayValues().forEach((x, i) => { if (x[0] && !ok(x[3], x[1], x[5])) rmD.push({ r: i + 2, s: x[5] + ' — ' + x[3] + ' ' + x[4] + ' (' + x[1] + ')' }); });
+        if (q.apply) rmD.slice().reverse().forEach(z => dsh.deleteRow(z.r));
+      } finally { lock.releaseLock(); }
+      const uniq = a => { const m = {}; a.forEach(x => m[x] = (m[x] || 0) + 1); return Object.keys(m).map(k => k + (m[k] > 1 ? ' ×' + m[k] : '')); };
+      return out({ ok: true, applied: !!q.apply, cfg: uniq(rmC), data: uniq(rmD.map(z => z.s)), dataRows: rmD.length });
     }
     if (q.action === 'suspGet') { const om = offMap_(); return out({ ok: true, t: !!om.SUSP_t, a: !!om.SUSP_a, s: !!om.SUSP_s, g: !!om.SUSP_g }); }
     if (q.action === 'suspSet') { const k = ['t', 'a', 's', 'g'].indexOf(q.kind) >= 0 ? q.kind : ''; if (!k) return out({ ok: false, error: 'نوع غير صحيح' }); offSet_('SUSP_' + k, !!q.on); return out({ ok: true }); }
@@ -1122,6 +1170,7 @@ function trkSaveCfg(tok, cfg) {
   const s = trkTeacher_(tok);
   cfg = cfg || {};
   const P = pset_(), old = trkCfg_(s.id).cfg;
+  if (P.term) throw new Error('تُسند الصفوف والشعب والمواد من إدارة المدرسة.');
   let term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
   let year = TRK.YEARS.indexOf(cfg.year) >= 0 ? cfg.year : '';
   if (P.term) { term = P.term; year = P.year; per = (old && old.period) || per || TRK.PERIODS[0]; }
@@ -1459,7 +1508,8 @@ function myTrack(tok, sidRaw) {
   const P = pset_();
   let subjects2 = subjects;
   if (P.term) { const tk = termKey_(P), L = subjFor_(st.g, P.term);
-    subjects2 = subjects.filter(x => x.term === tk);
+    const okS = {}; L.forEach(z => okS[z.subj] = 1);
+    subjects2 = subjects.filter(x => x.term === tk && okS[x.subj]);
     const have = {}; subjects2.forEach(x => have[x.subj] = 1);
     // ترتيب المواد حسب قائمة الفصل، والمادة التي لم يُدخل لها معلمها بعد تظهر فارغة
     const ord = {}; L.forEach((z, i) => ord[z.subj] = i);

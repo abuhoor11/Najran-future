@@ -618,7 +618,7 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
         <div class="err" id="tkE"></div>
       </div>
       <div id="tkList" class="hide">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px"><b id="tkTP" style="color:var(--g)"></b><button class="back" style="margin:0" onclick="tkEdit()">⚙️ تعديل الإعداد</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px"><b id="tkTP" style="color:var(--g)"></b><button class="back" id="tkEdB" style="margin:0" onclick="tkEdit()">⚙️ تعديل الإعداد</button></div>
         <div id="tkL"></div>
       </div>
       <div id="tkC" class="hide">
@@ -1087,19 +1087,19 @@ function hij(iso,wd){if(!iso)return '';try{var d=new Date(iso+'T12:00:00');retur
 function addD(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function tkErr(m){$('tkE2').textContent=m||'';if(m&&/انتهت الجلسة/.test(m))setTimeout(logout,2500)}
 function tkPane(p){['tkSet','tkList','tkC'].forEach(function(x){$(x).classList.toggle('hide',x!==p)});var k=$('tkKeep');if(k)k.classList.toggle('hide',!p);tkErr('')}
-function tkApply(r){TK=r;if(!r.cfg||!(r.cfg.classes||[]).length)tkEdit();else tkShowList()}
+function tkApply(r){TK=r;if(tkFixed()||(r.cfg&&(r.cfg.classes||[]).length))tkShowList();else tkEdit()}
 function tkPre(){if(ROLE!=='t'||!TOK)return;run('trkInit',TOK).then(function(r){window.TK0={t:Date.now(),r:r}}).catch(function(){})}
 function openTrk(){go('vTrk');tkErr('');var c=window.TK0&&Date.now()-TK0.t<600000?TK0.r:null;
-  if(c){$('tkE2').textContent='';tkApply(c);run('trkInit',TOK).then(function(r){window.TK0={t:Date.now(),r:r};if(!$('tkList').classList.contains('hide')&&!$('vTrk').classList.contains('hide')){TK=r;if(r.cfg&&(r.cfg.classes||[]).length)tkShowList()}else TK=Object.assign(TK||{},{grades:r.grades,subj:r.subj,pset:r.pset})}).catch(function(){});return}
+  if(c){$('tkE2').textContent='';tkApply(c);run('trkInit',TOK).then(function(r){window.TK0={t:Date.now(),r:r};if(!$('tkList').classList.contains('hide')&&!$('vTrk').classList.contains('hide')){TK=r;if(tkFixed()||(r.cfg&&(r.cfg.classes||[]).length))tkShowList()}else TK=Object.assign(TK||{},{grades:r.grades,subj:r.subj,pset:r.pset})}).catch(function(){});return}
   tkPane('');$('tkL').innerHTML='';$('tkE2').innerHTML='<span class="spin" style="border-color:#cfe;border-top-color:var(--g)"></span>';
   run('trkInit',TOK).then(function(r){$('tkE2').textContent='';window.TK0={t:Date.now(),r:r};tkApply(r)}).catch(function(e){tkErr(emsg(e))})}
 function trkBack(){if(!$('tkC').classList.contains('hide')||(!$('tkSet').classList.contains('hide')&&TK&&TK.cfg)){tkShowList();return}go('vHome')}
 function tmChip(c){return '<span class="tmc '+(c.term==='الثاني'?'t2':'t1')+'">📘 الفصل الدراسي '+esc(c.term)+(c.year?' • '+esc(c.year):'')+'</span>'}
 function tkFixed(){return !!(TK&&TK.pset&&TK.pset.term)}
-function tkShowList(){tkPane('tkList');var c=TK.cfg;if(tkFixed())$('tkTP').innerHTML=tmChip(c);else $('tkTP').textContent=(c.year?'العام '+c.year+' • ':'')+'الفصل الدراسي '+c.term;
+function tkShowList(){tkPane('tkList');var c=TK.cfg||{year:(TK.pset||{}).year,term:(TK.pset||{}).term,classes:[]};c.classes=c.classes||[];$('tkEdB').classList.toggle('hide',tkFixed());if(tkFixed())$('tkTP').innerHTML=tmChip(c);else $('tkTP').textContent=(c.year?'العام '+c.year+' • ':'')+'الفصل الدراسي '+c.term;
   var cnt={};(TK.grades||[]).forEach(function(g){g.secs.forEach(function(s){cnt[g.g+'|'+s.sec]=s.n})});
-  $('tkL').innerHTML=c.classes.map(function(x,i){return '<button class="cl" onclick="tkOpen('+i+')"><span class="ty'+(x.type==='ختامي'?' k':'')+'">'+esc(x.type)+'</span><b>'+esc(x.subj)+'</b><small>'+esc(x.g)+' — شعبة '+esc(x.sec)+' • '+(cnt[x.g+'|'+x.sec]||0)+' طالب</small></button>'}).join('')||'<p class="m">لا توجد صفوف.</p>'}
-function tkEdit(){if(tkFixed())return tkEdit2();var c=TK.cfg||{term:'',period:'',classes:[]};TKSET={year:c.year||'',term:c.term,period:c.period,classes:JSON.parse(JSON.stringify(c.classes||[]))};if(!TKSET.classes.length)TKSET.classes.push({g:'',sec:'',subj:'',type:''});tkPane('tkSet');tkSetR()}
+  $('tkL').innerHTML=c.classes.map(function(x,i){return '<button class="cl" onclick="tkOpen('+i+')"><span class="ty'+(x.type==='ختامي'?' k':'')+'">'+esc(x.type)+'</span><b>'+esc(x.subj)+'</b><small>'+esc(x.g)+' — شعبة '+esc(x.sec)+' • '+(cnt[x.g+'|'+x.sec]||0)+' طالب</small></button>'}).join('')||(tkFixed()?'<p class="m" style="line-height:1.9">📚 لم تُسند إليك صفوف ومواد بعد — تتولّى إدارة المدرسة تحديد الصف والشعبة والمادة لكل معلم، وتظهر هنا جاهزة فور إسنادها.</p>':'<p class="m">لا توجد صفوف.</p>')}
+function tkEdit(){if(tkFixed())return tkShowList();var c=TK.cfg||{term:'',period:'',classes:[]};TKSET={year:c.year||'',term:c.term,period:c.period,classes:JSON.parse(JSON.stringify(c.classes||[]))};if(!TKSET.classes.length)TKSET.classes.push({g:'',sec:'',subj:'',type:''});tkPane('tkSet');tkSetR()}
 function tkSetR(){if(tkFixed())return tkSetR2();var S=TKSET;if(!S.period&&TK.periods&&TK.periods.length)S.period=TK.periods[0];$('tkYear').innerHTML='<option value="">— اختر العام الدراسي —</option>'+(TK.years||[]).map(function(y){return '<option'+(y===S.year?' selected':'')+'>'+y+'</option>'}).join('');
   $('tkTerm').innerHTML=TK.terms.map(function(t){return '<button type="button" class="'+(S.term===t?'on':'')+'" onclick="TKSET.term=\''+t+'\';tkSetR()">الفصل '+t+'</button>'}).join('');
   $('tkPer').innerHTML=TK.periods.map(function(t){return '<button type="button" class="'+(S.period===t?'on':'')+'" onclick="TKSET.period=\''+t+'\';tkSetR()">الفترة '+t+'</button>'}).join('');
