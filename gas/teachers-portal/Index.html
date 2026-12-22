@@ -605,7 +605,7 @@ html.dk .ntl .ni{background:#2a2a2a}html.dk .mtl button,html.dk .msl li,html.dk 
     <div class="card" style="padding:16px 14px">
       <button class="back" onclick="trkBack()">→ رجوع</button>
       <div><span class="kd" style="background:#e1f1e7;color:#1c5434">📒 سجل متابعة الطلاب</span></div>
-      <div class="keep">💾 جميع أسابيع السجل وملاحظاته ودرجاته <b>محفوظة لديك دائماً</b> ولا تُحذف إلا بعد موافقتك وإدخال الرمز السري.</div>
+      <div class="keep hide" id="tkKeep">💾 جميع أسابيع السجل وملاحظاته ودرجاته <b>محفوظة لديك دائماً</b> ولا تُحذف إلا بعد موافقتك وإدخال الرمز السري.</div>
       <div id="tkSet" class="hide">
         <p class="m" style="margin-top:6px">حدّد العام الدراسي والفصل الدراسي والفترة، ثم أضف الصفوف والشعب واكتب اسم كل مادة تدرّسها ونوع تقويمها. يُحفظ الإعداد في حسابك ويمكنك تعديله في أي وقت.</p>
         <div id="tkFixA"><label>العام الدراسي</label><select class="tsel" id="tkYear" onchange="TKSET.year=this.value"></select>
@@ -925,7 +925,7 @@ function login(){if(ROLE==='g'){gLoginF();return}if(ROLE==='s'){sLoginF();return
     showHome(r.name,r.sub,r.recent);$('idIn').value='';$('tCode').value='';
   }).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)});
 }
-function showHome(n,s,rec){thApply();var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t')prChk();if(TA)qaChk()}
+function showHome(n,s,rec){thApply();var hs=$('hStar');if(hs)hs.remove();$('hName').textContent=n?CF.hi+n:CF.hi.replace(/\s*(يا|أ\.)?\s*$/,'');$('hSub').textContent=s||'';renderRec(rec||[]);go('vHome');if(!CF.open)rqChk();if(ROLE==='t'){prChk();setTimeout(tkPre,800)}if(TA)qaChk()}
 function rqChk(){run('myRequests',TOK).then(function(r){var L=(r&&r.list)||[],sn='';try{sn=localStorage.getItem('rqsn')||''}catch(e){}
   var NW=L.filter(function(x){return x.a&&x.ad&&x.ad>sn}),nn=NW.length,b=$('rb');if(!b)return;
   var mx=NW.reduce(function(a,x){return x.ad>a?x.ad:a},'');
@@ -1086,9 +1086,13 @@ var BH={ok:['🙂','منضبط'],talk:['💬','كثير الكلام'],mess:['�
 function hij(iso,wd){if(!iso)return '';try{var d=new Date(iso+'T12:00:00');return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',wd?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return iso}}
 function addD(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function tkErr(m){$('tkE2').textContent=m||'';if(m&&/انتهت الجلسة/.test(m))setTimeout(logout,2500)}
-function tkPane(p){['tkSet','tkList','tkC'].forEach(function(x){$(x).classList.toggle('hide',x!==p)});tkErr('')}
-function openTrk(){go('vTrk');tkPane('');$('tkL').innerHTML='';tkErr('');$('tkE2').innerHTML='<span class="spin" style="border-color:#cfe;border-top-color:var(--g)"></span> جارٍ التحميل…';
-  run('trkInit',TOK).then(function(r){$('tkE2').textContent='';TK=r;if(!r.cfg||!(r.cfg.classes||[]).length)tkEdit();else tkShowList()}).catch(function(e){tkErr(emsg(e))})}
+function tkPane(p){['tkSet','tkList','tkC'].forEach(function(x){$(x).classList.toggle('hide',x!==p)});var k=$('tkKeep');if(k)k.classList.toggle('hide',!p);tkErr('')}
+function tkApply(r){TK=r;if(!r.cfg||!(r.cfg.classes||[]).length)tkEdit();else tkShowList()}
+function tkPre(){if(ROLE!=='t'||!TOK)return;run('trkInit',TOK).then(function(r){window.TK0={t:Date.now(),r:r}}).catch(function(){})}
+function openTrk(){go('vTrk');tkErr('');var c=window.TK0&&Date.now()-TK0.t<600000?TK0.r:null;
+  if(c){$('tkE2').textContent='';tkApply(c);run('trkInit',TOK).then(function(r){window.TK0={t:Date.now(),r:r};if(!$('tkList').classList.contains('hide')&&!$('vTrk').classList.contains('hide')){TK=r;if(r.cfg&&(r.cfg.classes||[]).length)tkShowList()}else TK=Object.assign(TK||{},{grades:r.grades,subj:r.subj,pset:r.pset})}).catch(function(){});return}
+  tkPane('');$('tkL').innerHTML='';$('tkE2').innerHTML='<span class="spin" style="border-color:#cfe;border-top-color:var(--g)"></span>';
+  run('trkInit',TOK).then(function(r){$('tkE2').textContent='';window.TK0={t:Date.now(),r:r};tkApply(r)}).catch(function(e){tkErr(emsg(e))})}
 function trkBack(){if(!$('tkC').classList.contains('hide')||(!$('tkSet').classList.contains('hide')&&TK&&TK.cfg)){tkShowList();return}go('vHome')}
 function tmChip(c){return '<span class="tmc '+(c.term==='الثاني'?'t2':'t1')+'">📘 الفصل الدراسي '+esc(c.term)+(c.year?' • '+esc(c.year):'')+'</span>'}
 function tkFixed(){return !!(TK&&TK.pset&&TK.pset.term)}
@@ -1126,12 +1130,12 @@ function tkSaveCfg(){if(tkFixed()){var G=TK.grades||[],cls=[];$('tkE').textConte
    for(var i=0;i<TKSET.rows.length;i++){var r=TKSET.rows[i],gg=G.filter(function(x){return x.g===r.g})[0];var secs=r.all&&gg?gg.secs.map(function(s){return s.sec}):r.secs;
     if(!r.g||!r.subj||!secs.length){$('tkE').textContent='أكمل الصف رقم '+(i+1)+': الصف والشعب والمادة.';return}secs.forEach(function(s){cls.push({g:r.g,sec:s,subj:r.subj,type:r.type})})}
    var b=$('tkSv');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الحفظ';
-   run('trkSaveCfg',TOK,{classes:cls}).then(function(r){b.disabled=false;b.textContent='💾 حفظ الإعداد';TK.cfg=r.cfg;tkShowList()}).catch(function(e){b.disabled=false;b.textContent='💾 حفظ الإعداد';$('tkE').textContent=emsg(e)});return}
+   run('trkSaveCfg',TOK,{classes:cls}).then(function(r){b.disabled=false;b.textContent='💾 حفظ الإعداد';TK.cfg=r.cfg;if(window.TK0)TK0.r.cfg=r.cfg;tkShowList()}).catch(function(e){b.disabled=false;b.textContent='💾 حفظ الإعداد';$('tkE').textContent=emsg(e)});return}
   var S=TKSET;$('tkE').textContent='';
   if(!S.year||!S.term||!S.period){$('tkE').textContent='اختر العام الدراسي والفصل الدراسي والفترة.';return}
   for(var i=0;i<S.classes.length;i++){var c=S.classes[i];if(!c.g||!c.sec||!String(c.subj||'').trim()||!c.type){$('tkE').textContent='أكمل بيانات الصف رقم '+(i+1)+': الصف والشعبة واسم المادة ونوع التقويم.';return}}
   var b=$('tkSv');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ الحفظ';
-  run('trkSaveCfg',TOK,S).then(function(r){b.disabled=false;b.textContent='💾 حفظ الإعداد';TK.cfg=r.cfg;tkShowList()}).catch(function(e){b.disabled=false;b.textContent='💾 حفظ الإعداد';$('tkE').textContent=emsg(e)})}
+  run('trkSaveCfg',TOK,S).then(function(r){b.disabled=false;b.textContent='💾 حفظ الإعداد';TK.cfg=r.cfg;if(window.TK0)TK0.r.cfg=r.cfg;tkShowList()}).catch(function(e){b.disabled=false;b.textContent='💾 حفظ الإعداد';$('tkE').textContent=emsg(e)})}
 function tkOpen(i){CI=i;WK=+(localStorage.getItem('tkw'+i)||1)||1;tkPane('tkC');tkTab('w');tkLoad()}
 function tkLoad(){$('tkTb').innerHTML='<tr><td style="padding:16px">⏳ جارٍ التحميل…</td></tr>';$('tkS').textContent='';
   run('trkClass',TOK,CI,WK).then(function(r){TKC=r;tkHead();tkWeekR()}).catch(function(e){$('tkTb').innerHTML='';tkErr(emsg(e))})}
