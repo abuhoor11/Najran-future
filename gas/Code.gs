@@ -51,6 +51,8 @@ function doPost(e) {
   if (bad_ >= 60) return out_({ ok: false, error: 'locked' });
   const w = who_(b.token);
   if (!w) { C_.put('badtok', String(bad_ + 1), 600); return out_({ ok: false, error: 'unauthorized' }); }
+  // الفحص السريع قبل القفل وقراءة الجدول: لا ينتظر ازدحام الطلبات الأخرى
+  if (b.action === 'ping') return out_(w.all ? { ok: true } : { ok: true, scope: w.secs });
   const lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (x) { return out_({ ok: false, error: 'busy' }); }
   try {
