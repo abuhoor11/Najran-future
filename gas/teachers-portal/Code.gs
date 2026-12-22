@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g75';
+const GS_BUILD = 'g76';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -1125,7 +1125,8 @@ function trkSaveCfg(tok, cfg) {
   let term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
   let year = TRK.YEARS.indexOf(cfg.year) >= 0 ? cfg.year : '';
   if (P.term) { term = P.term; year = P.year; per = (old && old.period) || per || TRK.PERIODS[0]; }
-  if (!year || !term || !per) throw new Error('اختر العام الدراسي والفصل الدراسي والفترة.');
+  if (!per) per = TRK.PERIODS[0];
+  if (!year || !term) throw new Error('اختر العام الدراسي والفصل الدراسي.');
   const seen = {}, cls = [];
   (cfg.classes || []).slice(0, 40).forEach(c => {
     const g = clean_(c.g, 40), sec = clean_(c.sec, 20); let subj = clean_(c.subj, 60).replace(/\s+/g, ' '), type = TRK.TYPES.indexOf(c.type) >= 0 ? c.type : '';
