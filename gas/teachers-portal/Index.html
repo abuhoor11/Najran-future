@@ -1442,7 +1442,7 @@ function lvSend(){var f=$('lvF').value,t=$('lvT').value,w=$('lvW').value.trim(),
   run('sendLeave',TOK,{from:f,to:t,why:w,cls:LVC,sup:LVP}).then(function(r){lvList(r.list);go('vAbs');$('lvH').open=true;$('okM')})
    .catch(function(x){b.disabled=false;b.textContent='إرسال للإدارة';e.textContent=emsg(x);if(/انتهت الجلسة/.test(emsg(x)))setTimeout(logout,2500)})}
 
-/* بطاقة المادة: دائرة ملونة لكل بند + آخر يوم + ملخص أسبوعي (آخر ٣ أسابيع) */
+/* بطاقة المادة: دائرة ملونة لكل بند + آخر يوم + ملخص أسبوعي (الفصل الدراسي كاملاً) */
 var RC=[['p','✋','المشاركة','#0d9488'],['h','📘','الواجبات','#2563eb'],['w','📄','أوراق العمل','#7c3aed'],['b','🙂','السلوك','#d97706']];
 function wkCnt(W){var c={p:[0,0],h:[0,0],w:[0,0],b:[0,0]},n=0;Object.keys(W.d||{}).forEach(function(d){var v=W.d[d]||{};['p','h','w'].forEach(function(k){if(v[k]===1)c[k][0]++;else if(v[k]===0)c[k][1]++});if(v.b)c.b[v.b==='ok'?0:1]++;if(v.n)n++});c.n=n;return c}
 function ring(C){var R=78,cx=100,cy=100,seg=Math.PI*2/4,gap=.09,arc=function(a0,a1){var x0=cx+R*Math.sin(a0),y0=cy-R*Math.cos(a0),x1=cx+R*Math.sin(a1),y1=cy-R*Math.cos(a1);return 'M'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+R+' '+R+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)};
@@ -1458,12 +1458,12 @@ function subjCard(x,i){var C=x.cnt||{p:[0,0],h:[0,0],w:[0,0],b:[0,0]},ws=Object.
   var today=new Date().toISOString().slice(0,10),ld='';
   if(last){var v=last.v||{},dt=wkDate(last.m,last.d),c=chipV('p',v.p,x.subj)+chipV('h',v.h,x.subj)+chipV('w',v.w,x.subj)+chipV('b',v.b,x.subj);
     ld='<div class="lday"><div class="lh">📅 '+(dt===today?'<b>اليوم</b> — ':'آخر تسجيل: ')+DAYS[last.d]+(dt?' '+esc(hij(dt))+' <small>('+esc(dt)+')</small>':' — الأسبوع '+last.w)+'</div><div class="cs">'+c+'</div>'+(v.n?'<div class="nt">📝 <b>ملاحظة معلم المادة:</b> '+esc(v.n)+'</div>':'')+'</div>'}
-  var wk=ws.slice(0,3).map(function(w){var W=x.weeks[w],m=W.m||{},k=wkCnt(W),days=Object.keys(W.d||{}).map(Number).sort();
+  var wkF=function(w){var W=x.weeks[w],m=W.m||{},k=wkCnt(W),days=Object.keys(W.d||{}).map(Number).sort();
     var cells=RC.map(function(q){var c=k[q[0]],t=c[0]+c[1];return '<div class="wc" style="border-color:'+q[3]+'"><small style="color:'+q[3]+'">'+q[1]+' '+q[2]+'</small><b>'+(t?'<span class="u">⬆'+c[0]+'</span> <span class="d">⬇'+c[1]+'</span>':'<span style="color:#9aa">—</span>')+'</b></div>'}).join('');
     var det=days.map(function(d){var v=W.d[d]||{},dt=wkDate(m,d);var c=chipV('p',v.p,x.subj)+chipV('h',v.h,x.subj)+chipV('w',v.w,x.subj)+chipV('b',v.b,x.subj)+(v.n?'<span class="chip w">📝 '+esc(v.n)+'</span>':'');return c?'<div class="dl2"><em>'+DAYS[d]+(dt?'<br><small style="font-weight:600">'+esc(hij(dt).replace(/\s*[0-9٠-٩]{4}.*$/,''))+'</small>':'')+'</em><div class="cs">'+c+'</div></div>':''}).join('');
-    return '<div class="wks"><div class="wkh">📊 ملخص الأسبوع '+w+(m.from?' <small>(من '+esc(m.from)+' إلى '+esc(m.to||'')+')</small>':'')+(k.n?' <span class="chip w">📝 '+k.n+' ملاحظة</span>':'')+'</div><div class="wcs">'+cells+'</div>'+(det?'<details class="wdt"><summary>عرض الأيام</summary>'+det+'</details>':'')+'</div>'}).join('');
+    return '<div class="wks"><div class="wkh">📊 ملخص الأسبوع '+w+(m.from?' <small>(من '+esc(m.from)+' إلى '+esc(m.to||'')+')</small>':'')+(k.n?' <span class="chip w">📝 '+k.n+' ملاحظة</span>':'')+'</div><div class="wcs">'+cells+'</div>'+(det?'<details class="wdt"><summary>عرض الأيام</summary>'+det+'</details>':'')+'</div>'},wk=ws.slice(0,3).map(wkF).join('')+(ws.length>3?'<details class="wdt"><summary>📚 الأسابيع السابقة ('+(ws.length-3)+')</summary>'+ws.slice(3).map(wkF).join('')+'</details>':'');
   return '<details class="sc"'+(i===0?' open':'')+'><summary><div><b>📚 مادة '+esc(x.subj)+'</b><small>الفصل '+esc(x.term)+'</small></div><span class="chev2">▾</span></summary><div class="bd">'+(tst?'<div class="tss">'+tst+'</div>':'')+
-   ring(C)+ld+(wk||'<p class="m">لا توجد متابعة في آخر ٣ أسابيع.</p>')+'<p class="m" style="font-size:12px;margin:8px 0 0">تظهر متابعة آخر ٣ أسابيع فقط، وما قبلها يُحذف من العرض تلقائياً.</p></div></details>'}
+   ring(C)+ld+(wk||'<p class="m">لا توجد متابعة في هذا الفصل الدراسي بعد.</p>')+'<p class="m" style="font-size:12px;margin:8px 0 0">تُحفظ متابعة الفصل الدراسي كاملاً حسب ضبط إدارة المدرسة.</p></div></details>'}
 
 /* الواجبات — المعلم */
 function hwH(){$('hwAh').textContent=$('hwA').value?DAYS2($('hwA').value)+' '+hij($('hwA').value):'';$('hwDh').textContent=$('hwD').value?DAYS2($('hwD').value)+' '+hij($('hwD').value):''}

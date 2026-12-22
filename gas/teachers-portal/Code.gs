@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g78';
+const GS_BUILD = 'g79';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -1493,10 +1493,7 @@ function myTrack(tok, sidRaw) {
   const subjects = Object.keys(by).map(k => {
     const o = by[k], scheme = TRK.SCHEME[o.type] || TRK.SCHEME['تكويني'], weeks = {};
     Object.keys(o.W).forEach(w => { if (+w < 1) return; const d = (o.W[w].d || {})[sid]; const m = o.W[w].m || {}; if (d && Object.keys(d).length) weeks[w] = { m: m, d: d }; });
-    // يظهر للطالب وولي الأمر آخر ٣ أسابيع فقط، وما قبلها يُحذف من العرض تلقائياً
-    const cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10), wn = Object.keys(weeks).map(Number).sort((a, b) => b - a);
-    wn.forEach((w, i) => { const gf = (weeks[w].m || {}).gf; let end = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(gf || '')) { const t = new Date(gf + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 4); end = t.toISOString().slice(0, 10); }
-      if (end ? end < cut : i >= 3) delete weeks[w]; });
+    // تُحفظ وتظهر متابعة الفصل الدراسي كاملاً (حسب ضبط الإدارة للفصل) — لا حذف بعد ٣ أسابيع
     // لا تُرسل درجات المتابعة للطالب وولي الأمر — مؤشرات (عدد مرات الإيجاب والسلب) + درجات الاختبارات فقط
     const cnt = { p: [0, 0], h: [0, 0], w: [0, 0], b: [0, 0] };
     Object.keys(weeks).forEach(w => Object.keys(weeks[w].d || {}).forEach(day => { const v = weeks[w].d[day] || {};
