@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g77';
+const GS_BUILD = 'g78';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -479,8 +479,8 @@ function doPost(e) {
     const q = JSON.parse(e && e.postData && e.postData.contents || '{}');
     const K = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
     const CK = CacheService.getScriptCache(), bad = +(CK.get('badkey') || 0);
-    if (bad >= 30) return out({ ok: false, error: 'محاولات كثيرة، حاول بعد 10 دقائق' });
-    if (!K || q.key !== K) { CK.put('badkey', String(bad + 1), 600); return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' }); }
+    // المفتاح الصحيح يمر دائماً؛ الحظر المؤقت يطال المحاولات الخاطئة فقط (لا يُقفل الموقع على الإدارة)
+    if (!K || q.key !== K) { if (bad >= 30) return out({ ok: false, error: 'محاولات كثيرة، حاول بعد 10 دقائق' }); CK.put('badkey', String(bad + 1), 600); return out({ ok: false, error: 'مفتاح الإدارة غير صحيح' }); }
     const ss = ss_(), T = q.role === 'a' ? staffSheet_() : ss.getSheetByName(role_('t').sheet);
     if (q.action === 'roster') {
       const PP = PropertiesService.getScriptProperties().getProperties();
