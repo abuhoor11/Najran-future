@@ -36,6 +36,12 @@ android {
             resValue "string", "app_name", "بوابة ولي الأمر"
             buildConfigField "String", "PORTAL_URL", '"https://script.google.com/macros/s/AKfycbyg8S2B1RLMcdiBYSIZu3e04AZIHDXBdTrgacEAEEfEjvAtZS1Kw42mhzNYDctcYgP2/exec?p=g&app=1"'
         }
+        admin {
+            dimension "portal"
+            applicationId "sa.najranfuture.admin"
+            resValue "string", "app_name", "بوابة الإداريين"
+            buildConfigField "String", "PORTAL_URL", '"https://script.google.com/macros/s/AKfycbyg8S2B1RLMcdiBYSIZu3e04AZIHDXBdTrgacEAEEfEjvAtZS1Kw42mhzNYDctcYgP2/exec?p=a&app=1"'
+        }
     }
     buildFeatures { buildConfig true; resValues true }
     buildTypes {
