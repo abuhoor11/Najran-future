@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g79';
+const GS_BUILD = 'g80';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -392,10 +392,13 @@ function recent_(r, id) {
     const k = n - 1;
     const nc = Math.min(13, sh.getMaxColumns());
     const v = sh.getRange(n - k + 1, 1, k, nc).getDisplayValues();
+    // «إعادة ضبط مؤشر الإنجاز والملفات المرفوعة»: ما رُفع قبلها يختفي من حساب المعلم فقط ويبقى في الجدول والدرايف وعند الإدارة
+    const from = r === 't' ? lbFrom_() : 0, raw = from ? sh.getRange(n - k + 1, 1, k, 1).getValues() : null;
     const out = [];
     for (let j = v.length - 1; j >= 0; j--) {
       // الملف المخفي (العمود ١٣ = «نعم») لا يظهر في قائمة المعلم فقط، ويبقى في الجدول والمجلد وعند الإدارة
       if (nc >= 13 && String(v[j][12]).trim() === 'نعم') continue;
+      if (from) { const x = raw[j][0], ts = x instanceof Date ? x.getTime() : Date.parse(String(x).replace(' ', 'T') + ':00+03:00'); if (!(ts >= from)) continue; }
       if (normId_(v[j][2]) === id) out.push({ d: v[j][0], k: v[j][3], t: v[j][4], ds: v[j][5], f: v[j][6], u: v[j][8], r: n - k + 1 + j, nt: v[j][9], nd: v[j][10], ns: v[j][11] });
     }
     return out;
@@ -602,10 +605,10 @@ function doPost(e) {
     if (q.action === 'psetGet') {
       const sh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), n = sh.getLastRow(), cnt = {};
       if (n > 1) sh.getRange(2, 2, n - 1, 1).getDisplayValues().forEach(x => { if (x[0]) cnt[x[0]] = (cnt[x[0]] || 0) + 1; });
-      return out({ ok: true, pset: pset_(), years: TRK.YEARS, terms: TRK.TERMS, subj: SUBJ_, archive: cnt, msgFrom: msFrom_() });
+      return out({ ok: true, pset: pset_(), years: TRK.YEARS, terms: terms_(), subj: subjCfg_().subj, types: Object.keys(TRK.SCHEME), archive: cnt, msgFrom: msFrom_() });
     }
     if (q.action === 'psetSave' || q.action === 'newTerm') {
-      const year = TRK.YEARS.indexOf(q.year) >= 0 ? q.year : '', term = TRK.TERMS.indexOf(q.term) >= 0 ? q.term : '', start = /^\d{4}-\d{2}-\d{2}$/.test(q.start || '') ? q.start : '';
+      const year = clean_(q.year, 30), term = terms_().indexOf(q.term) >= 0 ? q.term : '', start = /^\d{4}-\d{2}-\d{2}$/.test(q.start || '') ? q.start : '';
       if (!year || !term || !start) return out({ ok: false, error: 'اختر العام الدراسي والفصل الدراسي وتاريخ أول يوم من الأسبوع الأول.' });
       if (new Date(start + 'T12:00:00Z').getUTCDay() !== 0) return out({ ok: false, error: 'تاريخ أول يوم من الأسبوع يجب أن يكون يوم أحد.' });
       const P = PropertiesService.getScriptProperties(), old = pset_();
@@ -613,6 +616,46 @@ function doPost(e) {
       // فصل دراسي جديد: صندوق الوارد يبدأ من جديد (الرسائل السابقة تبقى في الجدول للأرشيف)
       if (q.action === 'newTerm' || (old.term && (old.term !== term || old.year !== year))) P.setProperty('MSG_FROM', Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm'));
       return out({ ok: true, pset: pset_() });
+    }
+    if (q.action === 'termAdd') {
+      const nm = clean_(q.name, 30).replace(/^الفصل\s*(الدراسي)?\s*/, '');
+      if (nm.length < 2) return out({ ok: false, error: 'اكتب اسم الفصل الدراسي (مثال: الثالث).' });
+      const o = subjCfg_(); if (o.terms.indexOf(nm) >= 0) return out({ ok: false, error: 'هذا الفصل موجود.' });
+      o.terms.push(nm); ['الأول', 'الثاني', 'الثالث'].forEach(g => { o.subj[g + '|' + nm] = o.subj[g + '|' + nm] || []; });
+      subjCfgSave_(o); return out({ ok: true, terms: o.terms, subj: o.subj });
+    }
+    if (q.action === 'subjEdit') {
+      // op: add (name,type) | ren (i,name,type) — key = «الصف|الفصل»
+      const o = subjCfg_(), key = String(q.sk || ''), kp = key.split('|');
+      if (['الأول', 'الثاني', 'الثالث'].indexOf(kp[0]) < 0 || o.terms.indexOf(kp[1]) < 0) return out({ ok: false, error: 'الصف أو الفصل غير صحيح.' });
+      const L = o.subj[key] = o.subj[key] || [], nm = clean_(q.name, 60).replace(/\s+/g, ' '), ty = TRK.SCHEME[q.type] ? q.type : '';
+      if (nm.length < 2) return out({ ok: false, error: 'اكتب اسم المادة.' });
+      if (q.op === 'add') {
+        if (!ty) return out({ ok: false, error: 'اختر نوع التقويم.' });
+        if (L.some(x => x[0] === nm)) return out({ ok: false, error: 'المادة موجودة في هذه القائمة.' });
+        L.push([nm, ty]); subjCfgSave_(o); return out({ ok: true, subj: o.subj });
+      }
+      if (q.op === 'ren') {
+        const i = +q.i; if (!(i >= 0 && i < L.length)) return out({ ok: false, error: 'المادة غير موجودة، حدّث الصفحة.' });
+        const old = L[i][0]; if (nm !== old && L.some(x => x[0] === nm)) return out({ ok: false, error: 'يوجد مادة بهذا الاسم.' });
+        L[i] = [nm, ty || L[i][1]]; subjCfgSave_(o);
+        let moved = 0;
+        if (nm !== old) {
+          // نقل السجلات السابقة للاسم الجديد: إعدادات المعلمين وسجل المتابعة والواجبات لنفس الصف والفصل
+          const lock = LockService.getScriptLock(); lock.waitLock(20000);
+          try {
+            const csh = trkSh_(TRK.CFGS, ['هوية المعلم', 'اسم المعلم', 'الإعداد', 'آخر تحديث'], [120, 200, 500, 140]), cn = csh.getLastRow();
+            if (cn > 1) csh.getRange(2, 3, cn - 1, 1).getValues().forEach((v, j) => { let cf; try { cf = JSON.parse(v[0]); } catch (e) { return; } if (!cf) return; let ch = 0;
+              const fx = (A, term) => (A || []).forEach(z => { if (z.subj === old && gradeKey_(z.g) === kp[0] && String(term || '').split(' — ')[0] === kp[1]) { z.subj = nm; z.type = L[i][1]; ch = 1; } });
+              fx(cf.classes, cf.term); Object.keys(cf.byTerm || {}).forEach(k => fx(cf.byTerm[k], k.split('|')[0]));
+              if (ch) csh.getRange(j + 2, 3).setValue(JSON.stringify(cf)); });
+            const dsh = trkSh_(TRK.DATA, TRK.DHEAD, [110, 70, 70, 110, 70, 140, 70, 60, 600, 140]), dn = dsh.getLastRow();
+            if (dn > 1) { const V = dsh.getRange(2, 1, dn - 1, 7).getValues(); V.forEach((x, j) => { if (x[5] === old && gradeKey_(x[3]) === kp[0] && String(x[1]).split(' — ')[0] === kp[1]) { dsh.getRange(j + 2, 6, 1, 2).setValues([[nm, L[i][1]]]); moved++; } }); }
+          } finally { lock.releaseLock(); }
+        }
+        return out({ ok: true, subj: o.subj, moved: moved });
+      }
+      return out({ ok: false, error: 'عملية غير معروفة.' });
     }
     if (q.action === 'trkAsgGet') {
       const P = pset_(), R = roster_(), G = {};
@@ -938,7 +981,9 @@ function resetLeaderboard_() {
   Logger.log('✅ بدأ احتساب حركة الترتيب من الآن');
 }
 
-function leaderboard() {
+function leaderboard(tok) {
+  // مؤشرات الإنجاز تظهر للمعلمين بعد الدخول فقط
+  const s = sess_(tok); if (s.r !== 't') throw new Error('غير مسموح.');
   const C = CacheService.getScriptCache(), hit = C.get('lb2');
   if (hit) return JSON.parse(hit);
   if (!PropertiesService.getScriptProperties().getProperty('LB_SNAP')) resetLeaderboard_();
@@ -1140,7 +1185,17 @@ const SUBJ_ = {
   'الثالث|الثاني': [['الرياضيات', 'ختامي'], ['اللغة الإنجليزية', 'ختامي'], ['الفقه', 'تكويني'], ['علوم الأرض والفضاء', 'ختامي'], ['الدراسات الأدبية', 'تكويني'], ['التصميم الرقمي', 'تكويني'], ['المهارات الإدارية', 'تكويني'], ['الفيزياء', 'ختامي'], ['الدراسات النفسية والاجتماعية', 'ختامي'], ['المواطنة الرقمية', 'تكويني'], ['الجغرافيا', 'تكويني'], ['المهارات الحياتية', 'تكويني']]
 };
 function gradeKey_(g) { g = String(g || ''); return /الثالث|3|٣/.test(g) ? 'الثالث' : /الثاني|2|٢/.test(g) ? 'الثاني' : /الأول|الاول|1|١/.test(g) ? 'الأول' : ''; }
-function subjFor_(g, term) { return (SUBJ_[gradeKey_(g) + '|' + term] || []).map(x => ({ subj: x[0], type: x[1] })); }
+/* قوائم المواد والفصول قابلة للتعديل من الإدارة (تُحفظ في SUBJ_CFG)، والافتراضي SUBJ_ و TRK.TERMS */
+let SUBJ_C_ = null;
+function subjCfg_() {
+  if (SUBJ_C_) return SUBJ_C_;
+  let o = null; try { o = JSON.parse(PropertiesService.getScriptProperties().getProperty('SUBJ_CFG') || 'null'); } catch (e) {}
+  o = o || {}; o.terms = Array.isArray(o.terms) && o.terms.length ? o.terms : TRK.TERMS.slice(); o.subj = o.subj || JSON.parse(JSON.stringify(SUBJ_));
+  return (SUBJ_C_ = o);
+}
+function subjCfgSave_(o) { PropertiesService.getScriptProperties().setProperty('SUBJ_CFG', JSON.stringify({ terms: o.terms, subj: o.subj })); SUBJ_C_ = o; try { CacheService.getScriptCache().remove('roster'); } catch (e) {} }
+function terms_() { return subjCfg_().terms; }
+function subjFor_(g, term) { return (subjCfg_().subj[gradeKey_(g) + '|' + term] || []).map(x => ({ subj: x[0], type: x[1] })); }
 function pset_() { const P = PropertiesService.getScriptProperties(); return { year: P.getProperty('SET_YEAR') || '', term: P.getProperty('SET_TERM') || '', start: P.getProperty('SET_START') || '' }; }
 function wkStart_(start, w) { if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '') || !(w >= 1)) return ''; const d = new Date(start + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7 * (w - 1)); return d.toISOString().slice(0, 10); }
 function trkCfg_(tid) {
@@ -1164,15 +1219,15 @@ function trkInit(tok) {
   const grades = Object.keys(G).sort().map(g => ({ g: g, secs: Object.keys(G[g]).sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })).map(sec => ({ sec: sec, n: G[g][sec] })) }));
   const P = pset_(), subj = {}; grades.forEach(x => subj[x.g] = subjFor_(x.g, P.term));
   let cfg = trkCfg_(s.id).cfg; if (!cfg && P.term) cfg = { year: P.year, term: P.term, period: TRK.PERIODS[0], classes: [], fixed: 1 };
-  return { ok: true, cfg: cfg, grades: grades, terms: TRK.TERMS, years: TRK.YEARS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '', pset: P, subj: subj };
+  return { ok: true, cfg: cfg, grades: grades, terms: terms_(), years: TRK.YEARS, periods: TRK.PERIODS, scheme: TRK.SCHEME, sub: s.sub || '', pset: P, subj: subj };
 }
 function trkSaveCfg(tok, cfg) {
   const s = trkTeacher_(tok);
   cfg = cfg || {};
   const P = pset_(), old = trkCfg_(s.id).cfg;
   if (P.term) throw new Error('تُسند الصفوف والشعب والمواد من إدارة المدرسة.');
-  let term = TRK.TERMS.indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
-  let year = TRK.YEARS.indexOf(cfg.year) >= 0 ? cfg.year : '';
+  let term = terms_().indexOf(cfg.term) >= 0 ? cfg.term : '', per = TRK.PERIODS.indexOf(cfg.period) >= 0 ? cfg.period : '';
+  let year = clean_(cfg.year, 30);
   if (P.term) { term = P.term; year = P.year; per = (old && old.period) || per || TRK.PERIODS[0]; }
   if (!per) per = TRK.PERIODS[0];
   if (!year || !term) throw new Error('اختر العام الدراسي والفصل الدراسي.');
@@ -1255,7 +1310,8 @@ function trkClass(tok, ci, week) {
   const studs = trkStudents_(o.cl), scheme = TRK.SCHEME[o.cl.type];
   const scores = {}; studs.forEach(x => scores[x.sid] = trkScore_(W, x.sid, scheme));
   const weeks = {}; Object.keys(W).forEach(w => { if (+w > 0) weeks[w] = (W[w].m || {}); });
-  return { ok: true, cfg: o.cfg, cl: o.cl, ci: +ci, week: week, students: studs, data: W[week] || { m: {}, d: {} }, manual: (W[0] || {}).d || {}, scores: scores, scheme: scheme, weeks: weeks };
+  const all = {}; Object.keys(W).forEach(w => { if (+w > 0) all[w] = W[w]; });
+  return { ok: true, cfg: o.cfg, cl: o.cl, ci: +ci, week: week, students: studs, data: W[week] || { m: {}, d: {} }, all: all, manual: (W[0] || {}).d || {}, gp: ((W[0] || {}).m || {}).gp || '', scores: scores, scheme: scheme, weeks: weeks };
 }
 /** السجل الكامل لكل الأسابيع — للمعاينة والطباعة والتحميل */
 function trkFull(tok, ci) {
@@ -1283,6 +1339,7 @@ function trkSave(tok, ci, week, patch) {
     if (patch.m) { data.m.from = clean_(patch.m.from, 20); data.m.to = clean_(patch.m.to, 20); }
     if (patch.m) data.m.gf = /^\d{4}-\d{2}-\d{2}$/.test(patch.m.gf || '') ? patch.m.gf : '';
     { const ps = pset_(), gf = wkStart_(ps.start, week); if (gf) { data.m.gf = gf; data.m.auto = 1; } }
+    if ('gp' in patch && week === 0) data.m.gp = ['الأولى', 'الثانية'].indexOf(patch.gp) >= 0 ? patch.gp : '';
     if (Array.isArray(patch.bulk) && week > 0) patch.bulk.slice(0, 200).forEach(x => {
       const id = normId_(x.sid), day = +x.day; if (!studs[id] || !(day >= 0 && day <= 4)) return;
       data.d[id] = data.d[id] || {}; const cur = data.d[id][day] || {}, v = x.v || {};
@@ -1499,7 +1556,7 @@ function myTrack(tok, sidRaw) {
     Object.keys(weeks).forEach(w => Object.keys(weeks[w].d || {}).forEach(day => { const v = weeks[w].d[day] || {};
       ['p', 'h', 'w'].forEach(c => { if (v[c] === 1) cnt[c][0]++; else if (v[c] === 0) cnt[c][1]++; });
       if (v.b) cnt.b[v.b === 'ok' ? 0 : 1]++; }));
-    const sc = trkScore_(o.W, sid, scheme), tests = scheme.filter(z => z[0] === 'q' || z[0] === 't').map(z => ({ n: z[1], max: z[2], v: sc[z[0]] }));
+    const sc = trkScore_(o.W, sid, scheme), gp = (((o.W[0] || {}).m) || {}).gp || '', tests = scheme.filter(z => z[0] === 'q' || z[0] === 't').map(z => ({ n: z[1], max: z[2], v: sc[z[0]], p: z[0] === 't' ? gp : '' }));
     return { subj: o.subj, type: o.type, term: o.term, period: o.period, cnt: cnt, tests: tests, weeks: weeks };
   }).sort((a, b) => a.subj.localeCompare(b.subj, 'ar'));
   const P = pset_();
