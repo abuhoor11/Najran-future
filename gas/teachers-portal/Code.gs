@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g80';
+const GS_BUILD = 'g81';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -608,7 +608,7 @@ function doPost(e) {
       return out({ ok: true, pset: pset_(), years: TRK.YEARS, terms: terms_(), subj: subjCfg_().subj, types: Object.keys(TRK.SCHEME), archive: cnt, msgFrom: msFrom_() });
     }
     if (q.action === 'psetSave' || q.action === 'newTerm') {
-      const year = clean_(q.year, 30), term = terms_().indexOf(q.term) >= 0 ? q.term : '', start = /^\d{4}-\d{2}-\d{2}$/.test(q.start || '') ? q.start : '';
+      const year = yearNorm_(q.year), term = terms_().indexOf(q.term) >= 0 ? q.term : '', start = /^\d{4}-\d{2}-\d{2}$/.test(q.start || '') ? q.start : '';
       if (!year || !term || !start) return out({ ok: false, error: 'اختر العام الدراسي والفصل الدراسي وتاريخ أول يوم من الأسبوع الأول.' });
       if (new Date(start + 'T12:00:00Z').getUTCDay() !== 0) return out({ ok: false, error: 'تاريخ أول يوم من الأسبوع يجب أن يكون يوم أحد.' });
       const P = PropertiesService.getScriptProperties(), old = pset_();
@@ -1195,6 +1195,8 @@ function subjCfg_() {
 }
 function subjCfgSave_(o) { PropertiesService.getScriptProperties().setProperty('SUBJ_CFG', JSON.stringify({ terms: o.terms, subj: o.subj })); SUBJ_C_ = o; try { CacheService.getScriptCache().remove('roster'); } catch (e) {} }
 function terms_() { return subjCfg_().terms; }
+// توحيد كتابة العام الدراسي (أرقام عربية + «هـ») حتى لا تتفرق سجلات الفصل بسبب اختلاف الكتابة
+function yearNorm_(y) { y = clean_(y, 30).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/[۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\s*(هـ|ه)\.?\s*$/, '').trim(); return /^[٠-٩]{4}$/.test(y) ? y + ' هـ' : y; }
 function subjFor_(g, term) { return (subjCfg_().subj[gradeKey_(g) + '|' + term] || []).map(x => ({ subj: x[0], type: x[1] })); }
 function pset_() { const P = PropertiesService.getScriptProperties(); return { year: P.getProperty('SET_YEAR') || '', term: P.getProperty('SET_TERM') || '', start: P.getProperty('SET_START') || '' }; }
 function wkStart_(start, w) { if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '') || !(w >= 1)) return ''; const d = new Date(start + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7 * (w - 1)); return d.toISOString().slice(0, 10); }
