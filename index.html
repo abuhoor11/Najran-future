@@ -2099,9 +2099,10 @@ const xcPn=h=>{const a=[...h.children].filter(q=>q.querySelector(".pn")),n=a.len
 /* كل ورقة جدول (كشوف المناداة وسجلات التوزيع والأرقام والتكليفات…): ارتفاع الصفوف وحجم الخط يتكيفان مع عدد الصفوف لأقل عدد من الصفحات، ويبقى جدول الملاحظين والتوقيع واسم المدير داخل الورقة */
 function xcTryPages(o){const m=xcMeas(o.ptr?1:0,"try");m.innerHTML="";xcFlow0(m,o);const n=m.children.length;m.innerHTML="";return n}
 function xcFlow(h,o){if(o.rh||o.noad)return xcFlow0(h,o);const rf=r=>r>=34?14.5:r>=28?13.5:12.5;let pick=22,best=1e9;for(const r of [44,40,36,33,30,28,26,24,22]){const n=xcTryPages(Object.assign({},o,{rh:r,rf:rf(r)}));if(n<best){best=n;pick=r}}return xcFlow0(h,Object.assign({},o,{rh:pick,rf:rf(pick)}))}
+function xcNoWrap(tr){[...tr.children].forEach(c=>{c.style.whiteSpace="nowrap";c.style.overflow="hidden";c.style.textOverflow="clip";let f=parseFloat(getComputedStyle(c).fontSize)||12,n=0;while(c.scrollWidth*1.08>c.clientWidth&&c.clientWidth>0&&n++<14&&f>7){f-=0.7;c.style.fontSize=f+"px"}})}
 function xcFlow0(h,o){const H=o.ptr?1122:794,SF=o.sf||78,mk=()=>xcPage(h,o.ptr,"xcp",xcHd(o.title)+(o.pre||"")+`<table class="xl" style="table-layout:fixed"><colgroup>${o.w.map(x=>`<col style="width:${x}%">`).join("")}</colgroup><thead><tr>${o.th}</tr></thead><tbody></tbody></table><div class="pn"></div>`);
  let p=mk(),tb=p.querySelector(".xl tbody");const over=()=>p.querySelector(".xl").getBoundingClientRect().bottom>p.getBoundingClientRect().top+H-SF;
- o.rows.forEach(r=>{const tr=document.createElement("tr");tr.innerHTML=r;if(o.rh){tr.style.height=o.rh+"px";if(o.rf)[...tr.children].forEach(c=>c.style.fontSize=o.rf+"px")}tb.appendChild(tr);if(tb.children.length%2==0)tr.className="ev";if(over()&&tb.children.length>1){tr.remove();p=mk();tb=p.querySelector(".xl tbody");tb.appendChild(tr)}});
+ o.rows.forEach(r=>{const tr=document.createElement("tr");tr.innerHTML=r;if(o.rh){tr.style.height=o.rh+"px";if(o.rf)[...tr.children].forEach(c=>c.style.fontSize=o.rf+"px")}tb.appendChild(tr);xcNoWrap(tr);if(tb.children.length%2==0)tr.className="ev";if(over()&&tb.children.length>1){tr.remove();p=mk();tb=p.querySelector(".xl tbody");tb.appendChild(tr)}});
  const add=html=>{const d=document.createElement("div");d.innerHTML=html;const e=d.firstChild;p.insertBefore(e,p.querySelector(".pn"));if(e.getBoundingClientRect().bottom>p.getBoundingClientRect().top+H-SF){e.remove();p=xcPage(h,o.ptr,"xcp",xcHd(o.title)+`<div class="pn"></div>`);p.insertBefore(e,p.querySelector(".pn"))}};
  if(o.after)add(o.after);if(!o.nosig)add(xcSigHtml())}
 const xcBar=(m,n)=>`<div class="xcm">${E(m.n)} &nbsp;•&nbsp; المقر: ${E(m.loc||"—")} &nbsp;•&nbsp; عدد الطلاب: ${esAr(n)}</div>`;
@@ -3413,7 +3414,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b401";
+const BUILD="b402";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
