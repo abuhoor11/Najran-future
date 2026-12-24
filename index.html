@@ -1908,24 +1908,36 @@ let XC_DIRTY=false,XC_SIG={},XC_KSIG={},XC_BUSY=0,XC_NEXT=0,XC_DRAG=0;
 try{XC_DIRTY=localStorage.getItem("xc_dirty")=="1"}catch(e){}
 function xcSigInit(){XC_SIG={};XC_KSIG={};Object.keys(XC).forEach(k=>{if(k!="kt"&&k!="v"&&k!="kr")XC_SIG[k]=JSON.stringify(XC[k])});Object.keys(XC.kr||{}).forEach(id=>{const k=XC.kr[id];if(k&&typeof k=="object")XC_KSIG[id]=JSON.stringify(Object.assign({},k,{ts:0}))})}
 /* ختم كل جزء تغيّر بزمنه ليُدمج بين الأجهزة جزءًا جزءًا (والكروكي لكل لجنة على حدة) */
-function xcStamp(ts){XC.kt=XC.kt||{};Object.keys(XC).forEach(k=>{if(k=="kt"||k=="v"||k=="kr")return;const c=JSON.stringify(XC[k]);if(XC_SIG[k]===undefined)XC_SIG[k]=c;else if(XC_SIG[k]!==c){XC_SIG[k]=c;XC.kt[k]=ts}});
- Object.keys(XC.kr||{}).forEach(id=>{const k=XC.kr[id];if(!k||typeof k!="object")return;const c=JSON.stringify(Object.assign({},k,{ts:0}));if(XC_KSIG[id]===undefined)XC_KSIG[id]=c;else if(XC_KSIG[id]!==c){XC_KSIG[id]=c;k.ts=ts}})}
-function xcMerge(L,R){const o=Object.assign({},L),lk=L.kt||{},rk=R.kt||{},kt=Object.assign({},lk);
- Object.keys(R).forEach(k=>{if(k=="v"||k=="kt")return;if(k=="kr"){const m=Object.assign({},L.kr||{});Object.keys(R.kr||{}).forEach(id=>{const a=m[id],b=R.kr[id];if(!a||((b&&b.ts)||0)>((a&&a.ts)||0))m[id]=b});o.kr=m;return}if((rk[k]||0)>(lk[k]||0)){o[k]=R[k];kt[k]=rk[k]}});
+function xcStamp(ts){const base=XC_TS||ts;XC.kt=XC.kt||{};Object.keys(XC).forEach(k=>{if(k=="kt"||k=="v"||k=="kr")return;const c=JSON.stringify(XC[k]);if(XC.kt[k]===undefined)XC.kt[k]=base;if(XC_SIG[k]===undefined)XC_SIG[k]=c;else if(XC_SIG[k]!==c){XC_SIG[k]=c;XC.kt[k]=ts}});
+ Object.keys(XC.kr||{}).forEach(id=>{const k=XC.kr[id];if(!k||typeof k!="object")return;if(k.ts===undefined)k.ts=base;const c=JSON.stringify(Object.assign({},k,{ts:0}));if(XC_KSIG[id]===undefined)XC_KSIG[id]=c;else if(XC_KSIG[id]!==c){XC_KSIG[id]=c;k.ts=ts}})}
+function xcMerge(L,R,lts,rts){const o=Object.assign({},L),lk=L.kt||{},rk=R.kt||{},kt=Object.assign({},lk);
+ Object.keys(R).forEach(k=>{if(k=="v"||k=="kt")return;if(k=="kr"){const m=Object.assign({},L.kr||{});Object.keys(R.kr||{}).forEach(id=>{const a=m[id],b=R.kr[id];if(!a||((b&&b.ts)||rts)>((a&&a.ts)||lts))m[id]=b});o.kr=m;return}if((rk[k]||rts)>(lk[k]||lts)){o[k]=R[k];kt[k]=rk[k]||rts}});
  Object.keys(rk).forEach(k=>{if((rk[k]||0)>(kt[k]||0))kt[k]=rk[k]});o.kt=kt;return o}
 function xcSyncLbl(){const e=$("xcsync");if(e)e.textContent=XC_DIRTY?"⏳ بانتظار المزامنة…":"☁ محفوظ ومتزامن"}
 function xcSave(now){clearTimeout(XCT);const f=()=>{XCT=0;const ts=Date.now();xcStamp(ts);const s=JSON.stringify(XC);try{localStorage.setItem(XC_KEY,JSON.stringify({ts,s}))}catch(e){}XC_TS=ts;XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}xcSyncLbl();xcPush()};now?f():XCT=setTimeout(f,500)}
+/* التخزين المشترك: مصفوفة JSON مقسّمة إلى أجزاء (exc_0..) وفهرس excm_0 يُكتب أخيرًا (يقبله الخادم لأن الحد ٤٥٠٠٠ حرف ولا يقبل إلا المصفوفات) */
+const XCP=26000;
+function xcNewest(){let best=null;const lg=CACHE["exc_main"];if(lg&&lg.s)best={ts:lg.ts,s:lg.s};const m=CACHE["excm_0"];
+ if(m&&m.s){try{const M=JSON.parse(m.s)[0],ps=[];let ok=M&&M.n>0;for(let i=0;ok&&i<M.n;i++){const p=CACHE["exc_"+i];if(!p||!p.s||p.ts!=M.ts){ok=false;break}ps.push(JSON.parse(p.s)[0].d)}if(ok&&(!best||M.ts>=best.ts))best={ts:M.ts,s:ps.join("")}}catch(e){}}return best}
 /* إرسال موثوق: يُعاد تلقائيًا عند الفشل ولا يضيع شيء، ويدمج أي تعديل أحدث وصل من جهاز آخر قبل الكتابة */
 async function xcPush(force){if(!db||XC_BUSY||!XC_DIRTY||XCT)return;if(!force&&Date.now()<XC_NEXT)return;XC_BUSY=1;try{
-  const c=CACHE["exc_main"];if(c&&c.ts>XC_TS){try{xcApplyRemote(c.s,c.ts,true)}catch(e){}}
-  const ts=XC_TS||Date.now(),s=JSON.stringify(XC);
-  await to(db.collection("entries").doc("exc_main").set({json:s,ts}),GM?40000:12000);
-  CACHE["exc_main"]={ts,s};if(XC_TS===ts){XC_DIRTY=false;try{localStorage.removeItem("xc_dirty")}catch(e){}}XC_NEXT=0}catch(e){XC_NEXT=Date.now()+(/forbidden|unauthorized|locked/.test((e&&e.code)||"")?120000:20000)}finally{XC_BUSY=0;xcSyncLbl()}}
-function xcApplyRemote(rs,rts,silent){const R=xcNorm(JSON.parse(rs));const mine=XC_DIRTY||XCT;const N=mine?xcMerge(XC,R):R;XC=xcNorm(N);XC_TS=mine?Math.max(XC_TS,rts)+1:rts;try{localStorage.setItem(XC_KEY,JSON.stringify({ts:XC_TS,s:JSON.stringify(XC)}))}catch(e){}xcSigInit();
+  const c=xcNewest();if(c&&c.ts>XC_TS){try{xcApplyRemote(c.s,c.ts,true)}catch(e){}}
+  const ts=XC_TS||Date.now(),s=JSON.stringify(XC),n=Math.max(1,Math.ceil(s.length/XCP)),T=GM?40000:15000;
+  for(let i=0;i<n;i++){const j=JSON.stringify([{d:s.slice(i*XCP,(i+1)*XCP)}]);await to(db.collection("entries").doc("exc_"+i).set({json:j,ts}),T);CACHE["exc_"+i]={ts,s:j}}
+  const mj=JSON.stringify([{n,ts}]);await to(db.collection("entries").doc("excm_0").set({json:mj,ts}),T);CACHE["excm_0"]={ts,s:mj};
+  if(XC_TS===ts){XC_DIRTY=false;try{localStorage.removeItem("xc_dirty")}catch(e){}}XC_NEXT=0}catch(e){XC_NEXT=Date.now()+(/forbidden|unauthorized|locked/.test((e&&e.code)||"")?120000:20000)}finally{XC_BUSY=0;xcSyncLbl()}}
+function xcApplyRemote(rs,rts,silent){const R=xcNorm(JSON.parse(rs));const mine=XC_DIRTY||XCT;const N=mine?xcMerge(XC,R,XC_TS,rts):R;XC=xcNorm(N);XC_TS=mine?Math.max(XC_TS,rts)+1:rts;try{localStorage.setItem(XC_KEY,JSON.stringify({ts:XC_TS,s:JSON.stringify(XC)}))}catch(e){}xcSigInit();
  if(!silent&&$("xcbody")&&XC_U==1&&!XC_DRAG&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){xcRender();try{xcMsg("🔄 تحديث من جهاز آخر")}catch(e){}}}
-function xcRemote(q){try{const rts=q.ts||0,rs=q.json||"";if(!rs)return;CACHE["exc_main"]={ts:rts,s:rs};if(rts<=XC_TS)return;xcApplyRemote(rs,rts,false)}catch(e){}}
+function xcRemoteDoc(id,q){CACHE[id]={ts:q.ts||0,s:q.json||""};xcPick()}
+function xcPick(){try{const b=xcNewest();if(b&&b.ts>XC_TS)xcApplyRemote(b.s,b.ts,false)}catch(e){}}
+async function xcInitLoad(){try{const get=async id=>{try{const d=await dget(id);if(d&&d.exists){const q=d.data();CACHE[id]={ts:q.ts||0,s:q.json||""}}}catch(e){}};
+  await get("exc_main");await get("excm_0");try{const M=JSON.parse((CACHE["excm_0"]||{}).s||"null");if(M&&M[0])for(let i=0;i<M[0].n;i++)await get("exc_"+i)}catch(e){}
+  const b=xcNewest();let loc=null;try{loc=JSON.parse(localStorage.getItem(XC_KEY)||"null")}catch(e){}
+  if(b&&b.ts>XC_TS){xcApplyRemote(b.s,b.ts,false);if(!CACHE["excm_0"]){XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}xcPush(true)}}
+  else if(loc&&loc.s&&(!b||b.ts<XC_TS)){XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}if(b)xcApplyRemote(b.s,b.ts,true);xcPush(true)}
+  else xcPush(true)}catch(e){}}
 function xcLoad(){let B=null;try{B=JSON.parse(localStorage.getItem(XC_KEY)||"null")}catch(e){}if(B&&B.s){try{XC=xcNorm(JSON.parse(B.s));XC_TS=B.ts||0}catch(e){}}
- if(!XCT)xcSigInit();if(db&&!XC_LD){XC_LD=1;try{dget("exc_main").then(d=>{if(d&&d.exists)xcRemote(d.data())}).catch(()=>{})}catch(e){}}}
+ if(!XCT)xcSigInit();if(db&&!XC_LD){XC_LD=1;xcInitLoad()}}
 const xcN=s=>String(s||"").replace(/[ً-ٰٟـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
 const xcCmp=(a,b)=>xcN(a).localeCompare(xcN(b),"ar");
 const xcCm=id=>XC.cm.find(m=>m.id==id);
@@ -2480,7 +2492,10 @@ function xcKrSizes(K,ci,n){const m=xcKrMaxN(K),g=k=>K&&K[k]&&K[k][ci];let sz=[];
  const o=[];sz.forEach(x=>{while(x>m){o.push(m);x-=m}if(x>0)o.push(x)});return o}
 /* الترتيب التلقائي: كل صف دراسي في خطوط مستقلة لا تختلط، بترتيب القائمة (برقم الجلوس نفسه) */
 function xcKrLay(R,K){const g={};R.forEach(x=>{(g[x.ci]=g[x.ci]||[]).push(x)});const lines=[];let ks=Object.keys(g).map(Number).sort((a,b)=>a-b);if(K&&K.gr=="d")ks.reverse();
- ks.forEach(ci=>{const L=g[ci];let a=0;xcKrSizes(K,ci,L.length).forEach(z=>{lines.push(L.slice(a,a+z));a+=z})});
+ const bg={};ks.forEach(ci=>{const L=g[ci];let a=0;bg[ci]=[];xcKrSizes(K,ci,L.length).forEach(z=>{bg[ci].push(L.slice(a,a+z));a+=z})});
+ if(K&&K.il=="g")ks.forEach(ci=>bg[ci].forEach(l=>lines.push(l)));
+ else{let last=-1,left=ks.reduce((t,ci)=>t+bg[ci].length,0);/* تفريق: لا يجاور عمودٌ عمودًا من الصف نفسه ما أمكن */
+  while(left>0){let b=-1,bn=-1;ks.forEach(ci=>{const n=bg[ci].length;if(!n)return;const sc=n+(ci==last?-0.5:0.0)-(ci==last&&ks.some(c=>c!=ci&&bg[c].length)?1000:0);if(sc>bn){bn=sc;b=ci}});lines.push(bg[b].shift());last=b;left--}}
  const rt=!(K&&K.sx=="l"),fr=!(K&&K.sy=="b"),o={};
  if(K&&K.ori=="h"){const Rn=Math.max(1,lines.length),ml=Math.max(1,...lines.map(c=>c.length)),cw=Math.min(150,(XKW-24)/ml),xa=Math.round((XKW-ml*cw)/2),ch=Math.min(58,(XKH-64)/Rn);
   lines.forEach((c,ri)=>c.forEach((x,k)=>{o[x.sid]={x:Math.round(xa+(rt?ml-1-k:k)*cw+(cw-124)/2),y:Math.round(54+(fr?ri:Rn-1-ri)*ch),r:0}}));return o}
@@ -2488,10 +2503,10 @@ function xcKrLay(R,K){const g={};R.forEach(x=>{(g[x.ci]=g[x.ci]||[]).push(x)});c
  lines.forEach((c,ci)=>c.forEach((x,r)=>{o[x.sid]={x:Math.round(x0+(rt?C-1-ci:ci)*cw+(cw-124)/2),y:Math.round(54+(fr?r:mr-1-r)*ch),r:0}}));return o}
 function xcKrGet(id){let K=XC.kr[id];if(!K)K=XC.kr[id]={d:{},door:{x:10,y:XKH-42,dir:"u"},bd:{x:Math.round((XKW-230)/2),y:8,v:0}};if(K.v!==2){K.v=2;K.d={}}const R=xcRoster(id),G=xcKrLay(R,K);R.forEach(s=>{if(!K.d[s.sid])K.d[s.sid]=G[s.sid]});return K}
 function xcKrReset(id){const R=xcRoster(id),K=xcKrGet(id),G=xcKrLay(R,K);K.d={};R.forEach(s=>K.d[s.sid]=G[s.sid]);xcSave(1);xcRender()}
-const XC_KUN={},XKF=["ori","sx","sy","gr","cap","nc","ls"];
+const XC_KUN={},XKF=["ori","sx","sy","gr","il","cap","nc","ls"];
 function xcKrSnap(id){const K=xcKrGet(id),o={d:K.d};XKF.forEach(f=>o[f]=K[f]);XC_KUN[id]=JSON.stringify(o)}
 function xcKrUndo(){const id=XC_KC,t=XC_KUN[id];if(!t)return xcMsg("لا يوجد ما يُتراجع عنه","#b91c1c");const o=JSON.parse(t),K=xcKrGet(id);K.d=o.d;XKF.forEach(f=>{if(o[f]===undefined)delete K[f];else K[f]=o[f]});delete XC_KUN[id];xcSave(1);xcRender();xcMsg("↩ تم التراجع إلى الترتيب السابق")}
-function xcKrRead(K){const rd=n=>{const e=document.querySelector("#xckcap input[name="+n+"]:checked");return e?e.value:""};K.ori=rd("xkori")=="h"?"h":"v";K.sx=rd("xksx")=="l"?"l":"r";K.sy=rd("xksy")=="b"?"b":"f";K.gr=rd("xkgr")=="d"?"d":"a";K.cap={};K.nc={};K.ls={};
+function xcKrRead(K){const rd=n=>{const e=document.querySelector("#xckcap input[name="+n+"]:checked");return e?e.value:""};K.ori=rd("xkori")=="h"?"h":"v";K.sx=rd("xksx")=="l"?"l":"r";K.sy=rd("xksy")=="b"?"b":"f";K.gr=rd("xkgr")=="d"?"d":"a";K.il=rd("xkil")=="g"?"g":"i";K.cap={};K.nc={};K.ls={};
  document.querySelectorAll("#xckcap input[data-ci]").forEach(i=>{const v=xcKrNum(i.value).trim();if(v)K[i.dataset.f][i.dataset.ci]=v})}
 function xcKrCapApply(){xcKrSnap(XC_KC);const K=xcKrGet(XC_KC);xcKrRead(K);xcKrReset(XC_KC);xcMsg("✓ تم تطبيق التقسيم وإعادة ترتيب المقاعد")}
 function xcKrPrevUp(){const K=JSON.parse(JSON.stringify(xcKrGet(XC_KC)));xcKrRead(K);const R=xcRoster(XC_KC),g={};R.forEach(x=>{g[x.ci]=(g[x.ci]||0)+1});Object.keys(g).forEach(ci=>{const e=document.getElementById("xkp"+ci);if(e){const z=xcKrSizes(K,+ci,g[ci]);e.textContent="= "+esAr(z.length)+" "+(K.ori=="h"?"سطر":"عمود")+" ("+z.map(esAr).join(" + ")+")"}});
@@ -2505,6 +2520,7 @@ function xcKrCapH(id){const R=xcRoster(id),K=xcKrGet(id),g={};R.forEach(x=>{g[x.
  <div class="xkh"><b>▶ يبدأ الترتيب من</b>${ra("xksx","r","اليمين",K.sx!="l")}${ra("xksx","l","اليسار",K.sx=="l")}</div>
  <div class="xkh"><b>⬍ يبدأ الطالب الأول من</b>${ra("xksy","f","الأمام (جهة السبورة)",K.sy!="b")}${ra("xksy","b","الخلف",K.sy=="b")}</div>
  <div class="xkh"><b>🎓 ترتيب الصفوف الدراسية</b>${ra("xkgr","a","من الأول إلى الأخير",K.gr!="d")}${ra("xkgr","d","من الأخير إلى الأول",K.gr=="d")}</div>
+ <div class="xkh"><b>🔀 توزيع ${h?"الأسطر":"الأعمدة"}</b>${ra("xkil","i","متفرّقة: لا يجاور عمودٌ عمودًا من الصف نفسه (أول ثم ثاني ثم ثالث…)",K.il!="g")}${ra("xkil","g","مجمّعة: كل صف دراسي متجاور",K.il=="g")}</div>
  <div class="xkh" style="background:#fff"><button style="margin:0" onclick="xcKrCapApply()">✔ تطبيق</button>${XC_KUN[id]?`<button class="g" style="margin:0" onclick="xcKrUndo()">↩ تراجع</button>`:""}<span style="color:#555;font-size:12.5px">اترك الخانات فارغة للتوزيع المتوازن (الحد الأقصى ${esAr(xcKrMaxN(K))} في الخط). الأعداد المخصصة تتقدم على بقية الخانات. يعيد «تطبيق» ترتيب مقاعد هذه اللجنة بأرقام الجلوس نفسها، وبعده تعدّل يدويًا.</span></div></div>`}
 function xcKrHTML(id,edit){const K=xcKrGet(id),R=xcRoster(id),b=K.bd,dr=K.door,ar={u:"↑",d:"↓",l:"←",r:"→"};
  return `<div class="kst"><div class="kb${edit?" ke":""}${b.v?" kbv":""}" data-k="b" style="left:${b.x}px;top:${b.y}px;width:${b.v?28:230}px;height:${b.v?230:28}px">السبورة</div><div class="kdr${edit?" ke":""}" data-k="o" style="left:${dr.x}px;top:${dr.y}px">الباب ${ar[dr.dir]||"↑"}</div>${R.map(s=>{const p=K.d[s.sid]||{x:0,y:0},sn=xcSeat(s);return `<div class="kd${edit?" ke":""}" data-k="d" data-s="${E(s.sid)}" style="left:${p.x}px;top:${p.y}px">${edit?`<i class="krt" data-ico="1" title="تدوير المقعد">↻</i>`:""}<div class="kt" style="transform:rotate(${((p.r||0)%4)*90}deg)"><div class="kn" style="font-size:${(l=>l<=13?12.5:l<=19?11.5:l<=27?10.5:9.5)(String(s.n||"").length)}px">${E(s.n)}</div><b class="kq">${sn!=null?esAr(sn):"&nbsp;"}</b></div></div>`}).join("")}</div>`}
@@ -3032,7 +3048,7 @@ setTimeout(()=>{if(db)evMig()},4500);
 /* ===== مزامنة لحظية بين الأجهزة ===== */
 let SYNC_T=null,SYNC_PEND=null;
 const typingNow=()=>{const a=document.activeElement,d=$("dlg");return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest("#app"))||(d&&d.open)||editN>=0)};
-function remoteApply(id,q,init){if(id=="exc_main"){xcRemote(q);return}if(id=="gmo_cfg"){gmORemote(q.json||"[]");return}const ts=q.ts||0,s=q.json||JSON.stringify(q.items||[]),old=CACHE[id];CACHE[id]={ts,s};if(init||(old&&old.ts>=ts&&old.s===s))return;
+function remoteApply(id,q,init){if(id=="exc_main"||id=="excm_0"||/^exc_\d+$/.test(id)){xcRemoteDoc(id,q);return}if(id=="gmo_cfg"){gmORemote(q.json||"[]");return}const ts=q.ts||0,s=q.json||JSON.stringify(q.items||[]),old=CACHE[id];CACHE[id]={ts,s};if(init||(old&&old.ts>=ts&&old.s===s))return;
  let L=null;try{L=JSON.parse(localStorage.getItem("e_"+id)||"null")}catch(e){}
  if(L&&!Array.isArray(L)&&L.ts>=ts)return;
  try{localStorage.setItem("e_"+id,JSON.stringify({ts,s}))}catch(e){}
@@ -3354,7 +3370,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b392";
+const BUILD="b393";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
