@@ -3085,13 +3085,13 @@ async function enrOne(id){const x=enrT().find(y=>y.id==id);if(!x)return;opDlg("�
 async function gsSeed(){try{const q=await GSDB.collection("entries").get();if(q.docs.length)return;for(const k in SNAP)await GSDB.collection("entries").doc(k).set({json:SNAP[k].s,ts:SNAP[k].ts})}catch(e){}}
 boot=async function(){S={email:"زائر",role:"mgr"};let ok=false,skip=false;try{skip=sessionStorage.getItem("gs_skip")=="1"}catch(e){}
  if(!skip){try{if(typeof claude!="undefined"&&claude&&claude.use){const m=await to(claude.use("mcp"),12000);if(m){GM=m;try{await gmCall("get_values",{spreadsheetId:GS_SHEET,range:"entries!A1:B1"});ok=true}catch(e){GM=null;GSERR="موصّل Google Sheets: "+((e&&(e.code||e.message))||e)}}}}catch(e){GM=null}}
- if(!ok&&!skip&&/^https?:/.test(GS_URL)&&gtok()){try{const c=localStorage.getItem("gs_sc");if(c!==null){const v=JSON.parse(c);SCOPE=Array.isArray(v)&&v.length?v:null;VIEW=true;home()}}catch(e){SCOPE=null}}
+ if(!ok&&!skip&&/^https?:/.test(GS_URL)&&gtok()){try{const c=localStorage.getItem("gs_sc");if(c!==null){const v=JSON.parse(c);SCOPE=Array.isArray(v)&&v.length?v:null;VIEW=true;home();const sb=document.createElement("div");sb.id="syncb";sb.style.cssText="background:#e0f2fe;color:#075985;padding:6px 12px;text-align:center;font-size:12px";sb.textContent="⏳ جارٍ الاتصال وتحديث الأرقام… (المعروض آخر نسخة محفوظة)";$("tb").after(sb)}}catch(e){SCOPE=null}}
  if(!ok&&/^https?:/.test(GS_URL)&&!skip){for(let a=0;a<5&&!ok;a++){
   if(!gtok()){const t=await askTok(a?"الرمز غير صحيح، أعد المحاولة:":"");if(!t)break}
   try{const pr=await gsCall({action:"ping"});SCOPE=Array.isArray(pr.scope)&&pr.scope.length?pr.scope:null;ok=true;try{localStorage.setItem("gs_sc",JSON.stringify(SCOPE))}catch(x){}}catch(e){GSERR=(e&&(e.code||e.message))||String(e);if(e.code=="unauthorized"){try{localStorage.removeItem("gs_tok")}catch(x){}continue}if(e.code!="locked"&&a<4){await new Promise(r=>setTimeout(r,2500));continue}break}}}
  if(ok){db=GM?GMDB:GSDB;SRC="sheet";if(!GM&&!SCOPE)await gsSeed()}else{try{db=await claude.use("db");SRC=db?"claude":"local"}catch(e){}}
  VIEW=SRC=="local";if(VIEW){const b=document.createElement("div");b.id="vb";b.style.cssText="background:#fef3c7;color:#92400e;padding:8px 12px;text-align:center;font-size:13px;font-weight:bold";b.innerHTML='👁 وضع القراءة فقط: لا يمكن الإضافة أو التعديل أو الحذف. <button type="button" style="margin-inline-start:8px;padding:4px 12px;font-size:12px" onclick="try{sessionStorage.removeItem(\'gs_skip\')}catch(e){}location.reload()">إدخال الرمز للتعديل</button>';$("tb").after(b)}
- startSync();home();if(!SCOPE){setTimeout(recoverRun,8000);setTimeout(recoverRun,25000);setTimeout(recoverRun3,14000);setTimeout(recoverRun3,40000);setTimeout(recoverRun2,12000);setTimeout(recoverRun2,35000)}};
+ startSync();home();if(!ok){const x=$("syncb");if(x)x.remove()}if(!SCOPE){setTimeout(recoverRun,8000);setTimeout(recoverRun,25000);setTimeout(recoverRun3,14000);setTimeout(recoverRun3,40000);setTimeout(recoverRun2,12000);setTimeout(recoverRun2,35000)}};
 /* ===== نقل مرفقات «السجلات» إلى صفوف «الشواهد» في السجلات الإلكترونية ===== */
 function evConv(a){let ch=0;(a||[]).forEach(x=>{if(!x||typeof x!="object"||(x.k&&x.k!="r")||!Array.isArray(x.v)||KD(x)!="r")return;const v=x.v;let u=String(v[0]||v[1]||"").trim();if(!HU(u)){u="";for(let n=0;n<11;n++){const t=String(v[n]??"").trim();if(HU(t)){u=t;break}}}if(!u)return;const nm=String(v[21]||v[11]||(!HU(String(v[0]||""))?v[0]:"")||"").trim()||"مرفق";v[1]=u;v[11]=nm;delete x.k;ch=1});return ch}
 try{SEEDS.forEach(q=>{if(EVO(q[0],q[1]))evConv([q[2]])})}catch(e){}
@@ -3108,7 +3108,8 @@ function remoteApply(id,q,init){if(id=="tpgrd_0"){tpRdRemote(q);return}if(id=="e
  IDXP=null;try{PROG()}catch(e){}
  try{if(typeof cur!="undefined"&&document.querySelector('#app button.g[onclick^="home("]')&&id==K(cur,openR)){if(typingNow()){SYNC_PEND=id;return}const y=scrollY;items=JSON.parse(s);rec(openR,1,1);scrollTo(0,y);toast0("🔄 تم تحديث هذا السجل من جهاز آخر")}}catch(e){}}
 function toast0(t){let d=$("sync-t");if(!d){d=document.createElement("div");d.id="sync-t";d.style.cssText="position:fixed;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#1e5a78;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none";document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,2500)}
-async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{await flushDirty();xcPush();const q=await to(db.collection("entries").get(),GM?60000:12000);q.docs.forEach(d=>remoteApply(d.id,d.data(),!CRDY));CRDY=true;return true}catch(e){return false}}
+let FSD=0;function firstSynced(){if(FSD)return;FSD=1;const x=$("syncb");if(x)x.remove();setTimeout(async()=>{IDXP=null;try{await loadIdx()}catch(e){}try{if(!typingNow())await viewNow()}catch(e){}try{if(document.querySelector(".layout"))paintProg()}catch(e){}},0)}
+async function pollSync(f){if(!db||(document.hidden&&!f))return false;try{await flushDirty();xcPush();const q=await to(db.collection("entries").get(),GM?60000:12000);const w0=CRDY;q.docs.forEach(d=>remoteApply(d.id,d.data(),!CRDY));CRDY=true;if(!w0)firstSynced();return true}catch(e){return false}}
 
 /* ===== سجل الانتظار: إدخال واحد (الغائب/اليوم/التاريخ) ثم صفوف (الصف، الشعبة، الحصة، المعلم المنتظر، البرنامج الإثرائي، التوقيع) ===== */
 {const W=()=>cur+openR=="edu10",PD=["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة"],SC=["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠"],
@@ -3423,7 +3424,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b405";
+const BUILD="b406";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
@@ -3438,7 +3439,7 @@ let SYNCON=0;function startSync(){if(!db||SYNCON)return;SYNCON=1;
  const poll=()=>{clearInterval(SYNC_T);SYNC_T=setInterval(pollSync,(GM?30000:SRC=="sheet"?20000:10000))};
  let first=true;
  try{const c=db.collection("entries");if(typeof c.onSnapshot=="function"){
-  c.onSnapshot(sn=>{const init=first;first=false;const ch=new Set(init?[]:sn.docChanges().map(c=>c.doc.id));sn.docs.forEach(d=>{if(init||ch.has(d.id))remoteApply(d.id,d.data(),init)});CRDY=true},err=>{if(!SYNC_T){pollSync();poll()}});
+  c.onSnapshot(sn=>{const init=first;first=false;const ch=new Set(init?[]:sn.docChanges().map(c=>c.doc.id));sn.docs.forEach(d=>{if(init||ch.has(d.id))remoteApply(d.id,d.data(),init)});CRDY=true;if(init)firstSynced()},err=>{if(!SYNC_T){pollSync();poll()}});
   setTimeout(()=>{if(!CRDY)pollSync()},4000);SYNC_T=setInterval(pollSync,45000);return}}catch(e){}
  pollSync();poll()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(db)pollSync();verReload()}});addEventListener("focus",()=>{if(db)pollSync()});addEventListener("pageshow",()=>{if(db)pollSync()});document.addEventListener("focusout",()=>setTimeout(()=>{try{if(SYNC_PEND&&!typingNow()){SYNC_PEND=null;viewNow()}}catch(e){}},400));
