@@ -1913,26 +1913,31 @@ function xcStamp(ts){const base=XC_TS||ts;XC.kt=XC.kt||{};Object.keys(XC).forEac
 function xcMerge(L,R,lts,rts){const o=Object.assign({},L),lk=L.kt||{},rk=R.kt||{},kt=Object.assign({},lk);
  Object.keys(R).forEach(k=>{if(k=="v"||k=="kt")return;if(k=="kr"){const m=Object.assign({},L.kr||{});Object.keys(R.kr||{}).forEach(id=>{const a=m[id],b=R.kr[id];if(!a||((b&&b.ts)||rts)>((a&&a.ts)||lts))m[id]=b});o.kr=m;return}if((rk[k]||rts)>(lk[k]||lts)){o[k]=R[k];kt[k]=rk[k]||rts}});
  Object.keys(rk).forEach(k=>{if((rk[k]||0)>(kt[k]||0))kt[k]=rk[k]});o.kt=kt;return o}
+const xcBlankO=X=>{try{return !(X.cm||[]).length&&!Object.values(X.st||{}).some(a=>a&&a.length)}catch(e){return false}};
+const xcBlankS=t=>{try{return xcBlankO(JSON.parse(t))}catch(e){return false}};
+function xcBak(){try{if(xcBlankO(XC))return;const o=JSON.parse(localStorage.getItem("xc_bak")||"null");if(o&&Date.now()-o.t<300000)return;localStorage.setItem("xc_bak",JSON.stringify({t:Date.now(),s:JSON.stringify(XC)}))}catch(e){}}
 function xcSyncLbl(){const e=$("xcsync");if(e)e.textContent=XC_DIRTY?"⏳ بانتظار المزامنة…":"☁ محفوظ ومتزامن"}
-function xcSave(now){clearTimeout(XCT);const f=()=>{XCT=0;const ts=Date.now();xcStamp(ts);const s=JSON.stringify(XC);try{localStorage.setItem(XC_KEY,JSON.stringify({ts,s}))}catch(e){}XC_TS=ts;XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}xcSyncLbl();xcPush(true)};now?f():XCT=setTimeout(f,500)}
+function xcSave(now){clearTimeout(XCT);const f=()=>{XCT=0;const ts=Date.now();xcStamp(ts);const s=JSON.stringify(XC);try{localStorage.setItem(XC_KEY,JSON.stringify({ts,s}))}catch(e){}XC_TS=ts;XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}xcBak();xcSyncLbl();xcPush(true)};now?f():XCT=setTimeout(f,500)}
 /* التخزين المشترك: مصفوفة JSON مقسّمة إلى أجزاء (exc_0..) وفهرس excm_0 يُكتب أخيرًا (يقبله الخادم لأن الحد ٤٥٠٠٠ حرف ولا يقبل إلا المصفوفات) */
 const XCP=26000;
 function xcNewest(){let best=null;const lg=CACHE["exc_main"];if(lg&&lg.s)best={ts:lg.ts,s:lg.s};const m=CACHE["excm_0"];
  if(m&&m.s){try{const M=JSON.parse(m.s)[0],ps=[];let ok=M&&M.n>0;for(let i=0;ok&&i<M.n;i++){const p=CACHE["exc_"+i];if(!p||!p.s||p.ts!=M.ts){ok=false;break}ps.push(JSON.parse(p.s)[0].d)}if(ok&&(!best||M.ts>=best.ts))best={ts:M.ts,s:ps.join("")}}catch(e){}}return best}
 /* إرسال موثوق: يُعاد تلقائيًا عند الفشل ولا يضيع شيء، ويدمج أي تعديل أحدث وصل من جهاز آخر قبل الكتابة */
-async function xcPush(force){if(!db||XC_BUSY||!XC_DIRTY||XCT)return;if(!force&&Date.now()<XC_NEXT)return;XC_BUSY=1;try{
-  const c=xcNewest();if(c&&c.ts>XC_TS){try{xcApplyRemote(c.s,c.ts,true)}catch(e){}}
+let XC_CLR=0;async function xcPush(force){if(!db||XC_BUSY||!XC_DIRTY||XCT)return;if(!force&&Date.now()<XC_NEXT)return;XC_BUSY=1;try{
+  const c=xcNewest();if(c&&xcBlankO(XC)&&!xcBlankS(c.s)&&!XC_CLR){XC_DIRTY=false;try{localStorage.removeItem("xc_dirty")}catch(e){}XC=xcNorm(JSON.parse(c.s));XC_TS=c.ts;try{localStorage.setItem(XC_KEY,JSON.stringify({ts:XC_TS,s:JSON.stringify(XC)}))}catch(e){}if($("xcbody"))xcRender();return}
+  if(c&&c.ts>XC_TS){try{xcApplyRemote(c.s,c.ts,true)}catch(e){}}
   const ts=XC_TS||Date.now(),s=JSON.stringify(XC),n=Math.max(1,Math.ceil(s.length/XCP)),T=GM?40000:15000;
   for(let i=0;i<n;i++){const j=JSON.stringify([{d:s.slice(i*XCP,(i+1)*XCP)}]);await to(db.collection("entries").doc("exc_"+i).set({json:j,ts}),T);CACHE["exc_"+i]={ts,s:j}}
   const mj=JSON.stringify([{n,ts}]);await to(db.collection("entries").doc("excm_0").set({json:mj,ts}),T);CACHE["excm_0"]={ts,s:mj};
   if(XC_TS===ts){XC_DIRTY=false;try{localStorage.removeItem("xc_dirty")}catch(e){}}XC_NEXT=0}catch(e){XC_NEXT=Date.now()+(/forbidden|unauthorized|locked/.test((e&&e.code)||"")?120000:20000)}finally{XC_BUSY=0;xcSyncLbl();if(XC_DIRTY&&!XCT&&!XC_NEXT)setTimeout(()=>xcPush(),250)}}
-function xcApplyRemote(rs,rts,silent){const R=xcNorm(JSON.parse(rs));const mine=XC_DIRTY||XCT;const N=mine?xcMerge(XC,R,XC_TS,rts):R;XC=xcNorm(N);XC_TS=mine?Math.max(XC_TS,rts)+1:rts;try{localStorage.setItem(XC_KEY,JSON.stringify({ts:XC_TS,s:JSON.stringify(XC)}))}catch(e){}xcSigInit();
+function xcApplyRemote(rs,rts,silent){const R=xcNorm(JSON.parse(rs));const mine=(XC_DIRTY||XCT)&&!(xcBlankO(XC)&&!xcBlankO(R));const N=mine?xcMerge(XC,R,XC_TS,rts):R;XC=xcNorm(N);XC_TS=mine?Math.max(XC_TS,rts)+1:rts;try{localStorage.setItem(XC_KEY,JSON.stringify({ts:XC_TS,s:JSON.stringify(XC)}))}catch(e){}xcSigInit();
  if(!silent&&$("xcbody")&&XC_U==1&&!XC_DRAG&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){xcRender();try{xcMsg("🔄 تحديث من جهاز آخر")}catch(e){}}}
 function xcRemoteDoc(id,q){CACHE[id]={ts:q.ts||0,s:q.json||""};xcPick()}
 function xcPick(){try{const b=xcNewest();if(b&&b.ts>XC_TS)xcApplyRemote(b.s,b.ts,false)}catch(e){}}
-async function xcInitLoad(){try{const get=async id=>{try{const d=await dget(id);if(d&&d.exists){const q=d.data();CACHE[id]={ts:q.ts||0,s:q.json||""}}}catch(e){}};
+async function xcInitLoad(){let FAIL=0;try{const get=async id=>{try{const d=await dget(id);if(d&&d.exists){const q=d.data();CACHE[id]={ts:q.ts||0,s:q.json||""}}}catch(e){FAIL=1}};
   await get("exc_main");await get("excm_0");try{const M=JSON.parse((CACHE["excm_0"]||{}).s||"null");if(M&&M[0])for(let i=0;i<M[0].n;i++)await get("exc_"+i)}catch(e){}
   const b=xcNewest();let loc=null;try{loc=JSON.parse(localStorage.getItem(XC_KEY)||"null")}catch(e){}
+  if(FAIL){XC_LD=0;setTimeout(()=>{if(!XC_LD&&db){XC_LD=1;xcInitLoad()}},15000);if(b&&b.ts>XC_TS)xcApplyRemote(b.s,b.ts,false);return}
   if(b&&b.ts>XC_TS){xcApplyRemote(b.s,b.ts,false);if(!CACHE["excm_0"]){XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}xcPush(true)}}
   else if(loc&&loc.s&&(!b||b.ts<XC_TS)){XC_DIRTY=true;try{localStorage.setItem("xc_dirty","1")}catch(e){}if(b)xcApplyRemote(b.s,b.ts,true);xcPush(true)}
   else xcPush(true)}catch(e){}}
@@ -3427,7 +3432,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b410";
+const BUILD="b411";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
