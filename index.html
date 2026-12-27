@@ -2216,7 +2216,7 @@ const XFFW=718,XFFH=800;
 const XC_TH2=XC_TH;
 const XC_FD={1:"إطار رسمي",2:"تدرج جانبي",3:"شريط علوي",4:"بسيط",5:"زوايا هندسية"};
 const xcFfOn=k=>XC.ffs.inc[k]!==0;
-function xcFfHTML(k,tt){const F=XC.ffs,t=tt!=null?tt:(XCF.find(x=>x[0]==k)||["",""])[1],n=t.length,fs=Math.max(24,Math.min(56,Math.floor(880/(Math.max(n,1)*0.8)))),[,P,S,L]=XC_TH2[F.th]||XC_TH2.navy,ds=F.ds,A="position:absolute;",W=XFFW,H=XFFH,sb=(F.sb||"").trim();
+function xcFfHTML(k,tt){const F=XC.ffs,t=tt!=null?tt:(XCFF.find(x=>x[0]==k)||["",""])[1],n=t.length,fs=Math.max(24,Math.min(56,Math.floor(880/(Math.max(n,1)*0.8)))),[,P,S,L]=XC_TH2[F.th]||XC_TH2.navy,ds=F.ds,A="position:absolute;",W=XFFW,H=XFFH,sb=(F.sb||"").trim();
  const ab=(x,y,w,h,st)=>`<div style="${A}left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st||""}"></div>`;
  const kick=(top,col)=>sb?`<div style="${A}left:60px;right:60px;top:${top}px;display:flex;align-items:center;gap:18px"><i style="flex:1;height:3px;background:${col||P};opacity:.55"></i><span style="font-size:30px;font-weight:800;color:${col||P}">${E(sb)}</span><i style="flex:1;height:3px;background:${col||P};opacity:.55"></i></div>`:"";
  const nm=(top,hh)=>`<div style="${A}left:50px;right:50px;top:${top}px;height:${hh}px;display:flex;align-items:center;justify-content:center;text-align:center;color:${S};font-weight:900;font-size:${fs}px;line-height:1.25;white-space:nowrap">${E(t)}</div>`;
@@ -2235,10 +2235,10 @@ function xcFfPick(){const F=XC.ffs,D=xcDis(),sw=Object.keys(XC_TH2).map(k=>`<but
 function xcFfH(){const F=XC.ffs,D=xcDis();
  const ed=`<div style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:8px 0">${xcFfPick()}
  <label>السطر العلوي (قابل للتعديل، اتركه فارغًا لحذفه)</label><input type="text" maxlength="80" value="${E(F.sb)}" oninput="XC.ffs.sb=this.value;xcSave();xcPrevD(XC_SK||'ff')" ${D}>
- <b>النماذج التي تُنشأ لها واجهة</b><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0">${XCF.map(([k,t])=>`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${xcFfOn(k)?"checked":""} onchange="XC.ffs.inc['${k}']=this.checked?1:0;xcSave(1);xcPrev('ff')" ${D}> ${t}</label>`).join("")}</div></div>`;
+ <b>النماذج التي تُنشأ لها واجهة</b><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0">${XCFF.map(([k,t])=>`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${xcFfOn(k)?"checked":""} onchange="XC.ffs.inc['${k}']=this.checked?1:0;xcSave(1);xcPrev('ff')" ${D}> ${t}</label>`).join("")}</div></div>`;
  return xcOutH("ff",ed)}
 function xcFfSet(k,v){XC.ffs[k]=v;xcSave(1);xcRender()}
-function xcPgFf(h,only,img){const L=XCF.filter(([k])=>xcFfOn(k));if(!L.length)return 0;
+function xcPgFf(h,only,img){const L=XCFF.filter(([k])=>xcFfOn(k));if(!L.length)return 0;
  L.forEach(([k])=>{const g=img&&img[k]?`<img src="${img[k]}" style="width:${XFFW}px;height:${XFFH}px;display:block">`:xcFfHTML(k);xcPage(h,1,"xcp",xcHd("")+`<div style="margin-top:12px">${g}</div>`+xcSigHtml().replace('class="xsg"','class="xsg" style="margin-top:22px"'))});return h.children.length}
 /* ---- الملاحظون ---- */
 function xcObV(f,v){XC.ob[f]=v;xcSave();xcPrevD("ob")}
@@ -2390,7 +2390,7 @@ XCB.gd={ptr:1,fn:()=>0,nm:"دليل الاختبارات",t:"📘 دليل ال�
 const GD_KEYS=["dc1","reg","call","kr","seat","stk","env","fil","lst","fac","qs","rv","fm","ff","ob"];
 const xcRot90=(u,w,h)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=h;c.height=w;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,h,w);g.translate(h,0);g.rotate(Math.PI/2);g.drawImage(im,0,0,w,h);ok(c.toDataURL("image/jpeg",.92))};im.onerror=()=>no(new Error("تعذر تدوير الصفحة"));im.src=u});
 async function xcImgFor(k){let img=null;if(k=="ob"&&XC.ob.cv){img={ob:await(async()=>{const d=document.createElement("div");d.innerHTML=xcFfHTML("ob",XC.ob.ct);return xcRaster(d.firstChild,XFFW,XFFH,2,"image/png")})()}}
- if(k=="ff"){img={};for(const [fk] of XCF.filter(([q])=>xcFfOn(q))){const d=document.createElement("div");d.innerHTML=xcFfHTML(fk);img[fk]=await xcRaster(d.firstChild,XFFW,XFFH,2,"image/png")}}return img}
+ if(k=="ff"){img={};for(const [fk] of XCFF.filter(([q])=>xcFfOn(q))){const d=document.createElement("div");d.innerHTML=xcFfHTML(fk);img[fk]=await xcRaster(d.firstChild,XFFW,XFFH,2,"image/png")}}return img}
 const GD_PAL=[["#1E4E79","#3B82C4"],["#1B7F5B","#3EAA6B"]];
 /* صفحة فاصلة باسم كل قسم قبل أوراقه في الدليل */
 function xcGdDiv(out,B,n){const c=GD_PAL[n%GD_PAL.length],t=B.t||B.nm,ic=(String(t).match(/^\S+/)||[""])[0],nm=B.nm;
@@ -2699,6 +2699,8 @@ function xcPgRv(h){const T=XC.rv;if(!T.r.length)return 0;
  const L=a=>a.length?a:[""],nm=a=>L(a).map(x=>`<div style="height:30px;line-height:30px">${E(x)||"&nbsp;"}</div>`).join(""),sg=a=>L(a).map(()=>`<div style="height:30px;border-bottom:1px dotted #8aa"></div>`).join("");
  xcFlow(h,{ptr:0,title:T.t||"التصحيح والمراجعة والتدقيق",pre:T.g?`<div class="xcm">${E(T.g)}</div>`:"",w:[4,14,10,12,12,8,12,8,12,8],th:`<th>م</th><th>المادة</th><th>الصف</th><th>اليوم والتاريخ</th><th>المصحح</th><th>التوقيع</th><th>المراجع</th><th>التوقيع</th><th>المدقق</th><th>التوقيع</th>`,rows:T.r.map((r,i)=>`<td>${esAr(i+1)}</td><td class="nm2"><b>${E(r.m)}</b></td><td>${E(r.c)}</td><td>${E(r.dy)}${r.dy&&r.ds?"<br>":""}${E(r.ds)}</td><td>${nm(r.a)}</td><td>${sg(r.a)}</td><td>${nm(r.b)}</td><td>${sg(r.b)}</td><td>${nm(r.d)}</td><td>${sg(r.d)}</td>`)});xcPn(h);return h.children.length}
 const XCF=[["cheat","نموذج غش"],["late","نموذج تأخر"],["abs","نموذج غياب"],["warn","نموذج تنبيه بالغش"],["obs","نموذج غياب ملاحظ"],["stu","نموذج غياب طالب"],["vis","نموذج زيارة مشرف"],["rep","تقارير زيارات المشرفين"],["ctl","ملاحظات الكنترول"],["opn","فتح مظاريف الأسئلة"],["rcv","كشف استلام أوراق الإجابة من اللجان"],["aud","محضر ملاحظات تدقيق على رصد مادة"]];
+/* واجهات (أغلفة) إضافية لأقسام ليست نماذج: تُستخدم في واجهات النماذج فقط */
+const XCFX=[["qsd","تداول وتسليم الأسئلة"],["krd","كروكي اللجان"],["cld","كشوف المناداة"],["rvd","كشوف الرصد الإلكتروني"]],XCFF=XCF.concat(XCFX);
 const xcFmOn=k=>XC.fm.inc[k]!==0;
 /* ---- تعديل أي نموذج ---- */
 let XC_FE="",XC_FEO=0,XC_FRAW=0;
@@ -3432,7 +3434,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b412";
+const BUILD="b413";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
