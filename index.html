@@ -2104,8 +2104,8 @@ const xcPn=h=>{const a=[...h.children].filter(q=>q.querySelector(".pn")),n=a.len
 /* كل ورقة جدول (كشوف المناداة وسجلات التوزيع والأرقام والتكليفات…): ارتفاع الصفوف وحجم الخط يتكيفان مع عدد الصفوف لأقل عدد من الصفحات، ويبقى جدول الملاحظين والتوقيع واسم المدير داخل الورقة */
 function xcTryPages(o){o=Object.assign({},o,{nofit:1});const m=xcMeas(o.ptr?1:0,"try");m.innerHTML="";xcFlow0(m,o);const n=m.children.length;m.innerHTML="";return n}
 const XC_RHC={};
-function xcFlow(h,o){if(o.rh||o.noad)return xcFlow0(h,o);const rf=r=>r>=34?14.5:r>=28?13.5:12.5,key=(o.title||"")+"|"+(o.pre||"")+"|"+o.w.join()+"|"+o.rows.length+"|"+(o.ptr?1:0)+"|"+(o.after?1:0)+"|"+(o.nosig?1:0)+"|"+(o.rows[0]||"").length+"|"+(o.rows[o.rows.length-1]||"").length;let pick=XC_RHC[key];
- if(!pick){const RS=[44,40,36,33,30,28,26,24,22],mn=xcTryPages(Object.assign({},o,{rh:22,rf:rf(22)}));pick=22;for(const r of RS){if(r==22)break;if(xcTryPages(Object.assign({},o,{rh:r,rf:rf(r)}))<=mn){pick=r;break}}XC_RHC[key]=pick}
+function xcFlow(h,o){if(o.rh||o.noad)return xcFlow0(h,o);const rf=r=>r>=34?14.5:r>=28?13.5:r>=22?12.5:r>=20?12:r>=18?11.5:10.5,key=(o.title||"")+"|"+(o.pre||"")+"|"+o.w.join()+"|"+o.rows.length+"|"+(o.ptr?1:0)+"|"+(o.after?1:0)+"|"+(o.nosig?1:0)+"|"+(o.rows[0]||"").length+"|"+(o.rows[o.rows.length-1]||"").length;let pick=XC_RHC[key];
+ if(!pick){const RS=[44,40,36,33,30,28,26,24,22];let mn=xcTryPages(Object.assign({},o,{rh:22,rf:rf(22)}));pick=22;if(mn>1){for(const r of [20,19,18,17,16]){if(xcTryPages(Object.assign({},o,{rh:r,rf:rf(r)}))<mn){pick=r;break}}}if(pick==22)for(const r of RS){if(r==22)break;if(xcTryPages(Object.assign({},o,{rh:r,rf:rf(r)}))<=mn){pick=r;break}}XC_RHC[key]=pick}
  return xcFlow0(h,Object.assign({},o,{rh:pick,rf:rf(pick)}))}
 function xcNoWrap(tr){[...tr.children].forEach(c=>{c.style.whiteSpace="nowrap";c.style.overflow="hidden";c.style.textOverflow="clip"})}
 function xcFitCols(bodies,o){if(o.nofit||!bodies.length)return;const rg=document.createRange(),mx=Math.min((o.rf||13)+4,((o.rh||24)-4)/1.25),r0=bodies[0].rows[0];if(!r0)return;const nc=r0.cells.length;
@@ -3432,7 +3432,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b411";
+const BUILD="b412";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
