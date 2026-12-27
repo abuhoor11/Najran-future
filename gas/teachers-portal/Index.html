@@ -1266,7 +1266,9 @@ function attHtml(a){a=a||{list:[],abs:0,absx:0,late:0,lim:{abs:15,late:40}};var 
    (L.length?'<ul class="atl">'+L.map(row).join('')+'</ul>':'<p class="m">لا يوجد غياب أو تأخر مسجّل. 👏</p>')+'</div></details>'}
 function STAR(b){return !!b&&(b.st==='on'||b.st==='warn')}
 /* نجمة التميز في الصفحة الأولى للطالب */
-function stStar(){if(!STOK)return;run('myTrack',STOK,'').then(function(r){window.MYC={k:'',t:Date.now(),r:r};if(!r||!STAR(r.badge))return;var h=$('hName');if(h&&!h.querySelector('.gstar')){h.insertAdjacentHTML('beforeend',' <span class="gstar" title="طالب متميز">⭐</span>');if(!$('hStar'))h.insertAdjacentHTML('afterend','<span class="gtag" id="hStar">✦ طالب متميز ✦</span>')}}).catch(function(){})}
+function stSync(r){var s=r&&r.student;if(!s||!SU||ROLE==='g')return;if(s.n===SU.n&&s.g===SU.g&&s.sec===SU.sec)return;SU.n=s.n;SU.g=s.g;SU.sec=s.sec;try{ksSet('stk',JSON.stringify({t:STOK,u:SU}))}catch(e){}
+  $('stuMe').innerHTML='👤 <b>'+esc(SU.n)+'</b> • '+esc(SU.g)+(SU.sec?' — شعبة '+esc(SU.sec):'')+' • '+esc(SU.sid);var h=$('hName');if(h){var st=h.querySelector('.gstar');h.textContent=CF.hi+SU.n;if(st)h.appendChild(st)}var hs=$('hSub');if(hs)hs.textContent=SU.g+(SU.sec?' — شعبة '+SU.sec:'')}
+function stStar(){if(!STOK)return;run('myTrack',STOK,'').then(function(r){window.MYC={k:'',t:Date.now(),r:r};stSync(r);if(!r||!STAR(r.badge))return;var h=$('hName');if(h&&!h.querySelector('.gstar')){h.insertAdjacentHTML('beforeend',' <span class="gstar" title="طالب متميز">⭐</span>');if(!$('hStar'))h.insertAdjacentHTML('afterend','<span class="gtag" id="hStar">✦ طالب متميز ✦</span>')}}).catch(function(){})}
 function dshGo(id){if(id==='@gm'){gmOpen();return}var el=$(id);if(!el)return;
   if(el.tagName==='DETAILS'){document.querySelectorAll('#myL>details').forEach(function(d){d.open=d===el})}
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1312,9 +1314,11 @@ function gLoginF(){var id=nId($('idIn').value),code=nId($('gCode').value);$('eIn
   var b=$('bIn');b.disabled=true;b.innerHTML='<span class="spin"></span> جارٍ التحقق';
   run('gLogin',id,code).then(function(r){b.disabled=false;b.textContent='دخول';if(!r||!r.ok){$('eIn').textContent=(r&&r.msg)||'تعذر التحقق.';return}
     STOK=r.token;GKIDS=r.kids||[];try{ksSet('gtk',JSON.stringify({t:r.token,n:r.name,k:GKIDS}))}catch(e){}$('idIn').value='';$('gCode').value='';gHome(r.name)}).catch(function(e){b.disabled=false;b.textContent='دخول';$('eIn').textContent=emsg(e)})}
-function gHome(n){$('gName').textContent='مرحباً '+(n||'ولي الأمر');
-  $('kidL').innerHTML=GKIDS.map(function(k,i){return '<button class="kid kc'+(i%4)+'" onclick="myLoad(\''+k.sid+'\')"><span class="kav">'+esc(String(k.n||'؟').trim().charAt(0))+'</span><span class="ktx"><b>'+esc(k.n)+'</b><small>🎓 '+esc(k.g)+' — شعبة '+esc(k.sec)+'</small><em>📌 📅 ⏰ 📚 🏅 اضغط لعرض متابعته</em></span><span class="kgo">‹</span></button>'}).join('')||'<p class="m">لا يوجد أبناء مرتبطون.</p>';
-  go('vKids');gmChk()}
+function gHome(n){gHomeR(n);go('vKids');gmChk();if(!STOK)return;var tk=STOK;
+  // تحديث اسم ولي الأمر وبيانات الأبناء من الجدول (بدل المحفوظ وقت الدخول)
+  run('gMe',tk).then(function(r){if(!r||!r.ok||tk!==STOK)return;GKIDS=r.kids||[];try{ksSet('gtk',JSON.stringify({t:STOK,n:r.name,k:GKIDS}))}catch(e){}gHomeR(r.name)}).catch(function(){})}
+function gHomeR(n){$('gName').textContent='مرحباً '+(n||'ولي الأمر');
+  $('kidL').innerHTML=GKIDS.map(function(k,i){return '<button class="kid kc'+(i%4)+'" onclick="myLoad(\''+k.sid+'\')"><span class="kav">'+esc(String(k.n||'؟').trim().charAt(0))+'</span><span class="ktx"><b>'+esc(k.n)+'</b><small>🎓 '+esc(k.g)+' — شعبة '+esc(k.sec)+'</small><em>📌 📅 ⏰ 📚 🏅 اضغط لعرض متابعته</em></span><span class="kgo">‹</span></button>'}).join('')||'<p class="m">لا يوجد أبناء مرتبطون.</p>'}
 function gOut(){clrC();STOK='';GKIDS=[];try{ksDel('gtk')}catch(e){}go('vLogin')}
 
 /* ===== السجل الكامل: معاينة • طباعة • Excel ===== */

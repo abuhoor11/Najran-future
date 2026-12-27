@@ -165,7 +165,7 @@ function codeFp_(code) {
   return b64u_(Utilities.computeHmacSha256Signature('code|' + code, tkKey_())).slice(0, 10);
 }
 /* ===== رقم إصدار البوابة — لتنبيه المستخدم بوجود تحديث ===== */
-const GS_BUILD = 'g81';
+const GS_BUILD = 'g82';
 let VER_CACHE_ = '';
 function appVer() {
   if (VER_CACHE_) return VER_CACHE_;
@@ -1525,6 +1525,13 @@ function gLogin(idRaw, codeRaw) {
   putSess_(tok, { id: id, name: kids[0].gn, r: 'g', kids: kids.filter(k => k.gon).map(k => k.sid), c: cf });
   try { PropertiesService.getScriptProperties().setProperty('LSG_' + id, String(Date.now())); } catch (e) {}
   return { ok: true, token: tok, name: kids[0].gn, kids: kids.filter(k => k.gon).map(k => ({ sid: k.sid, n: k.n, g: k.g, sec: k.sec })) };
+}
+/** بيانات ولي الأمر وأبنائه المحدّثة من الجدول (الاسم والصف والشعبة) */
+function gMe(tok) {
+  const s = sess_(tok, 1); if (s.r !== 'g') throw new Error('غير مسموح.');
+  const kids = roster_().filter(x => x.gid === s.id && x.gon);
+  if (!kids.length) throw new Error('انتهت الجلسة، سجّل الدخول من جديد.');
+  return { ok: true, name: kids[0].gn, kids: kids.map(k => ({ sid: k.sid, n: k.n, g: k.g, sec: k.sec })) };
 }
 /** تقدّم الطالب في كل مواده (للطالب نفسه أو لولي أمره) */
 function myTrack(tok, sidRaw) {
