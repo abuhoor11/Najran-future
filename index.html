@@ -2297,7 +2297,7 @@ const XC_SZ={1:{n:"صغير",d:"٧ × ٣٫٧ سم — ٢٤ ملصقًا في ا�
 const xcSkW=(html,Z,sc)=>{const w=397*sc,h=Z.ih*sc;return `<div style="width:${w}px;height:${h}px;margin:0 auto;position:relative;overflow:hidden;direction:ltr"><div style="width:397px;height:${Z.ih}px;transform:scale(${sc});transform-origin:0 0;direction:rtl">${html.replace('class="sk"',`class="sk" style="height:${Z.ih}px"`)}</div></div>`};
 function xcPgStk(h){const L=xcCmL();if(!xcHasSeats()||xcSeatsStale()||!L.length)return 0;
  const cut=XC.cut!==false,mo=OPMOE,sl=xcLg(),Z=XC_SZ[XC.stk.sz]||XC_SZ[2],per=Z.c*Z.r,sc=Math.min(1,Z.cw/397,Z.ch/Z.ih);
- L.forEach(({m,R})=>{for(let i=0;i<R.length;i+=per){const ch=R.slice(i,i+per);let t="";for(let r=0;r<Z.r;r++){t+="<tr>";for(let c=0;c<Z.c;c++){const s=ch[r*Z.c+c];t+=s?`<td style="height:${Z.ch}px">${xcSkW(xcSkHTML(s,m,mo,sl),Z,sc)}</td>`:`<td style="height:${Z.ch}px"></td>`}t+="</tr>"}
+ L.forEach(({m,R})=>{for(let i=0;i<R.length;i+=per){const ch=R.slice(i,i+per);let t="";for(let r=0;r<Z.r;r++){if(r==3)t+=`<tr class="skgap"><td colspan="${Z.c}" style="height:22px;border:0"></td></tr>`;t+="<tr>";for(let c=0;c<Z.c;c++){const s=ch[r*Z.c+c];t+=s?`<td style="height:${Z.ch}px">${xcSkW(xcSkHTML(s,m,mo,sl),Z,sc)}</td>`:`<td style="height:${Z.ch}px"></td>`}t+="</tr>"}
   const p=xcPage(h,1,"stk",`<table class="skt${cut?"":" nocut"}" style="width:${Z.c*Z.cw}px;margin:0 auto"><colgroup>${`<col style="width:${100/Z.c}%">`.repeat(Z.c)}</colgroup><tbody>${t}</tbody></table>`);p.style.padding="0"}});return h.children.length}
 const xcStkSz=()=>`<b>📐 مقاس الملصق (على ورق A4)</b><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${[1,2,3].map(k=>`<button type="button" class="${(XC.stk.sz||2)==k?"":"g"}" style="margin:0;text-align:right" onclick="xcStkSet('sz',${k})" ${xcDis()}><b>${k}) ${XC_SZ[k].n}</b><br><small>${XC_SZ[k].d}</small></button>`).join("")}</div><p style="margin:2px 0 6px;color:#555">كل لجنة تبدأ في ورقة مستقلة ولا تُدمج لجنتان في ورقة واحدة، وتتسع المعلومات في كل مقاس دون قصّ.</p>`;
 /* ---- نصوص افتراضية ---- */
@@ -3441,7 +3441,7 @@ async function etQrOut(act){opDlg("ورقة الباركود","<p>⏳ جارٍ �
 RCS.eth=["وكيل المدرسة","ماجد مصلح آل ساري"];RSK.eth="w";
 
 document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&/^\s*(javascript|vbscript):/i.test(a.getAttribute("href")||"")){e.preventDefault();e.stopPropagation()}},true);
-const BUILD="b417";
+const BUILD="b418";
 async function chkVer(){try{const r=await to(fetch(location.href,{cache:"no-store"}),6000);if(!r||!r.ok)return 0;const t=await r.text(),m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!=BUILD){let g="";try{g=sessionStorage.getItem("vr")||""}catch(e){}if(g==m[1])return 0;try{sessionStorage.setItem("vr",m[1])}catch(e){}return m[1]}}catch(e){}return 0}
 async function verReload(){if(typingNow())return false;const v=await chkVer();if(v){toast0("⬆ نسخة جديدة من الموقع — جارٍ التحديث");setTimeout(()=>location.reload(),900);return true}return false}
 function viewNow(){const y=scrollY;try{if(document.querySelector('#app button.g[onclick^="home("]')&&typeof cur!="undefined"&&openR!==null&&openR!==undefined){const k=K(cur,openR),c=CACHE[k];let l=null;try{l=JSON.parse(localStorage.getItem("e_"+k)||"null")}catch(e){}const b2=(c&&(!l||Array.isArray(l)||c.ts>=l.ts))?c:(l&&!Array.isArray(l)?l:null);if(b2){items=JSON.parse(b2.s);return rec(openR,1,1)}}else if(document.querySelector(".layout")&&typeof cur!="undefined"){home(cur)}}catch(e){}finally{setTimeout(()=>scrollTo(0,y),0)}}
